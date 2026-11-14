@@ -21,7 +21,7 @@ input[type=checkbox]{width:16px;height:16px;padding:0;margin:0;accent-color:var(
 .check-cell{width:42px;padding:11px 8px;white-space:nowrap}@media(max-width:520px){.blockbar{flex-wrap:wrap;gap:10px;padding:16px}.block-icon{width:30px;height:36px}.block-icon svg{width:30px}.block-copy b{font-size:19px}.block-title{gap:6px}.blockbar button{margin-left:40px;flex:1 0 calc(100% - 40px);padding:10px 14px}}
 </style><link rel=stylesheet href=appearance.css><link rel=stylesheet href=whitelist.css><link rel=stylesheet href=dialogs.css><script src=appearance.js></script></head><body>
 <aside class=demo-banner><div class=demo-inner><strong>界面 Demo · 模拟数据</strong><span>保留 BIN 哈希存储。操作仅在本页演示，不连接开发板；刷新可还原。</span><button id=demoReset>恢复示例</button></div></aside>
-<header><div class=header-inner><div class=brand><span class=brand-icon aria-hidden=true><svg width=23 height=23 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></span><div><h1>C3 AdBlock</h1><p class="subtitle mono"><span class=device-identity>MAC <span id=deviceMac>—</span></span><span class=device-identity>IP <span id=host>—</span></span></p></div></div><div class=header-status><span class=status id=connection data-state=waiting>正在连接</span><button id=logoutButton type=button title=退出登录>退出登录</button></div></div></header><main class=wrap>
+<header><div class=header-inner><div class=brand><span class=brand-icon aria-hidden=true><svg width=23 height=23 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></span><div><h1>C3 AdBlock</h1><p class="subtitle mono"><span class=device-identity>MAC <span id=deviceMac>—</span></span><span class=device-identity>IP <span id=host>—</span></span></p></div></div><div class=header-status><button type=button id=languageToggle data-language-toggle>English</button><span class=status id=connection data-state=waiting>正在连接</span><button id=logoutButton type=button title=退出登录>退出登录</button></div></div></header><main class=wrap>
 <div id=notice role=status aria-live=polite hidden></div>
 <div id=credwarn>
 ⚠️ <b>正在使用示例密码。</b> <code>secrets.h</code> 中的 WEB_PASS 或 OTA_PASS 尚未修改，仍是公开的占位文字。设备可以正常运行；请在正式使用前设置自己的密码并重新烧录。Wi-Fi 可通过配网页面设置。
@@ -88,8 +88,8 @@ input[type=checkbox]{width:16px;height:16px;padding:0;margin:0;accent-color:var(
 <h2>Wi-Fi 设置</h2>
 <p class=hint>清除已保存的 Wi-Fi 后设备会重启，连接 C3-AdBlock 热点重新设置网络。</p><div class=toolbar><button id=forgetWifiButton class=danger onclick="confirmForgetWifi()">清除 Wi-Fi 并重新配网</button></div><div id=wifiMessage class=message role=status aria-live=polite></div></section></div>
 <footer><span>C3 AdBlock · DNS + HTTP</span><span>当前版本 <span class=mono id=currentVersion>—</span></span></footer>
-</main><script src="demo-api.js"></script><script src="icons.js"></script><script src="feedback.js"></script><script src="dialogs.js"></script><script src="session.js"></script><script src="batch-ui.js"></script><script>
-function fmt(n){return n.toLocaleString('zh-CN')}
+</main><script src=i18n.js></script><script src="demo-api.js"></script><script src="icons.js"></script><script src="feedback.js"></script><script src="dialogs.js"></script><script src="session.js"></script><script src="batch-ui.js"></script><script>
+function fmt(n){return n.toLocaleString(I18n.locale())}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // A plain <img>/<form> CSRF can't set a custom header, only same-origin fetch()
 // can — so requiring this on every mutating request blocks drive-by CSRF even
@@ -104,68 +104,68 @@ const clamp=v=>Math.max(0,Math.min(100,v));
 const percentage=(part,total)=>finite(part)&&finite(total)&&total>0?clamp(part/total*100):null;
 const percentText=v=>finite(v)?clamp(v).toFixed(1)+'%':'—';
 const capacity=v=>finite(v)?(v>=1048576?(v/1048576).toFixed(2)+' MiB':Math.round(v/1024)+' KiB'):'—';
-function meter(value,tone,label){return `<div class="meter ${tone}" role=progressbar aria-label="${esc(label)}" aria-valuemin=0 aria-valuemax=100 ${finite(value)?'aria-valuenow="'+clamp(value).toFixed(1)+'"':'aria-valuetext="暂无数据"'}><span style="width:${finite(value)?clamp(value):0}%"></span></div>`;}
-function formatUptime(seconds){const n=Math.max(0,Math.floor(seconds));return (n>=86400?Math.floor(n/86400)+' 天 ':'')+Math.floor(n%86400/3600)+' 小时 '+Math.floor(n%3600/60)+' 分 '+n%60+' 秒';}
+function meter(value,tone,label){return `<div class="meter ${tone}" role=progressbar aria-label="${esc(label)}" aria-valuemin=0 aria-valuemax=100 ${finite(value)?'aria-valuenow="'+clamp(value).toFixed(1)+'"':tr("aria-valuetext=\"暂无数据\"")}><span style="width:${finite(value)?clamp(value):0}%"></span></div>`;}
+function formatUptime(seconds){const n=Math.max(0,Math.floor(seconds));return (n>=86400?Math.floor(n/86400)+tr(" 天 "):'')+Math.floor(n%86400/3600)+tr(" 小时 ")+Math.floor(n%3600/60)+tr(" 分 ")+n%60+tr(" 秒");}
 function tickUptime(){const value=document.getElementById('uptimeValue');if(value&&uptimeAnchor)value.textContent=formatUptime(uptimeAnchor.seconds+Math.floor((performance.now()-uptimeAnchor.at)/1000));}
 function renderHardware(s){
 uptimeAnchor=finite(s.uptimeSeconds)?{seconds:s.uptimeSeconds,at:performance.now()}:null;
 const cpu=finite(s.cpuUsage)?clamp(s.cpuUsage):null,free=percentage(s.heap,s.heapTotal),storage=percentage(s.fsUsed,s.fsTotal);
 const cpuTone=cpu>=85?'bad':cpu>=65?'warn':'',memTone=free!==null&&free<20?'bad':free!==null&&free<35?'warn':'',diskTone=storage>=90?'bad':storage>=75?'warn':'';
-const core=finite(s.cpuCores)?s.cpuCores+' 核':'—',mhz=finite(s.cpuMHz)?s.cpuMHz+' MHz':'—';
+const core=finite(s.cpuCores)?s.cpuCores+tr(" 核"):'—',mhz=finite(s.cpuMHz)?s.cpuMHz+' MHz':'—';
 hardware.innerHTML=[
-['CPU 占用',percentText(cpu),'采样估算',core+' · '+mhz,finite(cpu)?'最近 '+Math.max(1,Math.round((s.sampleMs||1000)/1000))+' 秒的任务占用':'等待首次采样',cpu,cpuTone],
-['可用内存',percentText(free),'可分配堆',capacity(s.heap)+' / '+capacity(s.heapTotal),'最低 '+capacity(s.heapMin)+' · 最大连续块 '+capacity(s.heapLargest),free,memTone],
-['存储占用',percentText(storage),'LittleFS',capacity(s.fsUsed)+' / '+capacity(s.fsTotal),'存放 JSON、名单和配置',storage,diskTone]
+[tr("CPU 占用"),percentText(cpu),tr("采样估算"),core+' · '+mhz,finite(cpu)?tr("最近 ")+Math.max(1,Math.round((s.sampleMs||1000)/1000))+tr(" 秒的任务占用"):tr("等待首次采样"),cpu,cpuTone],
+[tr("可用内存"),percentText(free),tr("可分配堆"),capacity(s.heap)+' / '+capacity(s.heapTotal),tr("最低 ")+capacity(s.heapMin)+tr(" · 最大连续块 ")+capacity(s.heapLargest),free,memTone],
+[tr("存储占用"),percentText(storage),'LittleFS',capacity(s.fsUsed)+' / '+capacity(s.fsTotal),tr("存放 JSON、名单和配置"),storage,diskTone]
 ].map(c=>`<article class=card title="${esc(c[4])}" tabindex=0><div class=metric-head><h3 class=l>${c[0]}</h3><span class=metric-unit>${c[2]}</span></div><div class="v metric-value">${c[1]}</div><div class="sub metric-caption">${esc(c[3])}</div>${meter(c[5],c[6],c[0])}</article>`).join('');
 const signal=!finite(s.rssi)?'unknown':s.rssi>=-67?'ok':s.rssi>=-75?'warn':'bad';
 const temperature=!finite(s.temp)?'unknown':s.temp>=75?'bad':s.temp>=60?'warn':'ok';
-details.innerHTML=[['DNS 请求速率',finite(s.dnsQps)?s.dnsQps.toFixed(1)+' 次/s':'—'],['待处理查询',finite(s.dnsPending)&&finite(s.dnsCapacity)?s.dnsPending+' / '+s.dnsCapacity:'—'],['Wi-Fi 信号',finite(s.rssi)?s.rssi+' dBm':'—',signal,{ok:'信号良好',warn:'信号一般',bad:'信号较弱',unknown:'暂无信号数据'}[signal]],['芯片温度',finite(s.temp)?s.temp.toFixed(1)+' °C':'—',temperature,{ok:'温度正常',warn:'温度偏高',bad:'温度较高',unknown:'暂无温度数据'}[temperature]],['运行时间',finite(s.uptimeSeconds)?formatUptime(s.uptimeSeconds):s.uptime||'—']].map(c=>`<div class=detail><div class=l>${c[0]}</div><div${c[0]==='运行时间'?' id=uptimeValue':''} class="v${c[2]?' telemetry':''}"${c[2]?' data-level="'+c[2]+'" title="'+c[3]+'" aria-label="'+esc(c[1])+'，'+c[3]+'"':''}>${esc(c[1])}</div></div>`).join('');
+details.innerHTML=[[tr("DNS 请求速率"),finite(s.dnsQps)?s.dnsQps.toFixed(1)+tr(" 次/s"):'—'],[tr("待处理查询"),finite(s.dnsPending)&&finite(s.dnsCapacity)?s.dnsPending+' / '+s.dnsCapacity:'—'],[tr("Wi-Fi 信号"),finite(s.rssi)?s.rssi+' dBm':'—',signal,{ok:tr("信号良好"),warn:tr("信号一般"),bad:tr("信号较弱"),unknown:tr("暂无信号数据")}[signal]],[tr("芯片温度"),finite(s.temp)?s.temp.toFixed(1)+' °C':'—',temperature,{ok:tr("温度正常"),warn:tr("温度偏高"),bad:tr("温度较高"),unknown:tr("暂无温度数据")}[temperature]],[tr("运行时间"),finite(s.uptimeSeconds)?formatUptime(s.uptimeSeconds):s.uptime||'—']].map(c=>`<div class=detail><div class=l>${c[0]}</div><div${c[0]===tr("运行时间")?' id=uptimeValue':''} class="v${c[2]?' telemetry':''}"${c[2]?' data-level="'+c[2]+'" title="'+c[3]+'" aria-label="'+esc(c[1])+'，'+c[3]+'"':''}>${esc(c[1])}</div></div>`).join('');
 let level=free!==null&&free<20?'bad':cpu>=85||free!==null&&free<35?'warn':cpu===null?'unknown':'ok';
-health.dataset.level=level;health.textContent=level==='bad'?'内存紧张':level==='warn'?'负载偏高':level==='unknown'?'等待 CPU 采样':'运行平稳';
+health.dataset.level=level;health.textContent=level==='bad'?tr("内存紧张"):level==='warn'?tr("负载偏高"):level==='unknown'?tr("等待 CPU 采样"):tr("运行平稳");
 }
 async function api(url,options={}){
 const {timeoutMs=15000,...request}=options,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
-try{const r=await fetch(url,{cache:'no-store',...request,signal:request.signal||controller.signal}),body=await r.text();if(!r.ok){const error=Error(body||'HTTP '+r.status);error.status=r.status;throw error;}return {status:r.status,headers:r.headers,text:async()=>body,json:async()=>JSON.parse(body)};}
+try{const r=await fetch(url,{cache:'no-store',...request,signal:request.signal||controller.signal}),body=await r.text();if(!r.ok){const error=Error(body||'HTTP '+r.status);error.status=r.status;throw error;}return {status:r.status,headers:r.headers,text:async()=>I18n.server(body),json:async()=>JSON.parse(body)};}
 finally{clearTimeout(timer);}}
 async function toggleBlocking(){
-if(blockbtn.disabled)return;const enabled=blockstate.dataset.on!=='1';blockbtn.disabled=true;setFeedback('blockMessage','正在'+(enabled?'开启':'关闭')+'拦截…','pending');
-try{await api('/blocking?enabled='+(enabled?'1':'0'),{method:'POST',headers:CSRF_HDRS});setFeedback('blockMessage','拦截已'+(enabled?'开启':'关闭')+'，设置已保存。','success');await load();}
-catch(e){setFeedback('blockMessage','切换失败：'+feedbackError(e),'error');}finally{blockbtn.disabled=false;}}
+if(blockbtn.disabled)return;const enabled=blockstate.dataset.on!=='1';blockbtn.disabled=true;setFeedback('blockMessage',tr("正在")+(enabled?tr("开启"):tr("关闭"))+tr("拦截…"),'pending');
+try{await api('/blocking?enabled='+(enabled?'1':'0'),{method:'POST',headers:CSRF_HDRS});setFeedback('blockMessage',tr("拦截已")+(enabled?tr("开启"):tr("关闭"))+tr("，设置已保存。"),'success');await load();}
+catch(e){setFeedback('blockMessage',tr("切换失败：")+feedbackError(e),'error');}finally{blockbtn.disabled=false;}}
 async function load(){if(loading)return;loading=true;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);try{let s=await(await api('/stats.json',{signal:controller.signal})).json();
-host.textContent=s.ip;deviceMac.textContent=s.mac||'—';currentVersion.textContent=s.version||'未知';
+host.textContent=s.ip;deviceMac.textContent=s.mac||'—';currentVersion.textContent=s.version||tr("未知");
 window.DataCard?.setHost(s.ip);
-connection.textContent='设备在线';connection.dataset.state='online';if(stale){notice.hidden=true;stale=false;}
+connection.textContent=tr("设备在线");connection.dataset.state='online';if(stale){notice.hidden=true;stale=false;}
 credwarn.style.display=s.defcreds?'block':'none';
 let on=s.blocking!==false;blockstate.dataset.on=on?'1':'0';
 blockbar.dataset.enabled=String(on);
-blockstate.textContent=on?'广告拦截已开启':'广告拦截已关闭';
-blockbadge.textContent=on?'正在保护':'全部放行';blockhint.textContent=on?'域名规则与客户端禁用生效。状态保存，重启后继续生效。':'域名拦截与客户端禁用均停止执行，DNS 正常转发。状态保存，重启后仍保持关闭。';
+blockstate.textContent=on?tr("广告拦截已开启"):tr("广告拦截已关闭");
+blockbadge.textContent=on?tr("正在保护"):tr("全部放行");blockhint.textContent=on?tr("域名规则与客户端禁用生效。状态保存，重启后继续生效。"):tr("域名拦截与客户端禁用均停止执行，DNS 正常转发。状态保存，重启后仍保持关闭。");
 blockmark.setAttribute('d',on?'m8 12 3 3 5-6':'m8 8 8 8m0-8-8 8');
-setIconButton('blockbtn','power',on?'关闭拦截':'开启拦截');blockbtn.setAttribute('aria-checked',String(on));
-sys.innerHTML=[['累计拦截',fmt(s.blocked),'b'],['累计放行',fmt(s.allowed),'a'],['公共名单规则',fmt(s.domains),''],['客户端设备',s.clients.length,'']]
+setIconButton('blockbtn','power',on?tr("关闭拦截"):tr("开启拦截"));blockbtn.setAttribute('aria-checked',String(on));
+sys.innerHTML=[[tr("累计拦截"),fmt(s.blocked),'b'],[tr("累计放行"),fmt(s.allowed),'a'],[tr("公共名单规则"),fmt(s.domains),''],[tr("客户端设备"),s.clients.length,'']]
 .map(c=>`<div class=card><div class=l>${c[0]}</div><div class="v ${c[2]}">${c[1]}</div></div>`).join('');
 renderHardware(s);
 renderBatchUI(s);
 const interval=Number.isInteger(s.upivSeconds)?s.upivSeconds:(s.upiv||24)*3600;
 if(!configDirty){uurl.value=s.upurl||'';uiv.value=Math.floor(interval/3600);uim.value=Math.floor(interval%3600/60);uis.value=interval%60;ufmt.value=s.upformat||'auto';upath.value=s.upfield||'';}
 savedUpdate={url:s.upurl||'',seconds:interval,format:s.upformat||'auto',field:s.upfield||''};renderListPolicy();
-if(!listBusy)ustat.textContent=s.upstat||'—';}catch(e){if(e.status===401){location.replace('/');return;}stale=true;connection.textContent='连接异常';connection.dataset.state='offline';notice.textContent='读取状态失败：'+e.message;notice.hidden=false;}finally{clearTimeout(timer);loading=false;}}
+if(!listBusy)ustat.textContent=I18n.server(s.upstat||'—');}catch(e){if(e.status===401){location.replace('/');return;}stale=true;connection.textContent=tr("连接异常");connection.dataset.state='offline';notice.textContent=tr("读取状态失败：")+e.message;notice.hidden=false;}finally{clearTimeout(timer);loading=false;}}
 async function addDom(){
-if(batchState.busy)return;const d=dom.value.trim();if(!d){setFeedback('ruleMessage','请先填写域名，如 example.com 或 *.example.com。','error');dom.focus();return;}
-batchControls(true);setFeedback('ruleMessage','正在添加规则…','pending');
-try{const response=await api('/addblock?d='+encodeURIComponent(d),{headers:CSRF_HDRS});dom.value='';setFeedback('ruleMessage','添加成功：'+await response.text(),'success');await load();}
-catch(e){setFeedback('ruleMessage',(feedbackUncertain(e)?'添加结果未确认，请重新连接核对规则列表。':'添加失败：')+feedbackError(e),'error');}
+if(batchState.busy)return;const d=dom.value.trim();if(!d){setFeedback('ruleMessage',tr("请先填写域名，如 example.com 或 *.example.com。"),'error');dom.focus();return;}
+batchControls(true);setFeedback('ruleMessage',tr("正在添加规则…"),'pending');
+try{const response=await api('/addblock?d='+encodeURIComponent(d),{headers:CSRF_HDRS});dom.value='';setFeedback('ruleMessage',tr("添加成功：")+await response.text(),'success');await load();}
+catch(e){setFeedback('ruleMessage',(feedbackUncertain(e)?tr("添加结果未确认，请重新连接核对规则列表。"):tr("添加失败："))+feedbackError(e),'error');}
 finally{batchControls(false);}}
 dom.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();void addDom();}});
 for(const input of [uurl,uiv,uim,uis,ufmt,upath])input.addEventListener('input',()=>{configDirty=true;});
-function formatInterval(seconds){return [[Math.floor(seconds/3600),'小时'],[Math.floor(seconds%3600/60),'分'],[seconds%60,'秒']].filter(c=>c[0]).map(c=>c[0]+' '+c[1]).join(' ');}
+function formatInterval(seconds){return [[Math.floor(seconds/3600),tr("小时")],[Math.floor(seconds%3600/60),tr("分")],[seconds%60,tr("秒")]].filter(c=>c[0]).map(c=>c[0]+' '+c[1]).join(' ');}
 function renderListPolicy(){
 if(!sourceChoiceDirty)sourceSelection=savedUpdate.url?'remote':'upload';
 sourceUpload.checked=sourceSelection==='upload';sourceRemote.checked=sourceSelection==='remote';
 uploadCard.hidden=sourceSelection!=='upload';uploadSubmit.hidden=sourceSelection!=='upload';updateCard.hidden=sourceSelection!=='remote';saveUpdate.hidden=sourceSelection!=='remote';
-const current=savedUpdate.url?'当前来源：自动更新，每 '+formatInterval(savedUpdate.seconds)+'更新一次。':'当前来源：上传名单，自动更新已关闭。';
-const pending=sourceSelection==='upload'&&savedUpdate.url?' 使用上传来源将先关闭自动更新。':sourceSelection==='remote'&&!savedUpdate.url?' 填写地址，保存并更新后启用。':'';
-listPolicy.textContent=current+pending+' 成功导入替换公共名单，不合并；自定义规则独立保留。';
+const current=savedUpdate.url?tr("当前来源：自动更新，每 ")+formatInterval(savedUpdate.seconds)+tr("更新一次。"):tr("当前来源：上传名单，自动更新已关闭。");
+const pending=sourceSelection==='upload'&&savedUpdate.url?tr(" 使用上传来源将先关闭自动更新。"):sourceSelection==='remote'&&!savedUpdate.url?tr(" 填写地址，保存并更新后启用。"):'';
+listPolicy.textContent=current+pending+tr(" 成功导入替换公共名单，不合并；自定义规则独立保留。");
 }
 for(const input of [sourceUpload,sourceRemote])input.addEventListener('change',()=>{sourceSelection=input.value;sourceChoiceDirty=true;renderListPolicy();});
 function updateQuery(url,seconds,format,field){return '/setupdate?'+new URLSearchParams({u:url,interval_s:seconds,f:format,p:field});}
@@ -173,41 +173,42 @@ async function saveUpd(){
 if(listBusy)return;
 const parts=[uiv,uim,uis].map(input=>input.value.trim());
 const values=parts.map(Number),seconds=values[0]*3600+values[1]*60+values[2];
-if(parts.some(v=>!/^\d+$/.test(v))||values[0]>720||values[1]>59||values[2]>59||seconds<1||seconds>2592000){setFeedback('upmsg','更新间隔需为整数：时 0–720，分和秒 0–59，总计 1 秒至 720 小时。','error');return;}
+if(parts.some(v=>!/^\d+$/.test(v))||values[0]>720||values[1]>59||values[2]>59||seconds<1||seconds>2592000){setFeedback('upmsg',tr("更新间隔需为整数：时 0–720，分和秒 0–59，总计 1 秒至 720 小时。"),'error');return;}
 const url=uurl.value.trim();
-try{const parsed=new URL(url);if(!/^https?:$/.test(parsed.protocol)||/[\s\x00-\x1f\x7f]/.test(url))throw Error();}catch(_){setFeedback('upmsg','请填写有效的 HTTP/HTTPS 下载地址。','error');uurl.focus();return;}
-if(!await PageDialog.confirm('保存并更新会启用此自动更新源，立即下载并替换当前公共名单，不会合并；后续每次成功下载都会替换公共名单。TXT / hosts / JSON 会转换为 BIN，自定义规则保留。继续？',{title:'替换公共名单',accept:'保存并更新'}))return;
-listControls(true);let configured=false;setFeedback('upmsg','正在保存自动更新设置…','pending');
+try{const parsed=new URL(url);if(!/^https?:$/.test(parsed.protocol)||/[\s\x00-\x1f\x7f]/.test(url))throw Error();}catch(_){setFeedback('upmsg',tr("请填写有效的 HTTP/HTTPS 下载地址。"),'error');uurl.focus();return;}
+if(!await PageDialog.confirm(tr("保存并更新会启用此自动更新源，立即下载并替换当前公共名单，不会合并；后续每次成功下载都会替换公共名单。TXT / hosts / JSON 会转换为 BIN，自定义规则保留。继续？"),{title:tr("替换公共名单"),accept:tr("保存并更新")}))return;
+listControls(true);let configured=false;setFeedback('upmsg',tr("正在保存自动更新设置…"),'pending');
 try{
 await api(updateQuery(url,seconds,ufmt.value,upath.value.trim()),{headers:CSRF_HDRS});
-configured=true;configDirty=false;sourceChoiceDirty=false;setFeedback('upmsg','设置已保存，正在下载并转换名单…','pending');
-const response=await api('/fetchnow',{headers:CSRF_HDRS,timeoutMs:120000});setFeedback('upmsg','✓ 设置已保存，名单已更新。'+await response.text(),'success');
-}catch(error){setFeedback('upmsg',(feedbackUncertain(error)?'请求中断，设置或名单的更新结果未确认，请重新连接后核对。':configured?'设置已保存，自动更新已启用；本次更新失败，原名单保留。':'设置保存失败，原来源和名单保留。')+' '+feedbackError(error),'error');}
+configured=true;configDirty=false;sourceChoiceDirty=false;setFeedback('upmsg',tr("设置已保存，正在下载并转换名单…"),'pending');
+const response=await api('/fetchnow',{headers:CSRF_HDRS,timeoutMs:120000});setFeedback('upmsg',tr("✓ 设置已保存，名单已更新。")+await response.text(),'success');
+}catch(error){setFeedback('upmsg',(feedbackUncertain(error)?tr("请求中断，设置或名单的更新结果未确认，请重新连接后核对。"):configured?tr("设置已保存，自动更新已启用；本次更新失败，原名单保留。"):tr("设置保存失败，原来源和名单保留。"))+' '+feedbackError(error),'error');}
 finally{listControls(false);await load();}
 }
-async function confirmClearList(){if(await PageDialog.confirm('清空公共名单？自定义规则将保留。'+(savedUpdate.url?'当前自动更新仍会重新下载名单。':''),{title:'清空公共名单',accept:'清空名单',danger:true}))await clearList();}
-async function confirmForgetWifi(){if(await PageDialog.confirm('确定清除已保存的 Wi-Fi，并重启进入配网页面吗？',{title:'清除 Wi-Fi',accept:'清除并重新配网',danger:true}))await forgetWifi();}
-async function clearList(){if(listBusy)return;listControls(true);setFeedback('upmsg','正在清空公共名单…','pending');try{await api('/blocklist',{method:'DELETE',headers:CSRF_HDRS});setFeedback('upmsg','公共名单已清空，自定义规则保留。'+(savedUpdate.url?'自动更新仍会按设置重新下载。':''),'success');await load();}catch(e){setFeedback('upmsg','清空失败：'+feedbackError(e),'error');}finally{listControls(false);}}
+async function confirmClearList(){if(await PageDialog.confirm(tr("清空公共名单？自定义规则将保留。")+(savedUpdate.url?tr("当前自动更新仍会重新下载名单。"):''),{title:tr("清空公共名单"),accept:tr("清空名单"),danger:true}))await clearList();}
+async function confirmForgetWifi(){if(await PageDialog.confirm(tr("确定清除已保存的 Wi-Fi，并重启进入配网页面吗？"),{title:tr("清除 Wi-Fi"),accept:tr("清除并重新配网"),danger:true}))await forgetWifi();}
+async function clearList(){if(listBusy)return;listControls(true);setFeedback('upmsg',tr("正在清空公共名单…"),'pending');try{await api('/blocklist',{method:'DELETE',headers:CSRF_HDRS});setFeedback('upmsg',tr("公共名单已清空，自定义规则保留。")+(savedUpdate.url?tr("自动更新仍会按设置重新下载。"):''),'success');await load();}catch(e){setFeedback('upmsg',tr("清空失败：")+feedbackError(e),'error');}finally{listControls(false);}}
 function listControls(busy){listBusy=busy;for(const control of blocklistCard.querySelectorAll('button,input,select'))control.disabled=busy;}
-async function forgetWifi(){if(forgetWifiButton.disabled)return;forgetWifiButton.disabled=true;setFeedback('wifiMessage','正在清除 Wi-Fi 设置…','pending');try{const r=await api('/forgetwifi',{headers:CSRF_HDRS});setFeedback('wifiMessage',await r.text(),'success');}catch(e){setFeedback('wifiMessage','清除失败或结果未确认：'+feedbackError(e),'error');}finally{forgetWifiButton.disabled=false;}}
+async function forgetWifi(){if(forgetWifiButton.disabled)return;forgetWifiButton.disabled=true;setFeedback('wifiMessage',tr("正在清除 Wi-Fi 设置…"),'pending');try{const r=await api('/forgetwifi',{headers:CSRF_HDRS});setFeedback('wifiMessage',await r.text(),'success');}catch(e){setFeedback('wifiMessage',tr("清除失败或结果未确认：")+feedbackError(e),'error');}finally{forgetWifiButton.disabled=false;}}
 let firmwareBusy=false;
-fwf.onsubmit=async e=>{e.preventDefault();if(firmwareBusy)return;const f=fwb.files[0];if(!f){setFeedback('fwmsg','请先选择 firmware.bin 固件文件。','error');return;}if(!f.size){setFeedback('fwmsg','固件文件为空，请重新选择。','error');return;}
-firmwareBusy=true;for(const el of fwf.querySelectorAll('input,button'))el.disabled=true;setFeedback('fwmsg','正在写入固件 '+(f.size/1048576).toFixed(2)+' MB…','pending');
+fwf.onsubmit=async e=>{e.preventDefault();if(firmwareBusy)return;const f=fwb.files[0];if(!f){setFeedback('fwmsg',tr("请先选择 firmware.bin 固件文件。"),'error');return;}if(!f.size){setFeedback('fwmsg',tr("固件文件为空，请重新选择。"),'error');return;}
+firmwareBusy=true;for(const el of fwf.querySelectorAll('input,button'))el.disabled=true;setFeedback('fwmsg',tr("正在写入固件 ")+(f.size/1048576).toFixed(2)+' MB…','pending');
 const fd=new FormData();fd.append('f',f);
-try{await api('/update',{method:'POST',headers:{...CSRF_HDRS,'X-C3-Firmware-Size':String(f.size)},body:fd,timeoutMs:120000});setFeedback('fwmsg','✓ 更新成功，正在重启，请约 15 秒后重新连接。','success');}
-catch(error){setFeedback('fwmsg','固件更新失败或结果未确认：'+feedbackError(error)+' 若设备已重启，请重新连接并核对版本。','error');}
+try{await api('/update',{method:'POST',headers:{...CSRF_HDRS,'X-C3-Firmware-Size':String(f.size)},body:fd,timeoutMs:120000});setFeedback('fwmsg',tr("✓ 更新成功，正在重启，请约 15 秒后重新连接。"),'success');}
+catch(error){setFeedback('fwmsg',tr("固件更新失败或结果未确认：")+feedbackError(error)+tr(" 若设备已重启，请重新连接并核对版本。"),'error');}
 finally{firmwareBusy=false;for(const el of fwf.querySelectorAll('input,button'))el.disabled=false;}};
-upf.onsubmit=async e=>{e.preventDefault();if(listBusy)return;const f=blf.files[0];if(!f){setFeedback('upmsg','请先选择要保存的名单文件。','error');blf.focus();return;}
-if(!f.size||f.size>8388608){setFeedback('upmsg','请选择非空且不超过 8 MiB 的名单文件。','error');return;}
-if(!await PageDialog.confirm('上传 '+f.name+' 将替换当前公共名单，不会合并，自定义规则保留。'+(savedUpdate.url?'使用上传来源会先关闭自动更新；即使上传失败，原名单仍保留，自动更新保持关闭。':'')+'继续上传？',{title:'上传并替换名单',accept:'保存名单'}))return;
+upf.onsubmit=async e=>{e.preventDefault();if(listBusy)return;const f=blf.files[0];if(!f){setFeedback('upmsg',tr("请先选择要保存的名单文件。"),'error');blf.focus();return;}
+if(!f.size||f.size>8388608){setFeedback('upmsg',tr("请选择非空且不超过 8 MiB 的名单文件。"),'error');return;}
+if(!await PageDialog.confirm(tr("上传 ")+f.name+tr(" 将替换当前公共名单，不会合并，自定义规则保留。")+(savedUpdate.url?tr("使用上传来源会先关闭自动更新；即使上传失败，原名单仍保留，自动更新保持关闭。"):'')+tr("继续上传？"),{title:tr("上传并替换名单"),accept:tr("保存名单")}))return;
 listControls(true);let stopped=false;
 try{
-if(savedUpdate.url){setFeedback('upmsg','正在关闭自动更新…','pending');await api(updateQuery('',savedUpdate.seconds,savedUpdate.format,savedUpdate.field),{headers:CSRF_HDRS});stopped=true;configDirty=true;}
-sourceChoiceDirty=false;setFeedback('upmsg','正在上传并保存 '+(f.size/1048576).toFixed(2)+' MB…','pending');
+if(savedUpdate.url){setFeedback('upmsg',tr("正在关闭自动更新…"),'pending');await api(updateQuery('',savedUpdate.seconds,savedUpdate.format,savedUpdate.field),{headers:CSRF_HDRS});stopped=true;configDirty=true;}
+sourceChoiceDirty=false;setFeedback('upmsg',tr("正在上传并保存 ")+(f.size/1048576).toFixed(2)+' MB…','pending');
 const fd=new FormData();fd.append('f',f);const response=await api('/upload',{method:'POST',headers:CSRF_HDRS,body:fd,timeoutMs:120000});
-setFeedback('upmsg','✓ 名单保存成功。'+await response.text()+(stopped?' 自动更新已关闭。':''),'success');blf.value='';
-}catch(error){setFeedback('upmsg','✗ '+(feedbackUncertain(error)?'请求中断，名单保存结果未确认，请重新连接后核对。':stopped?'自动更新已关闭；上传失败，原名单保留。':'操作失败，原名单保留。')+' '+feedbackError(error),'error');}
+setFeedback('upmsg',tr("✓ 名单保存成功。")+await response.text()+(stopped?tr(" 自动更新已关闭。"):''),'success');blf.value='';
+}catch(error){setFeedback('upmsg','✗ '+(feedbackUncertain(error)?tr("请求中断，名单保存结果未确认，请重新连接后核对。"):stopped?tr("自动更新已关闭；上传失败，原名单保留。"):tr("操作失败，原名单保留。"))+' '+feedbackError(error),'error');}
 finally{listControls(false);await load();}
 };
+window.addEventListener('c3-languagechange',()=>{void load();});
 load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();},3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 </script><script src=dataset-card.js></script></body></html>

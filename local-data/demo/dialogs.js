@@ -2,7 +2,7 @@
 'use strict';
 const PageDialog=(()=>{
   const layer=document.createElement('div');layer.id='pageDialog';layer.className='dialog-layer';layer.hidden=true;
-  layer.innerHTML='<section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogMessage"><div class="dialog-heading"><h2 id="dialogTitle"></h2><button type="button" id="dialogClose" class="icon-button" title="取消" aria-label="取消">'+iconMarkup('close')+'</button></div><p id="dialogMessage"></p><div class="dialog-actions"><button type="button" id="dialogCancel">取消</button><button type="button" id="dialogAccept" class="primary">确定</button></div></section>';
+  layer.innerHTML=tr("<section class=\"dialog-card\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dialogTitle\" aria-describedby=\"dialogMessage\"><div class=\"dialog-heading\"><h2 id=\"dialogTitle\"></h2><button type=\"button\" id=\"dialogClose\" class=\"icon-button\" title=\"取消\" aria-label=\"取消\">")+iconMarkup('close')+tr("</button></div><p id=\"dialogMessage\"></p><div class=\"dialog-actions\"><button type=\"button\" id=\"dialogCancel\">取消</button><button type=\"button\" id=\"dialogAccept\" class=\"primary\">确定</button></div></section>");
   document.body.append(layer);
   const title=layer.querySelector('#dialogTitle'),message=layer.querySelector('#dialogMessage');
   const cancel=layer.querySelector('#dialogCancel'),accept=layer.querySelector('#dialogAccept');
@@ -20,8 +20,8 @@ const PageDialog=(()=>{
   function confirm(text,options={}){
     // Never queue a second destructive action behind an existing decision.
     if(pending)return Promise.resolve(false);
-    title.textContent=options.title||'确认操作';message.textContent=text;
-    accept.textContent=options.accept||'确定';accept.className=options.danger?'danger':'primary';
+    title.textContent=options.title||tr("确认操作");message.textContent=text;
+    accept.textContent=options.accept||tr("确定");accept.className=options.danger?'danger':'primary';
     fields.replaceChildren();validation.hidden=true;validate=options.validate||null;
     for(const field of options.fields||[]){
       const label=document.createElement('label'),input=document.createElement('input');
@@ -30,7 +30,7 @@ const PageDialog=(()=>{
       if(field.maxLength)input.maxLength=field.maxLength;
       label.append(input);fields.append(label);
     }
-    cancel.textContent=options.cancel||'取消';previous=document.activeElement;
+    cancel.textContent=options.cancel||tr("取消");previous=document.activeElement;
     background=[...document.body.children].filter(node=>node!==layer&&node.tagName!=='SCRIPT').map(node=>[node,node.inert]);
     for(const [node] of background)node.inert=true;
     layer.hidden=false;document.body.classList.add('dialog-open');
@@ -64,12 +64,12 @@ document.addEventListener('submit',event=>{
 },true);
 function inputError(input){
   const v=input.validity;
-  if(v.valueMissing)return '请填写此项。';
-  if(v.patternMismatch)return input.id==='datasetSlug'?'路径只能使用小写字母、数字、短横线或下划线，首位须为字母或数字。':'输入格式不正确。';
-  if(v.rangeUnderflow||v.rangeOverflow)return '请输入 '+input.min+' 至 '+input.max+' 范围内的数值。';
-  if(v.stepMismatch||v.badInput)return '请输入有效整数。';
-  if(v.tooLong)return '最多允许 '+input.maxLength+' 个字符。';
-  return '输入格式不正确，请检查后重试。';
+  if(v.valueMissing)return tr("请填写此项。");
+  if(v.patternMismatch)return input.id==='datasetSlug'?tr("路径只能使用小写字母、数字、短横线或下划线，首位须为字母或数字。"):tr("输入格式不正确。");
+  if(v.rangeUnderflow||v.rangeOverflow)return tr("请输入 ")+input.min+tr(" 至 ")+input.max+tr(" 范围内的数值。");
+  if(v.stepMismatch||v.badInput)return tr("请输入有效整数。");
+  if(v.tooLong)return tr("最多允许 ")+input.maxLength+tr(" 个字符。");
+  return tr("输入格式不正确，请检查后重试。");
 }
 document.addEventListener('invalid',event=>{
   event.preventDefault();

@@ -11,9 +11,9 @@ function setFeedback(id,text,state='info'){
   node.textContent=text;
 }
 function feedbackError(error){
-  if(error?.name==='AbortError')return '请求超时，请检查连接后重试。';
+  if(error?.name==='AbortError')return tr("请求超时，请检查连接后重试。");
   const text=error?.message||String(error);
-  const reasons={insufficient_storage:'存储空间不足。',storage_unavailable:'存储暂不可用。',insufficient_heap:'可用内存不足。',invalid_rules:'域名规则无效。',empty_batch:'请至少填写或选择一项。'};
-  return reasons[text]||(/Failed to fetch|NetworkError|Load failed/i.test(text)?'网络连接失败，请检查设备是否在线。':text);
+  const reasons={insufficient_storage:tr("存储空间不足。"),storage_unavailable:tr("存储暂不可用。"),insufficient_heap:tr("可用内存不足。"),invalid_rules:tr("域名规则无效。"),empty_batch:tr("请至少填写或选择一项。")};
+  return reasons[text]||(/Failed to fetch|NetworkError|Load failed/i.test(text)?tr("网络连接失败，请检查设备是否在线。"):text);
 }
 function feedbackUncertain(error){return error?.name==='AbortError'||/Failed to fetch|NetworkError|Load failed/i.test(error?.message||'');}

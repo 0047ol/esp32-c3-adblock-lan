@@ -1,29 +1,43 @@
-# ESP32-C3 AdBlock · 本地版 · 纯 DNS
+# ESP32-C3 AdBlock · Local DNS edition
 
-源码版本：**2026.11.08-local.1**。
+[简体中文](README_CN.md) · [Project](../README.md)
 
-DNS 过滤、域名通配规则、客户端备注/禁用、公共名单导入和自动更新；不含 JSON 数据接口。默认单上游 Quad9，可构建时修改。认证为 HTTP Basic。
+Source baseline: **2026.11.08-local.1**, with the 2026-11-14 bilingual UI update. A standalone DNS filtering server for an ESP32-C3 with 4 MiB Flash and no PSRAM. Built with Arduino / PlatformIO, not a native ESP-IDF CMake project.
 
-基于 [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock)，保留紧凑 FNV40 BIN 与 Flash 查询方式。4 MiB Flash、无需 PSRAM，使用 Arduino / PlatformIO；不是原生 ESP-IDF 工程。
+Derived from [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock). No JSON data service. Default upstream: Quad9 (change at build time). Management uses HTTP Basic with username and password.
 
-## 构建
+## Changes from upstream
 
-从仓库根目录执行：
+The `local` edition already includes these UI and behavior improvements:
+
+- **Reworked dashboard:** the familiar dark card style, automatic light/dark theme, responsive phone/tablet/desktop layouts, bounded scrolling lists, search and accessible icon actions. Chinese and English follow the browser language, with a manual switch.
+- **Hardware and service status:** estimated CPU activity, free heap percentage, filesystem use, DNS query rate and pending queries, Wi-Fi strength, chip temperature and uptime, plus a clearer filtering switch.
+- **Client management:** persistent notes, search by IP/MAC/note, and bulk disable/enable. Disabling rejects DNS resolution for the device; it does not disconnect it at the network gateway.
+- **Custom rules:** domains and `*.example.com` wildcard rules, search, bulk add/delete, and independent persistent storage.
+- **Public blocklist management:** one upload/scheduled-update panel, BIN, TXT/hosts and JSON input, JSON field paths, hours/minutes/seconds intervals, and hash membership checks. A successful update replaces the single active public list.
+- **Logic and fixes:** import format/order validation, preserving the old list after failure, atomic batch changes, persistent client notes and storage-error feedback. The Flash index builder reuses repeated sample positions to avoid redundant reads for small lists.
+
+The public list retains compact 5-byte FNV40 hashes, Flash lookup and bounded caches, without a plaintext browsing index. These changes do not establish long-term stability. Per-device allowlisting, tab sessions, multiple upstream retries and newer HTTP scheduling fixes are currently specific to `local-data`.
+
+## Screenshots and offline preview
+
+Synthetic demo data; these are not live device captures.
+
+![Local DNS dashboard in English](../docs/images/local-en-desktop.png)
+
+[Phone](../docs/images/local-en-mobile.png) · [Chinese dashboard](../docs/images/local-zh-desktop.png) · Download and open [demo.html](demo.html) locally to explore the simulation.
+
+## Build and use
+
+Run from the repository root:
 
 ```console
 python tools/setup_secrets.py local
 pio run -d local -e c3
 ```
 
-先查看 [编译、配网、USB 与 OTA 教程](../docs/BUILD_FLASH_CN.md) 再烧录。输出 `.pio/build/c3/firmware.bin` 是本版应用镜像，含本机配置，勿直接公开。私密配置 `src/secrets.h` 由脚本创建，默认不在源码包中。Wi-Fi 可通过首次启动热点配网。
+Read the [build, USB flashing and OTA guide](../docs/BUILD_FLASH.md) before flashing. The generated `src/secrets.h` and `.pio/build/c3/firmware.bin` contain your configuration and must remain private. Wi-Fi can be provisioned through the initial setup hotspot.
 
-## 使用与限制
+See [DNS and blocklists](../docs/USAGE.md), [known limitations](../docs/KNOWN_ISSUES.md), [security](../SECURITY.md) and [contributing](../CONTRIBUTING.md). DNS filtering cannot revoke cached answers/connections, filter HTTPS URL paths or block clients that bypass this resolver. This branch has not received every fix from `local-data`.
 
-- [项目介绍和两版对照](../README.md)
-- [DNS 管理与名单](../docs/USAGE_CN.md)
-- [数据接口说明](../docs/API_CN.md)（仅 local-data）
-- [已知问题](../docs/KNOWN_ISSUES_CN.md)、[安全说明](../SECURITY.md)、[测试与贡献](../CONTRIBUTING.md)
-
-DNS 过滤不提供网关级断网，也不能按 HTTPS 路径过滤或撤销客户端缓存。数据接口版容量上限共用文件系统，不能保证 32 × 100 KiB。纯 DNS 旧分支未合入数据接口版所有修复；两者都不承诺任意负载下长期稳定。
-
-MIT License，保留原版权声明；第三方依赖和订阅名单许可见 [归属与许可说明](../THIRD_PARTY_NOTICES.md)。
+MIT License; existing copyright and third-party notices remain. See [LICENSE](LICENSE) and [third-party notices](../THIRD_PARTY_NOTICES.md).

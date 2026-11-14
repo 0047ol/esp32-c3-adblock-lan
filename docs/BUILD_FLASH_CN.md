@@ -1,5 +1,8 @@
 # 编译、烧录和更新
 
+[English](BUILD_FLASH.md)
+
+
 ## 1. 准备环境
 
 主目标为 ESP32-C3、4 MiB Flash、无需 PSRAM。设备须支持 2.4 GHz Wi-Fi。不同 USB 直插板的启动按键和串口接线可能不同，以板卡说明为准。

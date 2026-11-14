@@ -17,16 +17,27 @@ function iconMarkup(name){
 }
 function setIconButton(id,name,label){
   const button=document.getElementById(id);
+  if(!button)return;
   button.innerHTML=iconMarkup(name);button.classList.add('icon-button');
   button.title=label;button.setAttribute('aria-label',label);
 }
+function renderIconLabels(){
 for(const [id,name,label] of [
-  ['ruleSearchToggle','search','搜索规则'],['clientClear','close','取消选择客户端'],
-  ['ruleClear','close','取消选择规则'],['bulkCancel','close','收起批量添加'],
-  ['clientSearchToggle','search','搜索客户端'],['clientSearchSubmit','search','搜索客户端'],['ruleSearchSubmit','search','搜索规则'],
-  ['clientBan','ban','批量禁用'],['clientUnban','allow','批量解除禁用'],['ruleRemove','remove','删除所选'],
-  ['exportBin','download','导出 BIN 名单'],
+  ['ruleSearchToggle','search',tr("搜索规则")],['clientClear','close',tr("取消选择客户端")],
+  ['ruleClear','close',tr("取消选择规则")],['bulkCancel','close',tr("收起批量添加")],
+  ['clientSearchToggle','search',tr("搜索客户端")],['clientSearchSubmit','search',tr("搜索客户端")],['ruleSearchSubmit','search',tr("搜索规则")],
+  ['clientBan','ban',tr("批量禁用")],['clientUnban','allow',tr("批量解除禁用")],['ruleRemove','remove',tr("删除所选")],
+  ['exportBin','download',tr("导出 BIN 名单")],
+
 ])setIconButton(id,name,label);
+  for(const [id,panel,openLabel,closedLabel] of [
+    ['clientSearchToggle','clientSearchPanel',tr("收起客户端搜索"),tr("搜索客户端")],
+    ['ruleSearchToggle','ruleSearchPanel',tr("收起搜索"),tr("搜索规则")],
+    ['datasetCreateToggle','datasetCreateForm',tr("收起接口表单"),tr("新建接口")],
+  ]){const button=document.getElementById(id),target=document.getElementById(panel);if(button&&target)setIconButton(id,target.hidden?(id==='datasetCreateToggle'?'plus':'search'):'close',target.hidden?closedLabel:openLabel);}
+}
+renderIconLabels();
+window.addEventListener('c3-languagechange',renderIconLabels);
 
 // Hover help closes on pointer leave. Touch toggles; keyboard focus and Escape work.
 for(const help of document.querySelectorAll('.card-help')){

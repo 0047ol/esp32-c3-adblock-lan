@@ -2,6 +2,7 @@
 from pathlib import Path
 import gzip
 import re
+import runpy
 
 
 def build():
@@ -26,6 +27,10 @@ def build():
     html = html.replace('// Prototype only: API calls are handled by demo-api.js in this browser tab.', '')
     html = html.replace('/* Independent JSON endpoints; standalone browser simulation only. */', '/* Independent JSON endpoints. */')
     assert 'window.DemoAPI' not in html and 'demo-api.js' not in html
+    i18n=runpy.run_path(str(root/'tools/build_i18n.py'))
+    html=html.replace('<script src=i18n.js></script>', '<script>'+i18n['render'](demo,[html])+'</script>')
+    i18n['login_header'](root)
+    i18n['portal_header'](root)
     assert not re.search(r'<script src=|<link rel=stylesheet',html)
     raw = html.encode('utf-8')
     packed = gzip.compress(raw,compresslevel=9,mtime=0)

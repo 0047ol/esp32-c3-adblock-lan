@@ -33,6 +33,7 @@
 #include "lwip/etharp.h"
 #include "lwip/netif.h"
 #include "lwip/sockets.h"
+#include "portal_i18n.h"
 #include "secrets.h"   // WIFI_SSID / WIFI_PASS — used only as a FALLBACK if no creds
                        // have been provisioned via the captive portal (copy secrets.example.h)
 
@@ -741,26 +742,26 @@ static void handlePortalRoot() {
     "<datalist id=nets>" + portalOpts + "</datalist>"
     "<input name=p type=password placeholder='Wi-Fi 密码（开放网络可留空）' aria-label='Wi-Fi 密码' style='width:100%;box-sizing:border-box;padding:11px;margin:6px 0;border-radius:6px;border:1px solid #30363d;background:#161b22;color:#c9d1d9'>"
     "<button style='width:100%;padding:12px;margin-top:8px;border-radius:6px;border:0;background:#3fb950;color:#000;font-weight:600;cursor:pointer'>保存并连接</button>"
-    "</form></body></html>";
+    "</form><button type=button data-language-toggle>English</button>" + String(FPSTR(PORTAL_I18N_SCRIPT)) + "</body></html>";
   web.send(200, "text/html; charset=utf-8", html);
 }
 static void handleWifiSave() {
   String ss = web.arg("s"), pw = web.arg("p");
   if (!ss.length() || ss.length() > 32 || pw.length() > 64 ||
       strlen(ss.c_str()) != ss.length() || strlen(pw.c_str()) != pw.length()) {
-    web.send(400, "text/plain; charset=utf-8", "Wi-Fi 名称须为 1–32 字节，密码不能超过 64 字节。"); return;
+    web.send(400, "text/plain; charset=utf-8", "Wi-Fi 名称须为 1–32 字节，密码不能超过 64 字节。 / Wi-Fi name: 1–32 bytes; password: up to 64 bytes."); return;
   }
-  if (!prefs.begin("wifi", false)) { web.send(507, "text/plain; charset=utf-8", "无法保存配网信息。"); return; }
+  if (!prefs.begin("wifi", false)) { web.send(507, "text/plain; charset=utf-8", "无法保存配网信息。 / Unable to save Wi-Fi settings."); return; }
   String oldSsid = prefs.getString("ssid", ""), oldPass = prefs.getString("pass", "");
   prefs.putString("pass", pw); prefs.putString("ssid", ss);
   bool saved = prefs.getString("ssid", "") == ss && prefs.getString("pass", "") == pw;
   if (saved) { prefs.putBool("portal", false); saved = !prefs.getBool("portal", true); }
   if (!saved) { prefs.putString("ssid", oldSsid); prefs.putString("pass", oldPass); }
   prefs.end();
-  if (!saved) { web.send(507, "text/plain; charset=utf-8", "配网信息保存失败，请重试。"); return; }
+  if (!saved) { web.send(507, "text/plain; charset=utf-8", "配网信息保存失败，请重试。 / Unable to save Wi-Fi settings. Try again."); return; }
   web.send(200, "text/html; charset=utf-8", "<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>配网信息已保存</title><body style='font:16px system-ui;text-align:center;margin-top:60px;padding:0 16px'>"
-                             "&#9989; 配网信息已保存，设备正在重启并连接 <b>" + htmlEscape(ss) + "</b>&hellip;<br><br>"
-                             "请将手机切回同一个路由器的 Wi-Fi，然后访问 <b>c3adblock.local</b>。<br>如果无法打开，可在路由器中查看设备 IP，再用 IP 访问。</body></html>");
+                             "&#9989; 配网信息已保存，设备正在重启并连接 <b data-i18n-ignore>" + htmlEscape(ss) + "</b>&hellip;<br><br>"
+                             "请将手机切回同一个路由器的 Wi-Fi，然后访问 <b>c3adblock.local</b>。<br>如果无法打开，可在路由器中查看设备 IP，再用 IP 访问。<button type=button data-language-toggle>English</button>" + String(FPSTR(PORTAL_I18N_SCRIPT)) + "</body></html>");
   delay(900); ESP.restart();
 }
 // Never returns — blocks in the portal loop until creds are saved (then reboots).

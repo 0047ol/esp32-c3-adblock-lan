@@ -1,64 +1,67 @@
-# ESP32-C3 AdBlock · 局域网 DNS 与数据接口
+# ESP32-C3 AdBlock · LAN DNS and JSON endpoints
 
-基于 [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock) 的 ESP32-C3 局域网服务项目。保留紧凑的域名哈希名单、Flash 查询和有界缓存，增加中文管理界面、自定义域名规则、客户端管理及可选的 JSON 数据接口。
+[简体中文](README.zh-CN.md) · English
 
-本仓库包含两个可独立构建的 Arduino / PlatformIO 工程。主要面向 4 MiB Flash、无 PSRAM 的 ESP32-C3，不是原生 ESP-IDF CMake 工程。
+An ESP32-C3 LAN DNS filtering project derived from [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock). It retains compact hashed blocklists, Flash lookup and bounded caches, and adds a responsive bilingual dashboard, custom rules, client management and an optional JSON data service.
 
-## 选择版本
+Two independently buildable Arduino / PlatformIO projects target a 4 MiB ESP32-C3 without PSRAM. This is not a native ESP-IDF CMake project.
 
-| 项目 | `local` 本地版 | `local-data` 本地＋数据接口版 |
+## Choose an edition
+
+| Feature | `local` · Local DNS | `local-data` · DNS + data |
 | --- | --- | --- |
-| 当前源码标识 | `2026.11.08-local.1` | `2026.11.13.1`，诊断版 |
-| DNS 过滤、中文 Web 管理、统计 | 支持 | 支持 |
-| 自定义域名、`*.example.com` 规则 | 支持 | 支持 |
-| 客户端备注、批量禁用 | 支持 | 支持 |
-| 逐设备过滤白名单 | 无 | 支持 |
-| 公共 BIN 名单、本地 TXT/JSON 导入、定时更新 | 支持 | 支持 |
-| JSON 数据服务 | 无 | 32 个接口，每份最多 100 KiB |
-| 数据来源 | — | 手动编辑 / 远程拉取 / 密钥鉴权 POST 上报 |
-| 网页认证 | 浏览器 HTTP Basic，需用户名和密码 | 密码登录，当前标签页 sessionStorage，支持退出 |
-| 默认 DNS 上游 | 单一 Quad9，可在构建时修改 | 阿里、腾讯、114、Cloudflare、Google、Quad9 共 10 个地址，递进重试 |
-| 较新的 HTTP 协作调度修复 | 未合入 | 已合入，但高负载稳定性仍未通过 |
+| Source baseline | `2026.11.08-local.1` | `2026.11.13.1`, diagnostic |
+| Chinese / English dashboard, automatic theme | Yes | Yes |
+| Hardware status, responsive layout | Yes | Yes |
+| Custom / wildcard rules, search and bulk actions | Yes | Yes |
+| Client notes, search and bulk disable | Yes | Yes |
+| Per-device filtering allowlist | No | Yes |
+| Public BIN, TXT/hosts/JSON import, scheduled update | Yes | Yes |
+| JSON endpoints | No | Up to 32, up to 100 KiB each; shared storage |
+| Data sources | — | Manual / remote fetch / authenticated POST |
+| Login | HTTP Basic: username + password | Password, per-tab sessionStorage, logout |
+| Default upstream DNS | Single Quad9, build-time configurable | 10 addresses from AliDNS, DNSPod, 114, Cloudflare, Google, Quad9; retry/fallback |
+| Newer HTTP scheduling fixes | Not merged | Included; mixed-load stability still unverified |
 
-两个工程具有不同的维护进度；表中版本不是同一功能集的开关构建。跨版本切换不保证用户数据、认证方式或配置完全兼容，先导出数据并备份设备。
+These editions have different maintenance histories. Cross-flashing does not guarantee compatible configuration/authentication/data; export user data and back up the device first. The 2026-11-14 UI update does not certify stability or update previously distributed binary files.
 
-## 快速开始
+## Improvements to the Local DNS edition
 
-1. 安装 VS Code 的 PlatformIO IDE 插件，或安装 PlatformIO Core CLI。
-2. 选择一个工程。在仓库根目录执行 `python tools/setup_secrets.py local-data`（纯 DNS 改为 `local`）。脚本只创建不存在的 `src/secrets.h`，生成独立的网页和 ArduinoOTA 密码。
-3. 在本机打开生成的文件记录密码；Wi-Fi 可不填写，首次启动连接 `C3-AdBlock-XXXX` 热点，在 `http://192.168.4.1` 配网。
-4. 执行 `pio run -d local-data -e c3` 编译。先阅读 [编译与刷写教程](docs/BUILD_FLASH_CN.md)，再执行首次 USB 烧录。
-5. 将终端设备的 DNS 指向开发板当前的局域网 IP；建议在路由器为开发板保留 DHCP 地址。
+`local` includes the redesigned card dashboard, light/dark theme, responsive layouts, CPU/heap/storage indicators, clearer filter controls, persistent client notes, search/bulk actions and wildcard rules. Blocklist import validates input, converts text/JSON to compact BIN, and retains the previous list on failure. Batch changes commit atomically; small-list index construction avoids redundant Flash reads. See the [full Local DNS description](local/README.md).
 
-完整说明：
+## Screenshots
 
-- [编译、首次烧录、应用更新与 OTA](docs/BUILD_FLASH_CN.md)
-- [DNS 管理、名单与使用边界](docs/USAGE_CN.md)
-- [JSON 数据接口与 POST 上报](docs/API_CN.md)
-- [安全与部署限制](SECURITY.md)
-- [贡献与本地验证](CONTRIBUTING.md)
-- [第三方来源和许可](THIRD_PARTY_NOTICES.md)
-- [公开版本记录](docs/CHANGELOG_CN.md)
+Synthetic demo data only. Chinese and English, desktop and phone views are included; no real device addresses, credentials or user documents are shown.
 
-## 工作方式与边界
+| Local DNS | DNS + data |
+| --- | --- |
+| ![Local DNS desktop](docs/images/local-en-desktop.png) | ![DNS and data desktop](docs/images/local-data-en-desktop.png) |
+| [Phone](docs/images/local-en-mobile.png) · [Chinese](docs/images/local-zh-desktop.png) | [Phone](docs/images/local-data-en-mobile.png) · [Chinese](docs/images/local-data-zh-desktop.png) |
 
-公共名单保存为严格升序、去重的 5 字节小端 FNV40 哈希，查询不常驻整份明文域名表。自定义规则独立生效。手动上传和自动下载共同维护一份公共名单，成功更新会替换原名单，不自动累计多份来源。
+Download and open [local/demo.html](local/demo.html) or [local-data/demo.html](local-data/demo.html) in a browser for the offline simulation. GitHub displays HTML source; download the file to interact. Language changes preserve user documents and configuration inputs; only UI text is translated.
 
-这是 DNS 过滤器。它不能按 HTTPS 的路径拦截 URL，也不能立即终止已建立的连接；浏览器 DNS 缓存、DoH/私人 DNS、IPv6 DNS 或直接访问 IP 均可能影响效果。备用 DNS 不是有序故障转移承诺；填写未过滤的备用 DNS 可能绕过过滤。
+## Quick start
 
-数据接口版将正文流式写入 LittleFS，避免整体读入 RAM。32 个接口共用 1,376,256 字节文件系统，名单、配置和更新临时文件也使用这片空间，不能同时保证 32 × 100 KiB。高频 POST 即使内容未变仍会写入一次临时文件，请降低写入频率并做客户端退避。
+1. Install VS Code with PlatformIO IDE, or PlatformIO Core CLI.
+2. From the repository root, run `python tools/setup_secrets.py local-data` (use `local` for DNS only). This creates a missing `src/secrets.h` with unique management and ArduinoOTA passwords; it never overwrites an existing file.
+3. Keep the generated passwords private. Wi-Fi fields may remain empty: connect to `C3-AdBlock-XXXX`, then visit `http://192.168.4.1` to provision it.
+4. Run `pio run -d local-data -e c3`. Read the [build and flash guide](docs/BUILD_FLASH.md) before first USB flashing.
+5. Point clients at the device's LAN DNS address; reserve its DHCP address in your router.
 
-**稳定性状态：**数据接口版已通过多项宿主和设备功能回归，但混合 DNS、读取与 POST 压力测试仍发生过欠压/上电复位；最小网络固件亦出现异常，根因未锁定。不能宣称已解决长期重启或适合关键业务。纯 DNS 版也没有据此获得长期稳定性认证。详见 [已知限制](docs/KNOWN_ISSUES_CN.md)。
+Guides: [Build / USB / OTA](docs/BUILD_FLASH.md), [DNS and blocklists](docs/USAGE.md), [JSON / POST API](docs/API.md), [known issues](docs/KNOWN_ISSUES.md), [security](SECURITY.md), [contributing](CONTRIBUTING.md), [third-party licenses](THIRD_PARTY_NOTICES.md), [validation](docs/VALIDATION.md).
 
-## 目录与许可
+## Design and limits
 
-```text
-local/           纯 DNS 工程
-local-data/      DNS＋JSON 数据接口工程
-docs/           构建、使用、接口和限制说明
-tools/          本机配置及公开源码安全检查工具
-```
+The public blocklist is sorted, deduplicated 5-byte little-endian FNV40 hashes, queried from Flash. Custom rules are independent. Manual import and scheduled downloads replace the same public list; they do not accumulate multiple lists. No plaintext public-domain browsing index is stored.
 
-项目代码沿用现有 **MIT License**，保留 `Copyright (c) 2026 zed`，见 [LICENSE](LICENSE)。上游作者和第三方依赖的版权、许可证分别保留；SDK、构建工具和订阅名单不因本项目采用 MIT 而自动改用 MIT。
+DNS filtering cannot inspect HTTPS paths or immediately terminate established connections. Client/browser caching, DoH/private DNS, IPv6 DNS and direct-IP access may bypass filtering. An unfiltered secondary DNS can also bypass it.
 
-源码包不包含真实密码、Wi-Fi、设备完整 Flash、NVS、数据库、用户 JSON、测试原始日志或旧固件。自行编译的固件可能包含你配置的密码，不能直接作为通用公开下载固件。不要把私人开发工作区、设备备份或 `secrets.h` 提交到公开仓库。
+The data edition streams JSON to LittleFS. All 32 slots share **1,376,256 bytes** with blocklists/configuration and update temporary files; 32 × 100 KiB is not guaranteed. Even unchanged POST reports write a temporary file. Cache reads, reduce write frequency and back off on errors.
+
+**Stability:** mixed DNS/read/POST load has produced brownout/power-on resets; the underlying cause remains unresolved, including anomalies with minimal network firmware. Neither edition is certified for continuous or critical workloads. See [known issues](docs/KNOWN_ISSUES.md).
+
+## License and publication
+
+MIT, preserving `Copyright (c) 2026 zed`. See [LICENSE](LICENSE); SDKs, tools and subscribed blocklists retain their own licenses.
+
+This source tree excludes real passwords, Wi-Fi credentials, Flash/NVS backups, user JSON, databases, raw field logs and old binaries. Your locally compiled firmware can embed secrets; do not publish it as a universal release. Keep private workspaces, backups and `secrets.h` out of Git.

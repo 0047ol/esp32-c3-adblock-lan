@@ -2,6 +2,7 @@
 /*
 !/.gitignore
 !/README.md
+!/README_CN.md
 !/README_LAN_CN.md
 !/demo.html
 !/LICENSE
@@ -16,6 +17,7 @@
 !/tools/host/
 !/tools/build_dashboard.py
 !/tools/build_demo.py
+!/tools/build_i18n.py
 !/tools/build_blocklist.py
 !/tools/build_http_headers.py
 !/tools/native_*.cpp

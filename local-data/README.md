@@ -1,29 +1,38 @@
-# ESP32-C3 AdBlock · 本地＋数据接口版
+# ESP32-C3 AdBlock · Local DNS + data edition
 
-源码版本：**2026.11.13.1（诊断版，高负载稳定性未通过）**。
+[简体中文](README_CN.md) · [Project](../README.md)
 
-DNS 过滤与逐设备白名单、中文管理、多上游重试；32 个独立 JSON 接口，支持手动编辑、远程拉取、密钥 POST 上报、ETag 并发保护与标签页登录。
+Source baseline: **2026.11.13.1 (diagnostic; mixed-load stability unverified)**, with the 2026-11-14 bilingual UI update.
 
-基于 [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock)，保留紧凑 FNV40 BIN 与 Flash 查询方式。4 MiB Flash、无需 PSRAM，使用 Arduino / PlatformIO；不是原生 ESP-IDF 工程。
+LAN DNS filtering, per-device allowlisting, a responsive Chinese/English dashboard, multiple upstream retries and 32 independent JSON endpoints. Each endpoint supports manual editing, remote fetch or key-authenticated POST reports, with ETag concurrency protection. Management uses password login and a per-tab session.
 
-## 构建
+Derived from [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock). Retains FNV40 BIN and Flash lookup. Targets 4 MiB ESP32-C3 without PSRAM, using Arduino / PlatformIO.
 
-从仓库根目录执行：
+## Screenshots and preview
+
+Synthetic demo data, not live device captures.
+
+![English desktop dashboard](../docs/images/local-data-en-desktop.png)
+
+[Phone](../docs/images/local-data-en-mobile.png) · [Chinese](../docs/images/local-data-zh-desktop.png) · Download and open [demo.html](demo.html) for the offline simulation.
+
+## Build
+
+From the repository root:
 
 ```console
 python tools/setup_secrets.py local-data
 pio run -d local-data -e c3
 ```
 
-先查看 [编译、配网、USB 与 OTA 教程](../docs/BUILD_FLASH_CN.md) 再烧录。输出 `.pio/build/c3/firmware.bin` 是本版应用镜像，含本机配置，勿直接公开。私密配置 `src/secrets.h` 由脚本创建，默认不在源码包中。Wi-Fi 可通过首次启动热点配网。
+Read the [build / USB / OTA guide](../docs/BUILD_FLASH.md) first. `src/secrets.h` and `.pio/build/c3/firmware.bin` contain private configuration. Wi-Fi can be set up using the initial hotspot.
 
-## 使用与限制
+## Use and limits
 
-- [项目介绍和两版对照](../README.md)
-- [DNS 管理与名单](../docs/USAGE_CN.md)
-- [数据接口说明](../docs/API_CN.md)（仅 local-data）
-- [已知问题](../docs/KNOWN_ISSUES_CN.md)、[安全说明](../SECURITY.md)、[测试与贡献](../CONTRIBUTING.md)
+[DNS management](../docs/USAGE.md) · [JSON endpoints / POST](../docs/API.md) · [Known issues](../docs/KNOWN_ISSUES.md) · [Security](../SECURITY.md) · [Contributing](../CONTRIBUTING.md).
 
-DNS 过滤不提供网关级断网，也不能按 HTTPS 路径过滤或撤销客户端缓存。数据接口版容量上限共用文件系统，不能保证 32 × 100 KiB。纯 DNS 旧分支未合入数据接口版所有修复；两者都不承诺任意负载下长期稳定。
+Public GET `/data/{name}` requires no login. Management and writes require authentication. Up to 32 endpoints / 100 KiB per document share a 1,376,256-byte filesystem with lists/configuration; replacement needs temporary free space. Use cached reads, stagger clients and limit POST frequency.
 
-MIT License，保留原版权声明；第三方依赖和订阅名单许可见 [归属与许可说明](../THIRD_PARTY_NOTICES.md)。
+High-load resets remain unresolved; this build is not certified for unattended or critical services. `local` has a different feature/fix baseline.
+
+MIT License, retaining upstream copyright. See [third-party notices](../THIRD_PARTY_NOTICES.md).

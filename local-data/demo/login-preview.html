@@ -24,6 +24,7 @@ html[data-login-preview=locked] body>header,html[data-login-preview=locked] body
 /* A harmless tab marker simulates login; no password or real token is stored. */
 (() => {
   'use strict';
+  I18n.scan(document.getElementById('loginPreview'));
   const key='c3-demo-tab-session';
   function stored(){try{return sessionStorage.getItem(key)==='1';}catch(_){return false;}}
   function setStored(value){try{if(value)sessionStorage.setItem(key,'1');else sessionStorage.removeItem(key);}catch(_){}}
@@ -37,7 +38,7 @@ html[data-login-preview=locked] body>header,html[data-login-preview=locked] body
   window.previewLogout=()=>{history.replaceState(null,'','?login=1');lock();};
   if(!mode){
     const link=document.createElement('a');link.href='?login=1';link.className='login-preview-link';link.textContent='登录预览';
-    document.querySelector('.demo-inner').append(link);
+    document.querySelector('.demo-inner').append(link);I18n.scan(document.querySelector('.demo-inner'));
   }else if(stored()){
     delete document.documentElement.dataset.loginPreview;
   }else{

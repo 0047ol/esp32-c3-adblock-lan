@@ -61,6 +61,11 @@ def check(root, needles=()):
             continue
         if not path.is_file():
             continue
+        if relative.parent.as_posix() == 'docs/images' and path.suffix.lower() == '.png':
+            raw = path.read_bytes()
+            if not raw.startswith(b'\x89PNG\r\n\x1a\n') or len(raw) > 2_000_000:
+                results.append((relative.as_posix(), 0, 'invalid-screenshot'))
+            continue
         name = path.name.lower()
         suffix = path.suffix.lower()
         if (set(relative.parts) & DENIED_PARTS or name == 'secrets.h' or name.startswith('.env')

@@ -217,3 +217,22 @@ footer>span:last-child{margin-left:auto;text-align:right}
   .subtitle{flex-direction:column;gap:0}.device-identity{font-size:10px}
   .brand{gap:8px}.brand-icon{width:30px;height:34px}
 }
+
+/* Language controls and longer English labels keep the existing card layout. */
+.header-status{gap:8px;flex-wrap:wrap;max-width:44%}
+[data-language-toggle]{font-size:11px;padding:5px 8px;flex-shrink:0}
+html[lang=en] .reference-row{grid-template-columns:110px minmax(0,1fr)}
+html[lang=en] .reference-row>span{white-space:normal}
+html[lang=en] .metric-head{flex-wrap:wrap;gap:4px}
+html[lang=en] .block-copy b{font-size:20px}
+@media(max-width:520px){
+ .header-status{gap:5px;max-width:46%}
+ html[lang=en] .rule-add>button{font-size:10px;padding:7px 6px}
+ html[lang=en] .metric-unit{font-size:9px}
+ html[lang=en] .hardware .l{font-size:11px}
+ html[lang=en] .block-copy b{font-size:16px}
+ html[lang=en] .reference-row{grid-template-columns:84px minmax(0,1fr)}
+}
+
+/* English telemetry labels must wrap inside their four-column mobile row. */
+@media(max-width:520px){html[lang=en] .detail:not(:last-child) .l{white-space:normal;overflow-wrap:anywhere;min-height:30px;line-height:15px}}

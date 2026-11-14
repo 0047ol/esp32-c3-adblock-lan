@@ -22,7 +22,7 @@
   };
   button.addEventListener('click',async()=>{
     if(button.disabled||leaving)return;
-    if(window.DataCard?.hasDraft()&&!await PageDialog.confirm('退出登录会丢弃当前接口未保存的修改。确定退出吗？',{title:'退出登录',accept:'退出登录',danger:true}))return;
+    if(window.DataCard?.hasDraft()&&!await PageDialog.confirm(tr("退出登录会丢弃当前接口未保存的修改。确定退出吗？"),{title:tr("退出登录"),accept:tr("退出登录"),danger:true}))return;
     button.disabled=true;
     try{
       if(typeof window.previewLogout==='function'){forget();window.previewLogout();return;}
@@ -32,7 +32,7 @@
     }catch(error){
       let message=document.getElementById('logoutMessage');
       if(!message){message=document.createElement('span');message.id='logoutMessage';message.className='message';button.after(message);}
-      setFeedback('logoutMessage','退出未完成，请重试：'+feedbackError(error),'error');
+      setFeedback('logoutMessage',tr("退出未完成，请重试：")+feedbackError(error),'error');
     }finally{button.disabled=false;}
   });
   // A page restored from the back/forward cache must recheck its revoked session.

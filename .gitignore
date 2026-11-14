@@ -2,6 +2,10 @@
 /*
 !/.gitignore
 !/README.md
+!/README.zh-CN.md
+!/SECURITY_CN.md
+!/CONTRIBUTING_CN.md
+!/THIRD_PARTY_NOTICES_CN.md
 !/LICENSE
 !/SECURITY.md
 !/THIRD_PARTY_NOTICES.md

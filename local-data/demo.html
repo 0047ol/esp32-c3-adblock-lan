@@ -309,6 +309,25 @@ footer>span:last-child{margin-left:auto;text-align:right}
   .brand{gap:8px}.brand-icon{width:30px;height:34px}
 }
 
+/* Language controls and longer English labels keep the existing card layout. */
+.header-status{gap:8px;flex-wrap:wrap;max-width:44%}
+[data-language-toggle]{font-size:11px;padding:5px 8px;flex-shrink:0}
+html[lang=en] .reference-row{grid-template-columns:110px minmax(0,1fr)}
+html[lang=en] .reference-row>span{white-space:normal}
+html[lang=en] .metric-head{flex-wrap:wrap;gap:4px}
+html[lang=en] .block-copy b{font-size:20px}
+@media(max-width:520px){
+ .header-status{gap:5px;max-width:46%}
+ html[lang=en] .rule-add>button{font-size:10px;padding:7px 6px}
+ html[lang=en] .metric-unit{font-size:9px}
+ html[lang=en] .hardware .l{font-size:11px}
+ html[lang=en] .block-copy b{font-size:16px}
+ html[lang=en] .reference-row{grid-template-columns:84px minmax(0,1fr)}
+}
+
+/* English telemetry labels must wrap inside their four-column mobile row. */
+@media(max-width:520px){html[lang=en] .detail:not(:last-child) .l{white-space:normal;overflow-wrap:anywhere;min-height:30px;line-height:15px}}
+
 </style><style>
 .client-whitelisted{color:var(--green)}
 .client-row-actions .access-allow{color:var(--green);border-color:var(--green)}
@@ -344,7 +363,7 @@ footer>span:last-child{margin-left:auto;text-align:right}
 
 </script><script>if(new URLSearchParams(location.search).get("login")==="1")document.documentElement.dataset.loginPreview="locked";</script></head><body>
 <aside class=demo-banner><div class=demo-inner><strong>界面 Demo · 模拟数据</strong><span>保留 BIN 哈希存储。操作仅在本页演示，不连接开发板；刷新可还原。</span><button id=demoReset>恢复示例</button></div></aside>
-<header><div class=header-inner><div class=brand><span class=brand-icon aria-hidden=true><svg width=23 height=23 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></span><div><h1>C3 AdBlock</h1><p class="subtitle mono"><span class=device-identity>MAC <span id=deviceMac>—</span></span><span class=device-identity>IP <span id=host>—</span></span></p></div></div><div class=header-status><span class=status id=connection data-state=waiting>正在连接</span><button id=logoutButton type=button title=退出登录>退出登录</button></div></div></header><main class=wrap>
+<header><div class=header-inner><div class=brand><span class=brand-icon aria-hidden=true><svg width=23 height=23 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></span><div><h1>C3 AdBlock</h1><p class="subtitle mono"><span class=device-identity>MAC <span id=deviceMac>—</span></span><span class=device-identity>IP <span id=host>—</span></span></p></div></div><div class=header-status><button type=button id=languageToggle data-language-toggle>English</button><span class=status id=connection data-state=waiting>正在连接</span><button id=logoutButton type=button title=退出登录>退出登录</button></div></div></header><main class=wrap>
 <div id=notice role=status aria-live=polite hidden></div>
 <div id=credwarn>
 ⚠️ <b>正在使用示例密码。</b> <code>secrets.h</code> 中的 WEB_PASS 或 OTA_PASS 尚未修改，仍是公开的占位文字。设备可以正常运行；请在正式使用前设置自己的密码并重新烧录。Wi-Fi 可通过配网页面设置。
@@ -412,6 +431,70 @@ footer>span:last-child{margin-left:auto;text-align:right}
 <p class=hint>清除已保存的 Wi-Fi 后设备会重启，连接 C3-AdBlock 热点重新设置网络。</p><div class=toolbar><button id=forgetWifiButton class=danger onclick="confirmForgetWifi()">清除 Wi-Fi 并重新配网</button></div><div id=wifiMessage class=message role=status aria-live=polite></div></section></div>
 <footer><span>C3 AdBlock · DNS + HTTP</span><span>当前版本 <span class=mono id=currentVersion>—</span></span></footer>
 </main><script>
+/* UI-only localization. Never translate user data or persist device settings. */
+'use strict';
+const I18n=(()=>{
+  const EN={"aria-valuetext=\"暂无数据\"":"aria-valuetext=\"No data\""," 天 ":" d "," 小时 ":" h "," 分 ":" m "," 秒":" s"," 核":" core(s)","CPU 占用":"CPU usage","采样估算":"Estimated","最近 ":"Task load over "," 秒的任务占用":" s","等待首次采样":"Waiting for first sample","可用内存":"Free memory","可分配堆":"Allocatable heap","最低 ":"Minimum "," · 最大连续块 ":" · Largest block ","存储占用":"Storage usage","存放 JSON、名单和配置":"JSON, blocklist and configuration storage","DNS 请求速率":"DNS query rate"," 次/s":" queries/s","待处理查询":"Pending queries","Wi-Fi 信号":"Wi-Fi signal","芯片温度":"Chip temperature","运行时间":"Uptime","内存紧张":"Low memory","负载偏高":"High load","等待 CPU 采样":"Waiting for CPU sample","运行平稳":"Running normally","正在":"Switching filtering: ","开启":"on","关闭":"off","拦截…":"…","拦截已":"Filtering: ","，设置已保存。":"; setting saved.","切换失败：":"Switch failed: ","未知":"Unknown","设备在线":"Device online","广告拦截已开启":"Filtering enabled","广告拦截已关闭":"Filtering disabled","正在保护":"Protecting","全部放行":"Allowing all","域名规则与客户端禁用生效。状态保存，重启后继续生效。":"Domain rules and client bans are active. This setting survives a restart.","域名拦截与客户端禁用均停止执行，DNS 正常转发。状态保存，重启后仍保持关闭。":"Domain filtering and client bans are inactive. DNS forwarding continues. This setting survives a restart.","关闭拦截":"Disable filtering","开启拦截":"Enable filtering","累计拦截":"Blocked queries","累计放行":"Allowed queries","公共名单规则":"Public blocklist rules","客户端设备":"Client devices","连接异常":"Connection error","读取状态失败：":"Unable to read status: ","请先填写域名，如 example.com 或 *.example.com。":"Enter a domain such as example.com or *.example.com first.","正在添加规则…":"Adding rule…","添加成功：":"Added: ","添加结果未确认，请重新连接核对规则列表。":"Result unknown. Reconnect and check the rule list.","添加失败：":"Add failed: ","小时":"h","分":"m","秒":"s","当前来源：自动更新，每 ":"Current source: automatic update, every ","更新一次。":".","当前来源：上传名单，自动更新已关闭。":"Current source: uploaded list. Automatic updates are off."," 使用上传来源将先关闭自动更新。":" Uploading first disables automatic updates."," 填写地址，保存并更新后启用。":" Enter a URL, then save and update to enable this source."," 成功导入替换公共名单，不合并；自定义规则独立保留。":" A successful import replaces the public blocklist; lists are not merged. Custom rules remain independent.","更新间隔需为整数：时 0–720，分和秒 0–59，总计 1 秒至 720 小时。":"Use whole numbers: hours 0–720, minutes and seconds 0–59; total interval 1 second to 720 hours.","请填写有效的 HTTP/HTTPS 下载地址。":"Enter a valid HTTP/HTTPS download URL.","保存并更新会启用此自动更新源，立即下载并替换当前公共名单，不会合并；后续每次成功下载都会替换公共名单。TXT / hosts / JSON 会转换为 BIN，自定义规则保留。继续？":"Save these settings and download now? Each successful download replaces the public blocklist rather than merging it. TXT / hosts / JSON is converted to BIN. Custom rules are retained.","正在保存自动更新设置…":"Saving automatic update settings…","设置已保存，正在下载并转换名单…":"Settings saved. Downloading and converting the list…","✓ 设置已保存，名单已更新。":"✓ Settings saved and blocklist updated.","请求中断，设置或名单的更新结果未确认，请重新连接后核对。":"Request interrupted. Reconnect and check whether the settings or blocklist were updated.","设置已保存，自动更新已启用；本次更新失败，原名单保留。":"Settings saved and automatic updates enabled. This download failed; the previous blocklist is retained.","设置保存失败，原来源和名单保留。":"Settings could not be saved. The previous source and blocklist are retained.","正在清空公共名单…":"Clearing the public blocklist…","公共名单已清空，自定义规则保留。":"Public blocklist cleared. Custom rules are retained.","自动更新仍会按设置重新下载。":"Automatic updates will still download the list on schedule.","清空失败：":"Clear failed: ","正在清除 Wi-Fi 设置…":"Clearing Wi-Fi settings…","清除失败或结果未确认：":"Clear failed or result unknown: ","请先选择 firmware.bin 固件文件。":"Select a firmware.bin file first.","固件文件为空，请重新选择。":"Firmware file is empty. Select another file.","正在写入固件 ":"Writing firmware: ","✓ 更新成功，正在重启，请约 15 秒后重新连接。":"✓ Update complete. Restarting; reconnect in about 15 seconds.","固件更新失败或结果未确认：":"Firmware update failed or result unknown: "," 若设备已重启，请重新连接并核对版本。":" If the device restarted, reconnect and check its version.","请先选择要保存的名单文件。":"Select a blocklist file first.","请选择非空且不超过 8 MiB 的名单文件。":"Select a nonempty blocklist file no larger than 8 MiB.","上传 ":"Uploading "," 将替换当前公共名单，不会合并，自定义规则保留。":" replaces the public blocklist without merging. Custom rules are retained.","使用上传来源会先关闭自动更新；即使上传失败，原名单仍保留，自动更新保持关闭。":"Uploading first disables automatic updates. If the upload fails, the previous blocklist is retained and automatic updates remain off.","继续上传？":"Continue uploading?","正在关闭自动更新…":"Disabling automatic updates…","正在上传并保存 ":"Uploading and saving: ","✓ 名单保存成功。":"✓ Blocklist saved."," 自动更新已关闭。":" Automatic updates are off.","请求中断，名单保存结果未确认，请重新连接后核对。":"Request interrupted. Reconnect and check whether the blocklist was saved.","自动更新已关闭；上传失败，原名单保留。":"Automatic updates are off. Upload failed; the previous blocklist is retained.","操作失败，原名单保留。":"Operation failed. The previous blocklist is retained.","已选 ":"Selected: ","（当前筛选外 ":" (outside current filter: ","解除禁用":"Unban device","禁用设备":"Ban device","\" aria-label=\"选择客户端 ":"\" aria-label=\"Select client ","没有匹配的客户端。":"No matching clients.","暂无客户端请求":"No client queries yet","台":"device(s)","显示 ":"Showing "," 台 · 最多禁用 32 个 IP":" devices · Maximum 32 banned IPs","\" aria-label=\"选择规则 ":"\" aria-label=\"Select rule ","\" title=\"移除规则 ":"\" title=\"Remove rule ","\" aria-label=\"移除规则 ":"\" aria-label=\"Remove rule ","没有匹配的自定义规则。":"No matching custom rules.","暂无自定义规则":"No custom rules yet","条":"rule(s)"," 条规则 · ":" rules · "," · 不保存域名明文。":" · Domain names are not stored in plain text.","公共名单已更新，请重新检测。":"Public blocklist updated. Check the domain again.","正在处理 ":"Processing "," 项…":" item(s)…","操作结果未确认，请重新连接后核对。":"Result unknown. Reconnect and check the current state.","操作失败：":"Operation failed: ","收起客户端搜索":"Close client search","搜索客户端":"Search clients","收起搜索":"Close search","搜索规则":"Search rules","正在保存备注…":"Saving client name…","备注已保存。":"Client name saved.","备注保存失败：":"Unable to save client name: ","禁用所选 ":"Ban DNS queries from the selected "," 台设备的 DNS 请求？关闭广告拦截时此禁用不执行。":" device(s)? This ban is inactive while filtering is disabled.","删除所选 ":"Delete the selected "," 条自定义规则？":" custom rule(s)?","请先填写域名，每行一条。":"Enter domains first, one per line.","请先填写要检测的完整域名。":"Enter the complete domain to check first.","正在检测公共名单哈希…":"Checking public blocklist hashes…","命中公共名单，匹配候选规则 ":"Public blocklist match; candidate rule: ","未命中公共名单":"No public blocklist match","当前拦截已关闭；这里只报告名单匹配。":"Filtering is currently disabled; this only reports a blocklist match.","检测失败：":"Check failed: ","点击检测按钮查询，不会自动发送逐字搜索请求。":"Click Check to query. Typing does not send requests.","正在读取 BIN 名单…":"Reading the BIN blocklist…","公共名单为空，暂无可导出的 BIN。":"The public blocklist is empty; there is no BIN to export.","已发起 BIN 下载，请在浏览器中查看下载结果。":"BIN download started. Check your browser downloads.","导出失败：":"Export failed: ","请求超时，请检查连接后重试。":"Request timed out. Check the connection and try again.","网络连接失败，请检查设备是否在线。":"Network request failed. Check that the device is online.","取消选择客户端":"Clear client selection","取消选择规则":"Clear rule selection","收起批量添加":"Hide bulk entry","批量禁用":"Ban selected devices","批量解除禁用":"Unban selected devices","删除所选":"Delete selected","导出 BIN 名单":"Export BIN blocklist","清空公共名单？自定义规则将保留。":"Clear the public blocklist? Custom rules will be retained.","当前自动更新仍会重新下载名单。":"Automatic updates will still download the list again.","确定清除已保存的 Wi-Fi，并重启进入配网页面吗？":"Clear saved Wi-Fi settings and restart in setup mode?","<span class=\"tag client-banned\">已禁用<\/span>":"<span class=\"tag client-banned\">Banned<\/span>","<span class=\"tag client-whitelisted\">白名单<\/span>":"<span class=\"tag client-whitelisted\">Allowlisted<\/span>","移出白名单":"Remove from allowlist","加入白名单":"Add to allowlist","将此设备加入白名单？它的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。":"Allowlist this device? Its DNS queries will still use the ESP32, but will bypass client bans, custom rules and the public blocklist.","将所选 ":"Allowlist the selected "," 台设备加入白名单？它们的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。":" device(s)? Their DNS queries will still use the ESP32, but will bypass client bans, custom rules and the public blocklist."," 字节":" bytes"," · 未保存":" · Unsaved","已配置；留空保留当前密钥":"Configured; leave blank to keep the current key","至少 16 位":"At least 16 characters","保存并更新":"Save and update","保存设置":"Save settings","定时拉取远程 JSON 并替换当前接口整份内容，失败保留旧数据。":"Fetch remote JSON on schedule and replace this endpoint's entire document. The previous data is retained on failure."," 接口停用期间暂停拉取。":" Fetching is paused while this endpoint is disabled.","正文须先准备为电脑目录数组（可用 []）；上报按 ID 替换或追加完整记录，保留其他电脑；合并后最多 ":"Initialize the content as an array of computer records ([] is valid). Each report replaces or appends one complete record by ID, retaining other computers. Merged limit: "," 接口停用期间拒绝上报。":" Reports are rejected while this endpoint is disabled.","切换模式确认后立即生效，已有数据保留；各接口独立设置。":"A confirmed mode change takes effect immediately and retains existing data. Each endpoint has independent settings.","POST 上报已启用":"POST reporting enabled","请设置至少 16 位密钥":"Set a key of at least 16 characters"," · 接口停用":" · Endpoint disabled","尚未更新":"Not updated yet"," · 定时拉取已暂停":" · Scheduled fetch paused","已启用":"Enabled","已停用":"Disabled"," 个接口":" endpoints","停用":"Disable","启用":"Enable","\" title=\"编辑 ":"\" title=\"Edit data for "," 的数据\"><strong>":"\"><strong>","接口：":" endpoint: ","\" title=\"删除接口：":"\" title=\"Delete endpoint: ","\" aria-label=\"删除接口：":"\" aria-label=\"Delete endpoint: ","<li class=dataset-list-empty>尚未创建接口<\/li>":"<li class=dataset-list-empty>No endpoints yet<\/li>","最近同步：":"Last sync: "," · 版本 ":" · Version ","切换接口会丢弃当前未保存的修改，继续吗？":"Switching endpoints discards unsaved changes. Continue?","正在载入 ":"Loading ","接口数量上限无效":"Invalid endpoint count limit","接口内容上限无效":"Invalid document size limit","每个最大 ":"Maximum per endpoint: ","当前接口已删除，草稿已保留。请复制草稿后切换接口。":"This endpoint was deleted. Your draft is retained. Copy it before switching endpoints.","接口列表读取失败：":"Unable to load endpoints: ","数据已被其他客户端更新。请先复制草稿，再载入最新数据。":"Another client updated the data. Copy your draft before loading the latest data.","有未保存的修改，自动刷新不会覆盖草稿。":"Unsaved changes. Automatic polling will not overwrite your draft.","已连接，数据为最新版本。":"Connected. Data is up to date.","未返回版本信息":"Missing version information","已同步；未编辑时每 2 秒自动刷新。":"Synchronized. Refreshing every 2 seconds while not editing.","同步失败，将自动重试：":"Sync failed; retrying automatically: ","收起接口表单":"Close endpoint form","新建接口":"New endpoint","保存更改":"Save changes","创建接口":"Create endpoint","接口地址将由 ":"The endpoint URL will change from "," 改为 ":" to ","。旧地址将返回 404，请同步修改读取端配置。继续保存？":". The old URL will return 404. Update your readers accordingly. Save changes?","正在保存接口…":"Saving endpoint…","正在创建接口…":"Creating endpoint…","接口已删除，请刷新列表。":"Endpoint deleted. Refresh the list.","接口已更新，数据和草稿保留；请使用列表中的最新地址。":"Endpoint updated. Data and draft retained. Use the latest URL shown in the list.","接口已创建，填写 JSON 后保存即可。":"Endpoint created. Enter JSON and save it.","提交结果未确认，请重新连接后核对接口列表。":"Result unknown. Reconnect and check the endpoint list.","修改失败：":"Update failed: ","创建失败：":"Creation failed: ","删除接口“":"Delete endpoint “","”及其已保存数据？":"” and its saved data?","当前未保存的修改也会丢弃。":"Unsaved changes will also be discarded.","此操作无法撤销。":"This action cannot be undone.","停用接口“":"Disable endpoint “","”？公开读取将返回 404，数据会保留。":"”? Public reads will return 404. Saved data is retained.","删除":"Delete","接口已删除。":"Endpoint deleted.","接口已停用，数据保留，远程拉取暂停。":"Endpoint disabled. Saved data retained and remote fetching paused.","接口已启用。":"Endpoint enabled.","操作结果未确认，请重新连接后核对接口状态。":"Result unknown. Reconnect and check the endpoint state.","将“":"Change “","”从":"” from ","切换为":" to ","？确认后立即生效，已有数据保留。":"? The change takes effect immediately and retains existing data.","将立即拉取一次远程数据，成功后替换本接口内容。":"A remote fetch will start immediately and replace this endpoint's content on success.","外部程序将按 ID 更新电脑目录，请确保现有正文是电脑目录数组。":"External programs will update computer records by ID. Make sure the existing document is an array of computer records.","未保存的 JSON 草稿会保留，返回手动编辑时请核对数据版本。":"Your JSON draft is retained. Check the document version when returning to manual mode.","正在切换为":"Switching to ","接口模式已被其他客户端修改，请核对后重新切换。":"Another client changed the source mode. Check it before trying again.","已切换为远程拉取；本次更新失败，原数据和草稿保留：":"Switched to remote fetch. This update failed; previous data and your draft are retained: ","已切换为":"Switched to ","，数据已更新。":"; data updated.","，已有数据保留。":"; existing data retained.","切换结果未确认，正在核对设备当前模式；草稿保留。":"Result unknown. Checking the device's actual source mode. Your draft is retained.","切换失败，原模式和草稿保留：":"Switch failed. Previous mode and draft retained: ","请填写有效 HTTP / HTTPS 地址":"Enter a valid HTTP / HTTPS URL","时分秒须为非负整数":"Hours, minutes and seconds must be nonnegative integers","更新间隔为 1 秒至 720 小时":"The update interval must be 1 second to 720 hours","无法保存：":"Unable to save: ","保存“":"Save remote update settings for “","”的远程更新设置":"”","并立即拉取，成功后替换当前接口的整份 JSON。":" and fetch now? A successful fetch replaces the endpoint's entire JSON document.","；接口已停用，启用后按间隔拉取。":"; this endpoint is disabled. Fetching will resume on schedule when enabled.","当前未保存的 JSON 修改将被替换。":"Unsaved JSON changes will be replaced.","其他接口不受影响，继续吗？":"Other endpoints are unaffected. Continue?","POST 上报密钥须为 16–128 位可打印 ASCII 字符，不能含空格。":"POST key must contain 16–128 printable ASCII characters with no spaces.","”的 POST 上报设置。外部程序将按电脑 ID 更新一条记录，其他电脑记录保留。":"” POST settings? Each report updates one computer by ID and retains other computers' records.","正在保存“":"Saving settings for “","”的数据来源…":"”…","设置已保存，数据已更新（Demo 模拟，未访问远程地址）。":"Settings saved and data updated (demo only; no remote URL was accessed).","设置已保存，接口停用期间不拉取。":"Settings saved. Fetching is paused while the endpoint is disabled.","POST 上报设置已保存。":"POST reporting settings saved.","已改为手动编辑，现有数据保留。":"Switched to manual editing. Existing data is retained.","请求中断，设置或数据的更新结果未确认；本地草稿保留，请重新连接后核对。":"Request interrupted. Update result unknown. Your local draft is retained; reconnect and check the current data and settings.","设置已保存；本次更新失败，旧数据和本地草稿保留。":"Settings saved. This update failed; previous data and your local draft are retained.","设置保存失败，原来源和数据保留。":"Settings could not be saved. Previous source and data are retained.","压缩":"Minify","格式化":"Format","完成，请保存。":" complete. Save to apply.","JSON 格式错误：":"Invalid JSON: ","载入最新数据会丢弃当前未保存的修改，继续吗？":"Loading the latest data discards unsaved changes. Continue?","正在载入最新数据…":"Loading the latest data…","已载入最新数据。":"Latest data loaded.","载入失败，当前草稿已保留：":"Load failed. Your draft is retained: ","顶层必须是对象或数组":"The top level must be an object or array","内容超过 ":"Content exceeds ","正在保存…":"Saving…","其他客户端已更新数据。请复制草稿后载入最新数据":"Another client updated the data. Copy your draft before loading the latest data","接口已切换为自动来源，请确认切换回手动编辑后重试":"This endpoint now uses an automatic source. Switch back to manual mode before saving","保存结果未知，请载入最新数据确认":"Save result unknown. Load the latest data to check","演示数据保存成功，仅当前页面生效，刷新即还原。":"Demo data saved for this page only. Reload to reset.","保存失败，草稿已保留：":"Save failed. Your draft is retained: ","<section class=\"dialog-card\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dialogTitle\" aria-describedby=\"dialogMessage\"><div class=\"dialog-heading\"><h2 id=\"dialogTitle\"><\/h2><button type=\"button\" id=\"dialogClose\" class=\"icon-button\" title=\"取消\" aria-label=\"取消\">":"<section class=\"dialog-card\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dialogTitle\" aria-describedby=\"dialogMessage\"><div class=\"dialog-heading\"><h2 id=\"dialogTitle\"><\/h2><button type=\"button\" id=\"dialogClose\" class=\"icon-button\" title=\"Cancel\" aria-label=\"Cancel\">","<\/button><\/div><p id=\"dialogMessage\"><\/p><div class=\"dialog-actions\"><button type=\"button\" id=\"dialogCancel\">取消<\/button><button type=\"button\" id=\"dialogAccept\" class=\"primary\">确定<\/button><\/div><\/section>":"<\/button><\/div><p id=\"dialogMessage\"><\/p><div class=\"dialog-actions\"><button type=\"button\" id=\"dialogCancel\">Cancel<\/button><button type=\"button\" id=\"dialogAccept\" class=\"primary\">Confirm<\/button><\/div><\/section>","确认操作":"Confirm action","确定":"Confirm","取消":"Cancel","请填写此项。":"Fill in this field.","路径只能使用小写字母、数字、短横线或下划线，首位须为字母或数字。":"Use lowercase letters, digits, hyphens or underscores. The first character must be a letter or digit.","输入格式不正确。":"Invalid input format.","请输入 ":"Enter a value from "," 至 ":" to "," 范围内的数值。":".","请输入有效整数。":"Enter a valid integer.","最多允许 ":"Maximum "," 个字符。":" characters.","输入格式不正确，请检查后重试。":"Invalid input. Check the format and try again.","退出登录会丢弃当前接口未保存的修改。确定退出吗？":"Logging out discards unsaved endpoint changes. Log out now?","退出未完成，请重试：":"Logout did not complete. Try again: ","批量加白":"Allowlist selected devices","批量移出白名单":"Remove selected from allowlist","登录预览":"Login preview","信号良好":"Good signal","信号一般":"Fair signal","信号较弱":"Weak signal","暂无信号数据":"No signal data","温度正常":"Normal temperature","温度偏高":"Warm","温度较高":"Hot","暂无温度数据":"No temperature data","存储空间不足。":"Not enough storage space.","存储暂不可用。":"Storage is temporarily unavailable.","可用内存不足。":"Not enough free memory.","域名规则无效。":"Invalid domain rule.","请至少填写或选择一项。":"Enter or select at least one item.","替换公共名单":"Replace public blocklist","清空名单":"Clear blocklist","清除 Wi-Fi":"Clear Wi-Fi","清除并重新配网":"Clear and set up Wi-Fi","上传并替换名单":"Upload and replace blocklist","批量禁用设备":"Ban selected devices","批量加入白名单":"Allowlist selected devices","删除自定义规则":"Delete custom rules","放弃未保存的修改":"Discard unsaved changes","放弃并继续":"Discard and continue","修改接口地址":"Change endpoint URL","删除接口":"Delete endpoint","停用接口":"Disable endpoint","POST 上报密钥（16–128 位）":"POST key (16–128 characters)","切换数据来源":"Change data source","确认切换":"Confirm change","请填写有效 HTTP / HTTPS 地址。":"Enter a valid HTTP / HTTPS URL.","密钥须为 16–128 位可打印 ASCII 字符，不能含空格。":"Use 16–128 printable ASCII characters, without spaces.","更新接口数据":"Update endpoint data","保存 POST 设置":"Save POST settings","放弃草稿并载入":"Discard draft and load","0 / — 个接口":"0 / — endpoints","1 秒至 720 小时":"1 second to 720 hours","BIN、TXT / hosts、JSON。文本名单自动转 BIN，失败保留原名单；转换需临时空间。":"BIN, TXT / hosts or JSON. Text lists are converted to BIN and require temporary space. Failure retains the previous list.","C3 AdBlock 管理":"C3 AdBlock · Dashboard","CPU 为采样估算；内存百分比以可分配堆为基准。":"CPU load is a sampled estimate. Memory percentage uses the allocatable heap.","JSON 内容":"JSON content","JSON 字段路径":"JSON field path","JSON 支持域名数组或 domains / rules / list / data，其他结构指定字段路径，如 data.domains。自动更新为 1 秒至 720 小时，通常按小时设置；不支持 gzip 响应。无 .bin 后缀的二进制接口请选择 BIN。":"JSON accepts a domain array or domains / rules / list / data. Specify a field path for nested data, such as data.domains. Update interval: 1 second to 720 hours; hourly updates are recommended. Gzip responses are unsupported. Select BIN for binary URLs without a .bin suffix.","JSON 示例":"JSON example","JSON 结构":"JSON structure","JSON 编辑器":"JSON editor","MAC 地址":"MAC address","TXT / hosts / JSON 下载后转 BIN，BIN 校验后使用；下载、转换或保存失败均保留原名单。":"Downloaded TXT / hosts / JSON is converted to BIN. BIN is validated before use. Download, conversion or save failures retain the previous blocklist.","TXT / hosts / JSON 会转换为 BIN；无 .bin 后缀的二进制接口请选择 BIN。":"TXT / hosts / JSON is converted to BIN. Select BIN for binary URLs without a .bin suffix.","TXT / hosts / JSON 转换、排序去重为 BIN，只保存每条 5 字节哈希，不保留源文件。BIN 校验后使用。源文件最多 8 MiB，转换需要临时存储空间；空名单、格式错误或保存失败保留原名单。":"TXT / hosts / JSON is sorted, deduplicated and converted to BIN. Only 5-byte hashes are retained; the source file is removed. BIN is validated before use. Source limit: 8 MiB. Conversion needs temporary space. Empty or invalid lists and save failures retain the previous list.","Wi-Fi 设置":"Wi-Fi settings","example.com 或 *.example.com":"example.com or *.example.com","。ID 为 1–4294967295 的稳定编号；单接口最多 256 台电脑。":". Use a stable ID from 1–4294967295. Maximum 256 computers per endpoint.","上传":"Upload","上传与自动更新二选一。切换选项只展开表单，提交后才应用；使用上传来源会关闭自动更新，原公共名单保留到新名单导入成功。":"Choose upload or automatic updates. Selecting a source only opens its form; submit to apply it. Uploading disables automatic updates. The previous public blocklist is retained until a new import succeeds.","上传与自动更新二选一；替换公共名单，不合并，自定义规则独立保留。":"Choose upload or automatic updates. Imports replace the public blocklist without merging. Custom rules remain independent.","上传与自动更新以最后一次成功导入为准，不合并；自定义规则独立生效。":"The last successful upload or download replaces the public blocklist. Sources are not merged. Custom rules apply independently.","上传名单":"Upload list","上报地址":"Report URL","上报密钥":"Report key","下载地址":"Download URL","中的 WEB_PASS 或 OTA_PASS 尚未修改，仍是公开的占位文字。设备可以正常运行；请在正式使用前设置自己的密码并重新烧录。Wi-Fi 可通过配网页面设置。":"still contains a public placeholder for WEB_PASS or OTA_PASS. Set your own passwords and rebuild before regular use. Wi-Fi can be configured through the setup page.","也支持直接使用域名数组。":"A plain domain array is also supported.","仅保存哈希，不保存域名明文。":"Only hashes are stored, not plain-text domain names.","仅拦截各级子域名。最多 200 条，保存立即生效。自定义规则独立保存，与公共名单共同生效；上传和自动更新不会覆盖这些规则。":"matches subdomains only. Up to 200 rules, active immediately after saving. Custom rules are stored separately and apply alongside the public blocklist. Uploads and automatic updates do not overwrite them.","仅检测公共名单命中，不代表最终拦截结果。":"Checks the public blocklist only, not the final filtering decision.","保存备注":"Save name","保存数据":"Save data","保留 BIN 哈希存储。操作仅在本页演示，不连接开发板；刷新可还原。":"Compact BIN hash storage is preserved. This demo uses simulated data without connecting to a device. Reload to reset.","修改接口名称和地址":"Rename endpoint and URL","全选筛选结果":"Select all matching rows","公共名单检测":"Public blocklist check","去除 JSON 外部空白，保留字符串内容；处理后请保存":"Remove whitespace outside JSON strings. String contents are preserved. Save to apply.","取消选择":"Clear selection","名单处理":"List processing","名单文件":"Blocklist file","名单来源":"Blocklist source","名单来源与格式说明":"Blocklist sources and formats","名称和路径均可修改。路径使用小写字母、数字、短横线或下划线；修改后旧地址失效，请同步更新读取端。新接口初始内容为":"Both name and path can be changed. Paths use lowercase letters, digits, hyphens or underscores. A path change invalidates the old URL; update your readers. New endpoints start with","固件在线更新（OTA）":"Firmware update (OTA)","域名数组或 domains / rules / list / data；嵌套结构填写字段路径。":"Domain array or domains / rules / list / data. Specify a field path for nested data.","域名规则":"Domain rule","外部程序使用 POST JSON 和 X-API-Key 请求上报地址。密钥只写入设备，不会在页面或接口目录中回显。":"Send JSON to the report URL using POST and X-API-Key. The key is stored on the device and is never returned in the page or endpoint catalog.","如：设备配置":"e.g. Device configuration","客户端 IP":"Client IP","客户端备注":"Client name","客户端设备列表":"Client device list","密码":"Password","已拦截":"Blocked","已放行":"Allowed","已选 0 台":"Selected: 0 devices","已选 0 条":"Selected: 0 rules","广告拦截":"DNS filtering","当前版本":"Version","总计 1 秒至 720 小时；时 0–720，分和秒 0–59，均为整数。":"Total interval: 1 second to 720 hours. Whole numbers only: hours 0–720, minutes and seconds 0–59.","恢复示例":"Reset demo","批量域名":"Bulk domain entry","批量添加":"Add in bulk","拦截主域名及所有子域名；":"matches the base domain and all subdomains;","拦截列表":"Public blocklist","拦截域名":"Block domain","接口列表":"Endpoints","接口名称":"Endpoint name","接口地址 · 公开读取":"Endpoint URL · Public read access","接口路径":"Endpoint path","接口路径名称":"Endpoint path name","搜索备注、IP 或 MAC":"Search name, IP or MAC","搜索客户端备注、IP 或 MAC":"Search client name, IP or MAC","搜索自定义域名":"Search custom domains","操作":"Actions","支持格式":"Supported formats","收起":"Hide","数据接口列表":"Data endpoint list","数据接口服务":"Data endpoints","数据更新间隔分钟":"Data update interval: minutes","数据更新间隔小时":"Data update interval: hours","数据更新间隔秒":"Data update interval: seconds","数据来源":"Data source","时":"h","暂无接口，点击“新建接口”开始。":"No endpoints yet. Click New endpoint to start.","更新固件":"Update firmware","更新间隔":"Update interval","更新间隔分钟":"Update interval: minutes","更新间隔小时":"Update interval: hours","更新间隔秒":"Update interval: seconds","最多 24 字，留空清除":"Up to 24 characters; leave blank to clear","最大 8 MiB":"Maximum 8 MiB","最近状态":"Latest status","未编辑时每 2 秒自动刷新；草稿不会被轮询覆盖。关闭或刷新页面会丢失未保存内容，请先保存。":"Refreshes every 2 seconds when not editing. Polling does not overwrite drafts. Save before closing or reloading the page.","检测完整域名":"Complete domain to check","检测是否命中":"Check domain","正在使用示例密码。":"Example passwords are still in use.","正在载入 JSON…":"Loading JSON…","正在连接":"Connecting","每个接口独立设置，远程更新不会影响其他接口。":"Each endpoint has independent settings. Remote updates do not affect other endpoints.","每个最大 — KiB":"Maximum per endpoint: — KiB","每行一条规则":"One rule per line","添加规则":"Add rule","添加这些规则":"Add these rules","清除 Wi-Fi 并重新配网":"Clear Wi-Fi and restart setup","清除已保存的 Wi-Fi 后设备会重启，连接 C3-AdBlock 热点重新设置网络。":"Clearing saved Wi-Fi restarts the device. Connect to its C3-AdBlock hotspot to set up the network again.","源格式":"Source format","界面 Demo · 模拟数据":"UI demo · Simulated data","界面演示，输入任意非空密码即可；不会连接设备。":"Preview only. Enter any nonempty password. No device connection is made.","登录":"Sign in","白名单设备的 DNS 查询仍经开发板，但跳过所有域名过滤；禁用设备则拦截全部 DNS 查询。每类最多 32 台。":"Allowlisted devices still use the ESP32 for DNS but bypass all filtering. Banned devices have all DNS queries blocked. Up to 32 devices in each category.","硬件运行状态":"Hardware status","等待读取":"Waiting for data","等待读取设备地址…":"Waiting for the device address…","等待载入":"Waiting to load","等待采样":"Waiting for sample","自动 / data.domains":"Auto / data.domains","自动去重；若包含无效域名或超过总计 200 条，本次不写入。支持 *.example.com。":"Duplicates are removed. Invalid domains or a total over 200 rules reject the entire change. Supports *.example.com.","自动更新":"Automatic update","自动查找 domains、rules、list、data 数组；其他结构填写路径，如 data.domains。":"Automatically finds domains, rules, list or data arrays. Specify a field path for other structures, such as data.domains.","自动识别":"Auto detect","自定义拦截域名":"Custom domain rules","自定义规则列表":"Custom rule list","至少 16 位；留空保留已配置密钥":"At least 16 characters; leave blank to keep the current key","请求体：":"Request body: ","读取接口公开；管理与写入需要登录。停用后返回 404，保留数据。此 Demo 仅使用模拟数据。":"Read URLs are public. Management and writes require authentication. Disabled endpoints return 404 but retain data. This demo uses simulated data only.","载入接口…":"Loading endpoints…","输入 HTTP/HTTPS 名单地址":"Enter an HTTP/HTTPS blocklist URL","输入完整域名，如 ads.example.com":"Enter a domain, e.g. ads.example.com","输入管理密码":"Enter the admin password","选择固件文件":"Select firmware file","选择拦截列表文件":"Select blocklist file","选择文件后点击右下角“保存名单”生效。":"Choose a file, then click Save list at the bottom right.","，校验成功后自动重启。使用当前网页管理账号认证。":". The device restarts after successful validation. Your current management account authorizes the update.","保存名单":"Save list","手动编辑":"Manual","远程拉取":"Remote fetch","POST 上报":"POST reports","设置备注":"Set client name","退出登录":"Log out","清空公共名单":"Clear public blocklist","载入最新数据":"Load latest data","远程 JSON 地址":"Remote JSON URL","。":".","读取接口公开；管理与写入需要登录。停用后返回 404，保留数据。":"Read URLs are public. Management and writes require authentication. Disabled endpoints return 404 but retain data."};
+  const key='c3-ui-language';
+  let language='en';
+  try{const saved=localStorage.getItem(key);language=saved==='en'||saved==='zh-CN'?saved:(navigator.languages?.[0]||navigator.language||'en').toLowerCase().startsWith('zh')?'zh-CN':'en';}
+  catch(_){language=(navigator.language||'en').toLowerCase().startsWith('zh')?'zh-CN':'en';}
+  const records=[],seen=new WeakMap(),ignored='script,style,textarea,input,pre,code,[data-i18n-ignore]';
+  const t=text=>language==='en'&&Object.hasOwn(EN,text)?EN[text]:text;
+  function remember(node,attribute,original){
+    if(!Object.hasOwn(EN,original.trim()))return;
+    let fields=seen.get(node);if(!fields){fields=new Set();seen.set(node,fields);}
+    if(fields.has(attribute))return;fields.add(attribute);
+    records.push({node,attribute,original,last:original});
+  }
+  function scan(root=document){
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){
+      const node=walker.currentNode;
+      if(!node.parentElement?.closest(ignored))remember(node,'',node.textContent);
+    }
+    for(const node of root.querySelectorAll('[title],[placeholder],[aria-label]')){
+      if(node.closest('script,style,pre,code,[data-i18n-ignore]'))continue;
+      for(const attribute of ['title','placeholder','aria-label'])if(node.hasAttribute(attribute))remember(node,attribute,node.getAttribute(attribute));
+    }
+    apply();
+  }
+  function apply(){
+    document.documentElement.lang=language;
+    for(const record of records){
+      const {node,attribute,original}=record;if(!node.isConnected)continue;
+      const current=attribute?node.getAttribute(attribute):node.textContent;
+      // Dynamic controllers own their content once it differs from this snapshot.
+      if(current!==record.last)continue;
+      const value=original.replace(original.trim(),t(original.trim()));
+      if(attribute)node.setAttribute(attribute,value);else node.textContent=value;
+      record.last=value;
+    }
+    for(const button of document.querySelectorAll('[data-language-toggle]')){
+      button.textContent=language==='en'?'中文':'English';
+      button.title=language==='en'?'切换到中文':'Switch to English';
+      button.setAttribute('aria-label',language==='en'?'切换到中文':'Switch to English');
+    }
+  }
+  function set(next){
+    if(!['zh-CN','en'].includes(next)||next===language)return;
+    language=next;try{localStorage.setItem(key,next);}catch(_){}
+    apply();window.dispatchEvent(new Event('c3-languagechange'));
+  }
+  function server(text){
+    // Only called for trusted control/status messages, never JSON document bodies.
+    if(language!=='en')return text;
+    if(Object.hasOwn(EN,text))return EN[text];
+    return text.replace(/^导入成功：(\d+) 条规则；跳过无效项 (\d+)，合并重复项 (\d+)。$/,
+      'Imported $1 rules; skipped $2 invalid entries and $3 duplicates.');
+  }
+  document.addEventListener('click',event=>{if(event.target.closest('[data-language-toggle]'))set(language==='en'?'zh-CN':'en');});
+  scan();
+  return {t,set,scan,server,locale:()=>language};
+})();
+const tr=I18n.t;
+
+</script><script>
 /* Standalone UI prototype. Every fetch is intercepted; never forwards to a
  * device, remote update source or network service. Data lives in this tab. */
 (() => {
@@ -724,18 +807,29 @@ function iconMarkup(name){
 }
 function setIconButton(id,name,label){
   const button=document.getElementById(id);
+  if(!button)return;
   button.innerHTML=iconMarkup(name);button.classList.add('icon-button');
   button.title=label;button.setAttribute('aria-label',label);
 }
+function renderIconLabels(){
 for(const [id,name,label] of [
-  ['ruleSearchToggle','search','搜索规则'],['clientClear','close','取消选择客户端'],
-  ['ruleClear','close','取消选择规则'],['bulkCancel','close','收起批量添加'],
-  ['clientSearchToggle','search','搜索客户端'],['clientSearchSubmit','search','搜索客户端'],['ruleSearchSubmit','search','搜索规则'],
-  ['clientBan','ban','批量禁用'],['clientUnban','allow','批量解除禁用'],['ruleRemove','remove','删除所选'],
-  ['clientWhitelist','shieldAllow','批量加白'],
-  ['clientUnwhitelist','shieldRemove','批量移出白名单'],
-  ['datasetCreateToggle','plus','新建接口'],['exportBin','download','导出 BIN 名单'],
+  ['ruleSearchToggle','search',tr("搜索规则")],['clientClear','close',tr("取消选择客户端")],
+  ['ruleClear','close',tr("取消选择规则")],['bulkCancel','close',tr("收起批量添加")],
+  ['clientSearchToggle','search',tr("搜索客户端")],['clientSearchSubmit','search',tr("搜索客户端")],['ruleSearchSubmit','search',tr("搜索规则")],
+  ['clientBan','ban',tr("批量禁用")],['clientUnban','allow',tr("批量解除禁用")],['ruleRemove','remove',tr("删除所选")],
+  ['clientWhitelist','shieldAllow',tr("批量加白")],
+  ['clientUnwhitelist','shieldRemove',tr("批量移出白名单")],
+  ['datasetCreateToggle','plus',tr("新建接口")],['exportBin','download',tr("导出 BIN 名单")],
+
 ])setIconButton(id,name,label);
+  for(const [id,panel,openLabel,closedLabel] of [
+    ['clientSearchToggle','clientSearchPanel',tr("收起客户端搜索"),tr("搜索客户端")],
+    ['ruleSearchToggle','ruleSearchPanel',tr("收起搜索"),tr("搜索规则")],
+    ['datasetCreateToggle','datasetCreateForm',tr("收起接口表单"),tr("新建接口")],
+  ]){const button=document.getElementById(id),target=document.getElementById(panel);if(button&&target)setIconButton(id,target.hidden?(id==='datasetCreateToggle'?'plus':'search'):'close',target.hidden?closedLabel:openLabel);}
+}
+renderIconLabels();
+window.addEventListener('c3-languagechange',renderIconLabels);
 
 // Hover help closes on pointer leave. Touch toggles; keyboard focus and Escape work.
 for(const help of document.querySelectorAll('.card-help')){
@@ -767,10 +861,10 @@ function setFeedback(id,text,state='info'){
   node.textContent=text;
 }
 function feedbackError(error){
-  if(error?.name==='AbortError')return '请求超时，请检查连接后重试。';
+  if(error?.name==='AbortError')return tr("请求超时，请检查连接后重试。");
   const text=error?.message||String(error);
-  const reasons={insufficient_storage:'存储空间不足。',storage_unavailable:'存储暂不可用。',insufficient_heap:'可用内存不足。',invalid_rules:'域名规则无效。',empty_batch:'请至少填写或选择一项。'};
-  return reasons[text]||(/Failed to fetch|NetworkError|Load failed/i.test(text)?'网络连接失败，请检查设备是否在线。':text);
+  const reasons={insufficient_storage:tr("存储空间不足。"),storage_unavailable:tr("存储暂不可用。"),insufficient_heap:tr("可用内存不足。"),invalid_rules:tr("域名规则无效。"),empty_batch:tr("请至少填写或选择一项。")};
+  return reasons[text]||(/Failed to fetch|NetworkError|Load failed/i.test(text)?tr("网络连接失败，请检查设备是否在线。"):text);
 }
 function feedbackUncertain(error){return error?.name==='AbortError'||/Failed to fetch|NetworkError|Load failed/i.test(error?.message||'');}
 
@@ -779,7 +873,7 @@ function feedbackUncertain(error){return error?.name==='AbortError'||/Failed to 
 'use strict';
 const PageDialog=(()=>{
   const layer=document.createElement('div');layer.id='pageDialog';layer.className='dialog-layer';layer.hidden=true;
-  layer.innerHTML='<section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogMessage"><div class="dialog-heading"><h2 id="dialogTitle"></h2><button type="button" id="dialogClose" class="icon-button" title="取消" aria-label="取消">'+iconMarkup('close')+'</button></div><p id="dialogMessage"></p><div class="dialog-actions"><button type="button" id="dialogCancel">取消</button><button type="button" id="dialogAccept" class="primary">确定</button></div></section>';
+  layer.innerHTML=tr("<section class=\"dialog-card\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dialogTitle\" aria-describedby=\"dialogMessage\"><div class=\"dialog-heading\"><h2 id=\"dialogTitle\"></h2><button type=\"button\" id=\"dialogClose\" class=\"icon-button\" title=\"取消\" aria-label=\"取消\">")+iconMarkup('close')+tr("</button></div><p id=\"dialogMessage\"></p><div class=\"dialog-actions\"><button type=\"button\" id=\"dialogCancel\">取消</button><button type=\"button\" id=\"dialogAccept\" class=\"primary\">确定</button></div></section>");
   document.body.append(layer);
   const title=layer.querySelector('#dialogTitle'),message=layer.querySelector('#dialogMessage');
   const cancel=layer.querySelector('#dialogCancel'),accept=layer.querySelector('#dialogAccept');
@@ -797,8 +891,8 @@ const PageDialog=(()=>{
   function confirm(text,options={}){
     // Never queue a second destructive action behind an existing decision.
     if(pending)return Promise.resolve(false);
-    title.textContent=options.title||'确认操作';message.textContent=text;
-    accept.textContent=options.accept||'确定';accept.className=options.danger?'danger':'primary';
+    title.textContent=options.title||tr("确认操作");message.textContent=text;
+    accept.textContent=options.accept||tr("确定");accept.className=options.danger?'danger':'primary';
     fields.replaceChildren();validation.hidden=true;validate=options.validate||null;
     for(const field of options.fields||[]){
       const label=document.createElement('label'),input=document.createElement('input');
@@ -807,7 +901,7 @@ const PageDialog=(()=>{
       if(field.maxLength)input.maxLength=field.maxLength;
       label.append(input);fields.append(label);
     }
-    cancel.textContent=options.cancel||'取消';previous=document.activeElement;
+    cancel.textContent=options.cancel||tr("取消");previous=document.activeElement;
     background=[...document.body.children].filter(node=>node!==layer&&node.tagName!=='SCRIPT').map(node=>[node,node.inert]);
     for(const [node] of background)node.inert=true;
     layer.hidden=false;document.body.classList.add('dialog-open');
@@ -841,12 +935,12 @@ document.addEventListener('submit',event=>{
 },true);
 function inputError(input){
   const v=input.validity;
-  if(v.valueMissing)return '请填写此项。';
-  if(v.patternMismatch)return input.id==='datasetSlug'?'路径只能使用小写字母、数字、短横线或下划线，首位须为字母或数字。':'输入格式不正确。';
-  if(v.rangeUnderflow||v.rangeOverflow)return '请输入 '+input.min+' 至 '+input.max+' 范围内的数值。';
-  if(v.stepMismatch||v.badInput)return '请输入有效整数。';
-  if(v.tooLong)return '最多允许 '+input.maxLength+' 个字符。';
-  return '输入格式不正确，请检查后重试。';
+  if(v.valueMissing)return tr("请填写此项。");
+  if(v.patternMismatch)return input.id==='datasetSlug'?tr("路径只能使用小写字母、数字、短横线或下划线，首位须为字母或数字。"):tr("输入格式不正确。");
+  if(v.rangeUnderflow||v.rangeOverflow)return tr("请输入 ")+input.min+tr(" 至 ")+input.max+tr(" 范围内的数值。");
+  if(v.stepMismatch||v.badInput)return tr("请输入有效整数。");
+  if(v.tooLong)return tr("最多允许 ")+input.maxLength+tr(" 个字符。");
+  return tr("输入格式不正确，请检查后重试。");
 }
 document.addEventListener('invalid',event=>{
   event.preventDefault();
@@ -887,7 +981,7 @@ document.addEventListener('invalid',event=>{
   };
   button.addEventListener('click',async()=>{
     if(button.disabled||leaving)return;
-    if(window.DataCard?.hasDraft()&&!await PageDialog.confirm('退出登录会丢弃当前接口未保存的修改。确定退出吗？',{title:'退出登录',accept:'退出登录',danger:true}))return;
+    if(window.DataCard?.hasDraft()&&!await PageDialog.confirm(tr("退出登录会丢弃当前接口未保存的修改。确定退出吗？"),{title:tr("退出登录"),accept:tr("退出登录"),danger:true}))return;
     button.disabled=true;
     try{
       if(typeof window.previewLogout==='function'){forget();window.previewLogout();return;}
@@ -897,7 +991,7 @@ document.addEventListener('invalid',event=>{
     }catch(error){
       let message=document.getElementById('logoutMessage');
       if(!message){message=document.createElement('span');message.id='logoutMessage';message.className='message';button.after(message);}
-      setFeedback('logoutMessage','退出未完成，请重试：'+feedbackError(error),'error');
+      setFeedback('logoutMessage',tr("退出未完成，请重试：")+feedbackError(error),'error');
     }finally{button.disabled=false;}
   });
   // A page restored from the back/forward cache must recheck its revoked session.
@@ -922,31 +1016,31 @@ function selectionControls(prefix,rows,selected,key,unit){
   ui(prefix+'All').checked=rows.length>0&&count===rows.length;
   ui(prefix+'All').indeterminate=count>0&&count<rows.length;
   ui(prefix+'All').disabled=batchState.busy||rows.length===0;
-  ui(prefix+'Selection').textContent='已选 '+selected.size+' '+unit+(selected.size>count?'（当前筛选外 '+(selected.size-count)+' '+unit+'）':'');
+  ui(prefix+'Selection').textContent=tr("已选 ")+selected.size+' '+unit+(selected.size>count?tr("（当前筛选外 ")+(selected.size-count)+' '+unit+'）':'');
   ui(prefix+'Clear').disabled=batchState.busy||selected.size===0;
 }
 function renderClientRows(){
   const rows=visibleClients();
   ui('ct').tBodies[0].innerHTML=rows.map(c=>{
     const white=!!c.whitelisted,action=c.banned?'unban':'ban',whiteAction=white?'unwhitelist':'whitelist';
-    const accessTag=c.banned?'<span class="tag client-banned">已禁用</span>':white?'<span class="tag client-whitelisted">白名单</span>':'';
-    return `<tr class="${batchState.clientSelected.has(c.ip)?'selected':''}"><td class=check-cell><input type=checkbox data-client="${esc(c.ip)}" aria-label="选择客户端 ${esc(c.ip)}" ${batchState.clientSelected.has(c.ip)?'checked':''} ${batchState.busy?'disabled':''}></td><td>${c.label?`<span class=client-label title="${esc(c.label)}">${esc(c.label)}</span>`:""}<span class=client-identity>${esc(c.ip)}${accessTag}</span></td><td>${c.mac==='00:00:00:00:00:00'?'未知':esc(c.mac)}</td><td class=b>${fmt(c.blocked)}</td><td class=a>${fmt(c.allowed)}</td><td><div class=client-row-actions><button class=icon-button data-client-label="${esc(c.ip)}" title="&#35774;&#32622;&#22791;&#27880;" aria-label="&#35774;&#32622;&#22791;&#27880;" ${batchState.busy?"disabled":""}>${iconMarkup("edit")}</button><button data-client-action="${action}" data-ip="${esc(c.ip)}" class="icon-button ${c.banned?'':'danger'}" title="${c.banned?'解除禁用':'禁用设备'}" aria-label="${c.banned?'解除禁用':'禁用设备'}" ${batchState.busy?'disabled':''}>${iconMarkup(c.banned?'allow':'ban')}</button><button data-client-action="${whiteAction}" data-ip="${esc(c.ip)}" class="icon-button ${white?'':'access-allow'}" title="${white?'移出白名单':'加入白名单'}" aria-label="${white?'移出白名单':'加入白名单'}" ${batchState.busy?'disabled':''}>${iconMarkup(white?'shieldRemove':'shieldAllow')}</button></div></td></tr>`;
+    const accessTag=c.banned?tr("<span class=\"tag client-banned\">已禁用</span>"):white?tr("<span class=\"tag client-whitelisted\">白名单</span>"):'';
+    return `<tr class="${batchState.clientSelected.has(c.ip)?'selected':''}"><td class=check-cell><input type=checkbox data-client="${esc(c.ip)}${tr("\" aria-label=\"选择客户端 ")}${esc(c.ip)}" ${batchState.clientSelected.has(c.ip)?'checked':''} ${batchState.busy?'disabled':''}></td><td>${c.label?`<span class=client-label title="${esc(c.label)}">${esc(c.label)}</span>`:""}<span class=client-identity>${esc(c.ip)}${accessTag}</span></td><td>${c.mac==='00:00:00:00:00:00'?tr("未知"):esc(c.mac)}</td><td class=b>${fmt(c.blocked)}</td><td class=a>${fmt(c.allowed)}</td><td><div class=client-row-actions><button class=icon-button data-client-label="${esc(c.ip)}" title="${tr('设置备注')}" aria-label="${tr('设置备注')}" ${batchState.busy?"disabled":""}>${iconMarkup("edit")}</button><button data-client-action="${action}" data-ip="${esc(c.ip)}" class="icon-button ${c.banned?'':'danger'}" title="${c.banned?tr("解除禁用"):tr("禁用设备")}" aria-label="${c.banned?tr("解除禁用"):tr("禁用设备")}" ${batchState.busy?'disabled':''}>${iconMarkup(c.banned?'allow':'ban')}</button><button data-client-action="${whiteAction}" data-ip="${esc(c.ip)}" class="icon-button ${white?'':'access-allow'}" title="${white?tr("移出白名单"):tr("加入白名单")}" aria-label="${white?tr("移出白名单"):tr("加入白名单")}" ${batchState.busy?'disabled':''}>${iconMarkup(white?'shieldRemove':'shieldAllow')}</button></div></td></tr>`;
   }).join('');
   ui('clientEmpty').hidden=rows.length>0;
-  ui('clientEmpty').textContent=batchState.clients.length?'没有匹配的客户端。':'暂无客户端请求';
-  selectionControls('client',rows,batchState.clientSelected,c=>c.ip,'台');
+  ui('clientEmpty').textContent=batchState.clients.length?tr("没有匹配的客户端。"):tr("暂无客户端请求");
+  selectionControls('client',rows,batchState.clientSelected,c=>c.ip,tr("台"));
   ui('clientBan').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&!c.banned);
   ui('clientUnban').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&c.banned);
   ui('clientWhitelist').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&!c.whitelisted);
   ui('clientUnwhitelist').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&c.whitelisted);
-  ui('clientResult').textContent='显示 '+rows.length+' / '+batchState.clients.length+' 台 · 最多禁用 32 个 IP';
+  ui('clientResult').textContent=tr("显示 ")+rows.length+' / '+batchState.clients.length+tr(" 台 · 最多禁用 32 个 IP");
 }
 function renderRuleRows(){
   const rows=visibleRules();
-  ui('cl').tBodies[0].innerHTML=rows.map(d=>`<tr class="${batchState.ruleSelected.has(d)?'selected':''}"><td class=check-cell><input type=checkbox data-rule="${esc(d)}" aria-label="选择规则 ${esc(d)}" ${batchState.ruleSelected.has(d)?'checked':''} ${batchState.busy?'disabled':''}></td><td><span class="mono rule-text" title="${esc(d)}" tabindex=0>${esc(d)}</span></td><td style=text-align:right><button class="danger icon-button" data-rule-remove="${esc(d)}" title="移除规则 ${esc(d)}" aria-label="移除规则 ${esc(d)}" ${batchState.busy?'disabled':''}>${iconMarkup('remove')}</button></td></tr>`).join('');
+  ui('cl').tBodies[0].innerHTML=rows.map(d=>`<tr class="${batchState.ruleSelected.has(d)?'selected':''}"><td class=check-cell><input type=checkbox data-rule="${esc(d)}${tr("\" aria-label=\"选择规则 ")}${esc(d)}" ${batchState.ruleSelected.has(d)?'checked':''} ${batchState.busy?'disabled':''}></td><td><span class="mono rule-text" title="${esc(d)}" tabindex=0>${esc(d)}</span></td><td style=text-align:right><button class="danger icon-button" data-rule-remove="${esc(d)}${tr("\" title=\"移除规则 ")}${esc(d)}${tr("\" aria-label=\"移除规则 ")}${esc(d)}" ${batchState.busy?'disabled':''}>${iconMarkup('remove')}</button></td></tr>`).join('');
   ui('ruleEmpty').hidden=rows.length>0;
-  ui('ruleEmpty').textContent=batchState.rules.length?'没有匹配的自定义规则。':'暂无自定义规则';
-  selectionControls('rule',rows,batchState.ruleSelected,d=>d,'条');
+  ui('ruleEmpty').textContent=batchState.rules.length?tr("没有匹配的自定义规则。"):tr("暂无自定义规则");
+  selectionControls('rule',rows,batchState.ruleSelected,d=>d,tr("条"));
   ui('ruleRemove').disabled=batchState.busy||batchState.ruleSelected.size===0;
 }
 function renderBatchUI(s){
@@ -955,9 +1049,9 @@ function renderBatchUI(s){
   for(const key of batchState.clientSelected)if(!batchState.clients.some(c=>c.ip===key))batchState.clientSelected.delete(key);
   for(const key of batchState.ruleSelected)if(!batchState.rules.includes(key))batchState.ruleSelected.delete(key);
   renderClientRows();renderRuleRows();
-  ui('publicSummary').textContent=fmt(s.domains)+' 条规则 · '+(s.domains*5<1024?s.domains*5+' B':capacity(s.domains*5))+' · 不保存域名明文。';
+  ui('publicSummary').textContent=fmt(s.domains)+tr(" 条规则 · ")+(s.domains*5<1024?s.domains*5+' B':capacity(s.domains*5))+tr(" · 不保存域名明文。");
   // A load poll never imports the public names: no such API exists.
-  if(batchState.listVersion!==undefined&&batchState.listVersion!==s.publicVersion){++batchState.checkEpoch;ui('checkButton').disabled=false;batchMessage('checkMessage','公共名单已更新，请重新检测。');}
+  if(batchState.listVersion!==undefined&&batchState.listVersion!==s.publicVersion){++batchState.checkEpoch;ui('checkButton').disabled=false;batchMessage('checkMessage',tr("公共名单已更新，请重新检测。"));}
   batchState.listVersion=s.publicVersion;
 }
 function batchControls(busy){
@@ -967,12 +1061,12 @@ function batchControls(busy){
 async function batchAction(kind,action,items,messageId,done=()=>{}){
   if(batchState.busy)return;
   batchControls(true);
-  batchMessage(messageId,'正在处理 '+items.length+' 项…','pending');
+  batchMessage(messageId,tr("正在处理 ")+items.length+tr(" 项…"),'pending');
   try{
     const response=await api('/api/'+kind+'/batch',{method:'POST',headers:{...CSRF_HDRS,'X-Batch-Action':action,'Content-Type':'text/plain; charset=utf-8'},body:items.join('\n')});
     const message=await response.text();done();await load();
     batchMessage(messageId,message,'success');
-  }catch(error){batchMessage(messageId,(feedbackUncertain(error)?'操作结果未确认，请重新连接后核对。':'操作失败：')+feedbackError(error),'error');}
+  }catch(error){batchMessage(messageId,(feedbackUncertain(error)?tr("操作结果未确认，请重新连接后核对。"):tr("操作失败："))+feedbackError(error),'error');}
   finally{batchControls(false);}
 }
 function changeSelection(set,value,checked){if(checked)set.add(value);else set.delete(value);}
@@ -982,7 +1076,7 @@ ui('ruleSearchPanel').addEventListener('submit',event=>{event.preventDefault();r
 function showClientSearch(open){
   ui('clientSearchPanel').hidden=!open;
   ui('clientSearchToggle').setAttribute('aria-expanded',String(open));
-  setIconButton('clientSearchToggle',open?'close':'search',open?'收起客户端搜索':'搜索客户端');
+  setIconButton('clientSearchToggle',open?'close':'search',open?tr("收起客户端搜索"):tr("搜索客户端"));
   if(open)ui('clientSearch').focus();
   else{ui('clientSearch').value='';renderClientRows();ui('clientSearchToggle').focus();}
 }
@@ -992,7 +1086,7 @@ ui('ruleSearch').addEventListener('input',renderRuleRows);
 function showRuleSearch(open){
   ui('ruleSearchPanel').hidden=!open;
   ui('ruleSearchToggle').setAttribute('aria-expanded',String(open));
-  setIconButton('ruleSearchToggle',open?'close':'search',open?'收起搜索':'搜索规则');
+  setIconButton('ruleSearchToggle',open?'close':'search',open?tr("收起搜索"):tr("搜索规则"));
   if(open)ui('ruleSearch').focus();
   else{ui('ruleSearch').value='';renderRuleRows();ui('ruleSearchToggle').focus();}
 }
@@ -1008,61 +1102,61 @@ let editingClient='';
 ui('ct').addEventListener('click',e=>{const button=e.target.closest('[data-client-label]');if(!button||button.disabled)return;const client=batchState.clients.find(c=>c.ip===button.dataset.clientLabel);if(!client)return;editingClient=client.ip;ui('clientLabelIdentity').textContent=client.ip;ui('clientLabel').value=client.label||'';ui('clientLabelForm').hidden=false;ui('clientLabel').focus();});
 ui('clientLabelCancel').addEventListener('click',()=>{ui('clientLabelForm').hidden=true;editingClient='';});
 ui('clientLabelForm').addEventListener('submit',async event=>{
-  event.preventDefault();if(!editingClient||batchState.busy)return;batchControls(true);batchMessage('clientMessage','正在保存备注…','pending');
-  try{await api('/api/clients/label',{method:'POST',headers:{...CSRF_HDRS,'X-Client-IP':editingClient,'Content-Type':'application/json'},body:JSON.stringify({name:ui('clientLabel').value.trim()})});ui('clientLabelForm').hidden=true;editingClient='';await load();batchMessage('clientMessage','备注已保存。','success');}
-  catch(error){batchMessage('clientMessage','备注保存失败：'+feedbackError(error),'error');}
+  event.preventDefault();if(!editingClient||batchState.busy)return;batchControls(true);batchMessage('clientMessage',tr("正在保存备注…"),'pending');
+  try{await api('/api/clients/label',{method:'POST',headers:{...CSRF_HDRS,'X-Client-IP':editingClient,'Content-Type':'application/json'},body:JSON.stringify({name:ui('clientLabel').value.trim()})});ui('clientLabelForm').hidden=true;editingClient='';await load();batchMessage('clientMessage',tr("备注已保存。"),'success');}
+  catch(error){batchMessage('clientMessage',tr("备注保存失败：")+feedbackError(error),'error');}
   finally{batchControls(false);}
 });
-ui('ct').addEventListener('click',async e=>{const button=e.target.closest('[data-client-action]');if(button&&!button.disabled){const action=button.dataset.clientAction;if(action==='whitelist'&&!await PageDialog.confirm('将此设备加入白名单？它的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。',{title:'加入白名单',accept:'加入白名单'}))return;void batchAction('clients',action,[button.dataset.ip],'clientMessage');}});
+ui('ct').addEventListener('click',async e=>{const button=e.target.closest('[data-client-action]');if(button&&!button.disabled){const action=button.dataset.clientAction;if(action==='whitelist'&&!await PageDialog.confirm(tr("将此设备加入白名单？它的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。"),{title:tr("加入白名单"),accept:tr("加入白名单")}))return;void batchAction('clients',action,[button.dataset.ip],'clientMessage');}});
 ui('cl').addEventListener('change',e=>{if(e.target.dataset.rule){changeSelection(batchState.ruleSelected,e.target.dataset.rule,e.target.checked);renderRuleRows();}});
 ui('cl').addEventListener('click',e=>{const button=e.target.closest('[data-rule-remove]');if(button&&!button.disabled)void batchAction('rules','remove',[button.dataset.ruleRemove],'ruleMessage',()=>batchState.ruleSelected.delete(button.dataset.ruleRemove));});
 for(const action of ['ban','unban','whitelist','unwhitelist'])ui(({ban:'clientBan',unban:'clientUnban',whitelist:'clientWhitelist',unwhitelist:'clientUnwhitelist'})[action]).addEventListener('click',async()=>{
   const flag=action==='ban'||action==='unban'?'banned':'whitelisted',enable=action==='ban'||action==='whitelist';
   const items=batchState.clients.filter(c=>batchState.clientSelected.has(c.ip)&&!!c[flag]!==enable).map(c=>c.ip);
   if(!items.length)return;
-  if(action==='ban'&&!await PageDialog.confirm('禁用所选 '+items.length+' 台设备的 DNS 请求？关闭广告拦截时此禁用不执行。',{title:'批量禁用设备',accept:'禁用设备',danger:true}))return;
-  if(action==='whitelist'&&!await PageDialog.confirm('将所选 '+items.length+' 台设备加入白名单？它们的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。',{title:'批量加入白名单',accept:'加入白名单'}))return;
+  if(action==='ban'&&!await PageDialog.confirm(tr("禁用所选 ")+items.length+tr(" 台设备的 DNS 请求？关闭广告拦截时此禁用不执行。"),{title:tr("批量禁用设备"),accept:tr("禁用设备"),danger:true}))return;
+  if(action==='whitelist'&&!await PageDialog.confirm(tr("将所选 ")+items.length+tr(" 台设备加入白名单？它们的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。"),{title:tr("批量加入白名单"),accept:tr("加入白名单")}))return;
   void batchAction('clients',action,items,'clientMessage',()=>batchState.clientSelected.clear());
 });
-ui('ruleRemove').addEventListener('click',async()=>{const items=[...batchState.ruleSelected];if(items.length&&await PageDialog.confirm('删除所选 '+items.length+' 条自定义规则？',{title:'删除自定义规则',accept:'删除所选',danger:true}))void batchAction('rules','remove',items,'ruleMessage',()=>batchState.ruleSelected.clear());});
+ui('ruleRemove').addEventListener('click',async()=>{const items=[...batchState.ruleSelected];if(items.length&&await PageDialog.confirm(tr("删除所选 ")+items.length+tr(" 条自定义规则？"),{title:tr("删除自定义规则"),accept:tr("删除所选"),danger:true}))void batchAction('rules','remove',items,'ruleMessage',()=>batchState.ruleSelected.clear());});
 function showBulkEditor(open){ui('bulkEditor').hidden=!open;ui('bulkToggle').setAttribute('aria-expanded',String(open));if(open)ui('bulkDomains').focus();}
 ui('bulkToggle').addEventListener('click',()=>showBulkEditor(ui('bulkEditor').hidden));
 ui('bulkCancel').addEventListener('click',()=>showBulkEditor(false));
 ui('bulkAdd').addEventListener('click',()=>{
   const items=ui('bulkDomains').value.split(/\r?\n/).map(d=>d.trim()).filter(Boolean);
-  if(!items.length){batchMessage('ruleMessage','请先填写域名，每行一条。',true);return;}
+  if(!items.length){batchMessage('ruleMessage',tr("请先填写域名，每行一条。"),true);return;}
   void batchAction('rules','add',items,'ruleMessage',()=>{ui('bulkDomains').value='';showBulkEditor(false);});
 });
 ui('demoReset')?.addEventListener('click',()=>{window.DemoAPI.reset();location.reload();});
 ui('checkButton').addEventListener('click',async()=>{
-  const domain=ui('checkDomain').value.trim();if(!domain){batchMessage('checkMessage','请先填写要检测的完整域名。','error');ui('checkDomain').focus();return;}
-  const epoch=++batchState.checkEpoch;ui('checkButton').disabled=true;batchMessage('checkMessage','正在检测公共名单哈希…','pending');
+  const domain=ui('checkDomain').value.trim();if(!domain){batchMessage('checkMessage',tr("请先填写要检测的完整域名。"),'error');ui('checkDomain').focus();return;}
+  const epoch=++batchState.checkEpoch;ui('checkButton').disabled=true;batchMessage('checkMessage',tr("正在检测公共名单哈希…"),'pending');
   try{
     const result=await(await api('/api/blocklist/check?d='+encodeURIComponent(domain))).json();
     if(epoch!==batchState.checkEpoch)return;
-    batchMessage('checkMessage',result.domain+'：'+(result.matched?'命中公共名单，匹配候选规则 '+result.rule:'未命中公共名单')+'。'+(blockstate.dataset.on==='0'?'当前拦截已关闭；这里只报告名单匹配。':''),'success');
-  }catch(error){if(epoch===batchState.checkEpoch)batchMessage('checkMessage','检测失败：'+feedbackError(error),'error');}
+    batchMessage('checkMessage',result.domain+'：'+(result.matched?tr("命中公共名单，匹配候选规则 ")+result.rule:tr("未命中公共名单"))+'。'+(blockstate.dataset.on==='0'?tr("当前拦截已关闭；这里只报告名单匹配。"):''),'success');
+  }catch(error){if(epoch===batchState.checkEpoch)batchMessage('checkMessage',tr("检测失败：")+feedbackError(error),'error');}
   finally{if(epoch===batchState.checkEpoch)ui('checkButton').disabled=false;}
 });
-ui('checkDomain').addEventListener('input',()=>{++batchState.checkEpoch;ui('checkButton').disabled=false;batchMessage('checkMessage','点击检测按钮查询，不会自动发送逐字搜索请求。');});
+ui('checkDomain').addEventListener('input',()=>{++batchState.checkEpoch;ui('checkButton').disabled=false;batchMessage('checkMessage',tr("点击检测按钮查询，不会自动发送逐字搜索请求。"));});
 ui('checkDomain').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ui('checkButton').click();}});
 ui('exportBin').addEventListener('click',async()=>{
   if(listBusy)return;ui('exportBin').disabled=true;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
-  setFeedback('upmsg','正在读取 BIN 名单…','pending');
+  setFeedback('upmsg',tr("正在读取 BIN 名单…"),'pending');
   try{
     const response=await fetch('/blocklist',{headers:CSRF_HDRS,cache:'no-store',signal:controller.signal});
-    if(!response.ok)throw Error(response.status===404?'公共名单为空，暂无可导出的 BIN。':await response.text()||'HTTP '+response.status);
-    const blob=await response.blob();if(!blob.size)throw Error('公共名单为空，暂无可导出的 BIN。');
+    if(!response.ok)throw Error(response.status===404?tr("公共名单为空，暂无可导出的 BIN。"):await response.text()||'HTTP '+response.status);
+    const blob=await response.blob();if(!blob.size)throw Error(tr("公共名单为空，暂无可导出的 BIN。"));
     const url=URL.createObjectURL(blob);
     const link=document.createElement('a');link.href=url;link.download='blocklist.bin';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-    setFeedback('upmsg','已发起 BIN 下载，请在浏览器中查看下载结果。','success');
-  }catch(error){setFeedback('upmsg','导出失败：'+feedbackError(error),'error');}
+    setFeedback('upmsg',tr("已发起 BIN 下载，请在浏览器中查看下载结果。"),'success');
+  }catch(error){setFeedback('upmsg',tr("导出失败：")+feedbackError(error),'error');}
   finally{clearTimeout(timer);ui('exportBin').disabled=false;}
 });
 
 </script><script>
-function fmt(n){return n.toLocaleString('zh-CN')}
+function fmt(n){return n.toLocaleString(I18n.locale())}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // A plain <img>/<form> CSRF can't set a custom header, only same-origin fetch()
 // can — so requiring this on every mutating request blocks drive-by CSRF even
@@ -1077,68 +1171,68 @@ const clamp=v=>Math.max(0,Math.min(100,v));
 const percentage=(part,total)=>finite(part)&&finite(total)&&total>0?clamp(part/total*100):null;
 const percentText=v=>finite(v)?clamp(v).toFixed(1)+'%':'—';
 const capacity=v=>finite(v)?(v>=1048576?(v/1048576).toFixed(2)+' MiB':Math.round(v/1024)+' KiB'):'—';
-function meter(value,tone,label){return `<div class="meter ${tone}" role=progressbar aria-label="${esc(label)}" aria-valuemin=0 aria-valuemax=100 ${finite(value)?'aria-valuenow="'+clamp(value).toFixed(1)+'"':'aria-valuetext="暂无数据"'}><span style="width:${finite(value)?clamp(value):0}%"></span></div>`;}
-function formatUptime(seconds){const n=Math.max(0,Math.floor(seconds));return (n>=86400?Math.floor(n/86400)+' 天 ':'')+Math.floor(n%86400/3600)+' 小时 '+Math.floor(n%3600/60)+' 分 '+n%60+' 秒';}
+function meter(value,tone,label){return `<div class="meter ${tone}" role=progressbar aria-label="${esc(label)}" aria-valuemin=0 aria-valuemax=100 ${finite(value)?'aria-valuenow="'+clamp(value).toFixed(1)+'"':tr("aria-valuetext=\"暂无数据\"")}><span style="width:${finite(value)?clamp(value):0}%"></span></div>`;}
+function formatUptime(seconds){const n=Math.max(0,Math.floor(seconds));return (n>=86400?Math.floor(n/86400)+tr(" 天 "):'')+Math.floor(n%86400/3600)+tr(" 小时 ")+Math.floor(n%3600/60)+tr(" 分 ")+n%60+tr(" 秒");}
 function tickUptime(){const value=document.getElementById('uptimeValue');if(value&&uptimeAnchor)value.textContent=formatUptime(uptimeAnchor.seconds+Math.floor((performance.now()-uptimeAnchor.at)/1000));}
 function renderHardware(s){
 uptimeAnchor=finite(s.uptimeSeconds)?{seconds:s.uptimeSeconds,at:performance.now()}:null;
 const cpu=finite(s.cpuUsage)?clamp(s.cpuUsage):null,free=percentage(s.heap,s.heapTotal),storage=percentage(s.fsUsed,s.fsTotal);
 const cpuTone=cpu>=85?'bad':cpu>=65?'warn':'',memTone=free!==null&&free<20?'bad':free!==null&&free<35?'warn':'',diskTone=storage>=90?'bad':storage>=75?'warn':'';
-const core=finite(s.cpuCores)?s.cpuCores+' 核':'—',mhz=finite(s.cpuMHz)?s.cpuMHz+' MHz':'—';
+const core=finite(s.cpuCores)?s.cpuCores+tr(" 核"):'—',mhz=finite(s.cpuMHz)?s.cpuMHz+' MHz':'—';
 hardware.innerHTML=[
-['CPU 占用',percentText(cpu),'采样估算',core+' · '+mhz,finite(cpu)?'最近 '+Math.max(1,Math.round((s.sampleMs||1000)/1000))+' 秒的任务占用':'等待首次采样',cpu,cpuTone],
-['可用内存',percentText(free),'可分配堆',capacity(s.heap)+' / '+capacity(s.heapTotal),'最低 '+capacity(s.heapMin)+' · 最大连续块 '+capacity(s.heapLargest),free,memTone],
-['存储占用',percentText(storage),'LittleFS',capacity(s.fsUsed)+' / '+capacity(s.fsTotal),'存放 JSON、名单和配置',storage,diskTone]
+[tr("CPU 占用"),percentText(cpu),tr("采样估算"),core+' · '+mhz,finite(cpu)?tr("最近 ")+Math.max(1,Math.round((s.sampleMs||1000)/1000))+tr(" 秒的任务占用"):tr("等待首次采样"),cpu,cpuTone],
+[tr("可用内存"),percentText(free),tr("可分配堆"),capacity(s.heap)+' / '+capacity(s.heapTotal),tr("最低 ")+capacity(s.heapMin)+tr(" · 最大连续块 ")+capacity(s.heapLargest),free,memTone],
+[tr("存储占用"),percentText(storage),'LittleFS',capacity(s.fsUsed)+' / '+capacity(s.fsTotal),tr("存放 JSON、名单和配置"),storage,diskTone]
 ].map(c=>`<article class=card title="${esc(c[4])}" tabindex=0><div class=metric-head><h3 class=l>${c[0]}</h3><span class=metric-unit>${c[2]}</span></div><div class="v metric-value">${c[1]}</div><div class="sub metric-caption">${esc(c[3])}</div>${meter(c[5],c[6],c[0])}</article>`).join('');
 const signal=!finite(s.rssi)?'unknown':s.rssi>=-67?'ok':s.rssi>=-75?'warn':'bad';
 const temperature=!finite(s.temp)?'unknown':s.temp>=75?'bad':s.temp>=60?'warn':'ok';
-details.innerHTML=[['DNS 请求速率',finite(s.dnsQps)?s.dnsQps.toFixed(1)+' 次/s':'—'],['待处理查询',finite(s.dnsPending)&&finite(s.dnsCapacity)?s.dnsPending+' / '+s.dnsCapacity:'—'],['Wi-Fi 信号',finite(s.rssi)?s.rssi+' dBm':'—',signal,{ok:'信号良好',warn:'信号一般',bad:'信号较弱',unknown:'暂无信号数据'}[signal]],['芯片温度',finite(s.temp)?s.temp.toFixed(1)+' °C':'—',temperature,{ok:'温度正常',warn:'温度偏高',bad:'温度较高',unknown:'暂无温度数据'}[temperature]],['运行时间',finite(s.uptimeSeconds)?formatUptime(s.uptimeSeconds):s.uptime||'—']].map(c=>`<div class=detail><div class=l>${c[0]}</div><div${c[0]==='运行时间'?' id=uptimeValue':''} class="v${c[2]?' telemetry':''}"${c[2]?' data-level="'+c[2]+'" title="'+c[3]+'" aria-label="'+esc(c[1])+'，'+c[3]+'"':''}>${esc(c[1])}</div></div>`).join('');
+details.innerHTML=[[tr("DNS 请求速率"),finite(s.dnsQps)?s.dnsQps.toFixed(1)+tr(" 次/s"):'—'],[tr("待处理查询"),finite(s.dnsPending)&&finite(s.dnsCapacity)?s.dnsPending+' / '+s.dnsCapacity:'—'],[tr("Wi-Fi 信号"),finite(s.rssi)?s.rssi+' dBm':'—',signal,{ok:tr("信号良好"),warn:tr("信号一般"),bad:tr("信号较弱"),unknown:tr("暂无信号数据")}[signal]],[tr("芯片温度"),finite(s.temp)?s.temp.toFixed(1)+' °C':'—',temperature,{ok:tr("温度正常"),warn:tr("温度偏高"),bad:tr("温度较高"),unknown:tr("暂无温度数据")}[temperature]],[tr("运行时间"),finite(s.uptimeSeconds)?formatUptime(s.uptimeSeconds):s.uptime||'—']].map(c=>`<div class=detail><div class=l>${c[0]}</div><div${c[0]===tr("运行时间")?' id=uptimeValue':''} class="v${c[2]?' telemetry':''}"${c[2]?' data-level="'+c[2]+'" title="'+c[3]+'" aria-label="'+esc(c[1])+'，'+c[3]+'"':''}>${esc(c[1])}</div></div>`).join('');
 let level=free!==null&&free<20?'bad':cpu>=85||free!==null&&free<35?'warn':cpu===null?'unknown':'ok';
-health.dataset.level=level;health.textContent=level==='bad'?'内存紧张':level==='warn'?'负载偏高':level==='unknown'?'等待 CPU 采样':'运行平稳';
+health.dataset.level=level;health.textContent=level==='bad'?tr("内存紧张"):level==='warn'?tr("负载偏高"):level==='unknown'?tr("等待 CPU 采样"):tr("运行平稳");
 }
 async function api(url,options={}){
 const {timeoutMs=15000,...request}=options,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
-try{const r=await fetch(url,{cache:'no-store',...request,signal:request.signal||controller.signal}),body=await r.text();if(!r.ok){const error=Error(body||'HTTP '+r.status);error.status=r.status;throw error;}return {status:r.status,headers:r.headers,text:async()=>body,json:async()=>JSON.parse(body)};}
+try{const r=await fetch(url,{cache:'no-store',...request,signal:request.signal||controller.signal}),body=await r.text();if(!r.ok){const error=Error(body||'HTTP '+r.status);error.status=r.status;throw error;}return {status:r.status,headers:r.headers,text:async()=>I18n.server(body),json:async()=>JSON.parse(body)};}
 finally{clearTimeout(timer);}}
 async function toggleBlocking(){
-if(blockbtn.disabled)return;const enabled=blockstate.dataset.on!=='1';blockbtn.disabled=true;setFeedback('blockMessage','正在'+(enabled?'开启':'关闭')+'拦截…','pending');
-try{await api('/blocking?enabled='+(enabled?'1':'0'),{method:'POST',headers:CSRF_HDRS});setFeedback('blockMessage','拦截已'+(enabled?'开启':'关闭')+'，设置已保存。','success');await load();}
-catch(e){setFeedback('blockMessage','切换失败：'+feedbackError(e),'error');}finally{blockbtn.disabled=false;}}
+if(blockbtn.disabled)return;const enabled=blockstate.dataset.on!=='1';blockbtn.disabled=true;setFeedback('blockMessage',tr("正在")+(enabled?tr("开启"):tr("关闭"))+tr("拦截…"),'pending');
+try{await api('/blocking?enabled='+(enabled?'1':'0'),{method:'POST',headers:CSRF_HDRS});setFeedback('blockMessage',tr("拦截已")+(enabled?tr("开启"):tr("关闭"))+tr("，设置已保存。"),'success');await load();}
+catch(e){setFeedback('blockMessage',tr("切换失败：")+feedbackError(e),'error');}finally{blockbtn.disabled=false;}}
 async function load(){if(loading)return;loading=true;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);try{let s=await(await api('/stats.json',{signal:controller.signal})).json();
-host.textContent=s.ip;deviceMac.textContent=s.mac||'—';currentVersion.textContent=s.version||'未知';
+host.textContent=s.ip;deviceMac.textContent=s.mac||'—';currentVersion.textContent=s.version||tr("未知");
 window.DataCard?.setHost(s.ip);
-connection.textContent='设备在线';connection.dataset.state='online';if(stale){notice.hidden=true;stale=false;}
+connection.textContent=tr("设备在线");connection.dataset.state='online';if(stale){notice.hidden=true;stale=false;}
 credwarn.style.display=s.defcreds?'block':'none';
 let on=s.blocking!==false;blockstate.dataset.on=on?'1':'0';
 blockbar.dataset.enabled=String(on);
-blockstate.textContent=on?'广告拦截已开启':'广告拦截已关闭';
-blockbadge.textContent=on?'正在保护':'全部放行';blockhint.textContent=on?'域名规则与客户端禁用生效。状态保存，重启后继续生效。':'域名拦截与客户端禁用均停止执行，DNS 正常转发。状态保存，重启后仍保持关闭。';
+blockstate.textContent=on?tr("广告拦截已开启"):tr("广告拦截已关闭");
+blockbadge.textContent=on?tr("正在保护"):tr("全部放行");blockhint.textContent=on?tr("域名规则与客户端禁用生效。状态保存，重启后继续生效。"):tr("域名拦截与客户端禁用均停止执行，DNS 正常转发。状态保存，重启后仍保持关闭。");
 blockmark.setAttribute('d',on?'m8 12 3 3 5-6':'m8 8 8 8m0-8-8 8');
-setIconButton('blockbtn','power',on?'关闭拦截':'开启拦截');blockbtn.setAttribute('aria-checked',String(on));
-sys.innerHTML=[['累计拦截',fmt(s.blocked),'b'],['累计放行',fmt(s.allowed),'a'],['公共名单规则',fmt(s.domains),''],['客户端设备',s.clients.length,'']]
+setIconButton('blockbtn','power',on?tr("关闭拦截"):tr("开启拦截"));blockbtn.setAttribute('aria-checked',String(on));
+sys.innerHTML=[[tr("累计拦截"),fmt(s.blocked),'b'],[tr("累计放行"),fmt(s.allowed),'a'],[tr("公共名单规则"),fmt(s.domains),''],[tr("客户端设备"),s.clients.length,'']]
 .map(c=>`<div class=card><div class=l>${c[0]}</div><div class="v ${c[2]}">${c[1]}</div></div>`).join('');
 renderHardware(s);
 renderBatchUI(s);
 const interval=Number.isInteger(s.upivSeconds)?s.upivSeconds:(s.upiv||24)*3600;
 if(!configDirty){uurl.value=s.upurl||'';uiv.value=Math.floor(interval/3600);uim.value=Math.floor(interval%3600/60);uis.value=interval%60;ufmt.value=s.upformat||'auto';upath.value=s.upfield||'';}
 savedUpdate={url:s.upurl||'',seconds:interval,format:s.upformat||'auto',field:s.upfield||''};renderListPolicy();
-if(!listBusy)ustat.textContent=s.upstat||'—';}catch(e){if(e.status===401){location.replace('/');return;}stale=true;connection.textContent='连接异常';connection.dataset.state='offline';notice.textContent='读取状态失败：'+e.message;notice.hidden=false;}finally{clearTimeout(timer);loading=false;}}
+if(!listBusy)ustat.textContent=I18n.server(s.upstat||'—');}catch(e){if(e.status===401){location.replace('/');return;}stale=true;connection.textContent=tr("连接异常");connection.dataset.state='offline';notice.textContent=tr("读取状态失败：")+e.message;notice.hidden=false;}finally{clearTimeout(timer);loading=false;}}
 async function addDom(){
-if(batchState.busy)return;const d=dom.value.trim();if(!d){setFeedback('ruleMessage','请先填写域名，如 example.com 或 *.example.com。','error');dom.focus();return;}
-batchControls(true);setFeedback('ruleMessage','正在添加规则…','pending');
-try{const response=await api('/addblock?d='+encodeURIComponent(d),{headers:CSRF_HDRS});dom.value='';setFeedback('ruleMessage','添加成功：'+await response.text(),'success');await load();}
-catch(e){setFeedback('ruleMessage',(feedbackUncertain(e)?'添加结果未确认，请重新连接核对规则列表。':'添加失败：')+feedbackError(e),'error');}
+if(batchState.busy)return;const d=dom.value.trim();if(!d){setFeedback('ruleMessage',tr("请先填写域名，如 example.com 或 *.example.com。"),'error');dom.focus();return;}
+batchControls(true);setFeedback('ruleMessage',tr("正在添加规则…"),'pending');
+try{const response=await api('/addblock?d='+encodeURIComponent(d),{headers:CSRF_HDRS});dom.value='';setFeedback('ruleMessage',tr("添加成功：")+await response.text(),'success');await load();}
+catch(e){setFeedback('ruleMessage',(feedbackUncertain(e)?tr("添加结果未确认，请重新连接核对规则列表。"):tr("添加失败："))+feedbackError(e),'error');}
 finally{batchControls(false);}}
 dom.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();void addDom();}});
 for(const input of [uurl,uiv,uim,uis,ufmt,upath])input.addEventListener('input',()=>{configDirty=true;});
-function formatInterval(seconds){return [[Math.floor(seconds/3600),'小时'],[Math.floor(seconds%3600/60),'分'],[seconds%60,'秒']].filter(c=>c[0]).map(c=>c[0]+' '+c[1]).join(' ');}
+function formatInterval(seconds){return [[Math.floor(seconds/3600),tr("小时")],[Math.floor(seconds%3600/60),tr("分")],[seconds%60,tr("秒")]].filter(c=>c[0]).map(c=>c[0]+' '+c[1]).join(' ');}
 function renderListPolicy(){
 if(!sourceChoiceDirty)sourceSelection=savedUpdate.url?'remote':'upload';
 sourceUpload.checked=sourceSelection==='upload';sourceRemote.checked=sourceSelection==='remote';
 uploadCard.hidden=sourceSelection!=='upload';uploadSubmit.hidden=sourceSelection!=='upload';updateCard.hidden=sourceSelection!=='remote';saveUpdate.hidden=sourceSelection!=='remote';
-const current=savedUpdate.url?'当前来源：自动更新，每 '+formatInterval(savedUpdate.seconds)+'更新一次。':'当前来源：上传名单，自动更新已关闭。';
-const pending=sourceSelection==='upload'&&savedUpdate.url?' 使用上传来源将先关闭自动更新。':sourceSelection==='remote'&&!savedUpdate.url?' 填写地址，保存并更新后启用。':'';
-listPolicy.textContent=current+pending+' 成功导入替换公共名单，不合并；自定义规则独立保留。';
+const current=savedUpdate.url?tr("当前来源：自动更新，每 ")+formatInterval(savedUpdate.seconds)+tr("更新一次。"):tr("当前来源：上传名单，自动更新已关闭。");
+const pending=sourceSelection==='upload'&&savedUpdate.url?tr(" 使用上传来源将先关闭自动更新。"):sourceSelection==='remote'&&!savedUpdate.url?tr(" 填写地址，保存并更新后启用。"):'';
+listPolicy.textContent=current+pending+tr(" 成功导入替换公共名单，不合并；自定义规则独立保留。");
 }
 for(const input of [sourceUpload,sourceRemote])input.addEventListener('change',()=>{sourceSelection=input.value;sourceChoiceDirty=true;renderListPolicy();});
 function updateQuery(url,seconds,format,field){return '/setupdate?'+new URLSearchParams({u:url,interval_s:seconds,f:format,p:field});}
@@ -1146,42 +1240,43 @@ async function saveUpd(){
 if(listBusy)return;
 const parts=[uiv,uim,uis].map(input=>input.value.trim());
 const values=parts.map(Number),seconds=values[0]*3600+values[1]*60+values[2];
-if(parts.some(v=>!/^\d+$/.test(v))||values[0]>720||values[1]>59||values[2]>59||seconds<1||seconds>2592000){setFeedback('upmsg','更新间隔需为整数：时 0–720，分和秒 0–59，总计 1 秒至 720 小时。','error');return;}
+if(parts.some(v=>!/^\d+$/.test(v))||values[0]>720||values[1]>59||values[2]>59||seconds<1||seconds>2592000){setFeedback('upmsg',tr("更新间隔需为整数：时 0–720，分和秒 0–59，总计 1 秒至 720 小时。"),'error');return;}
 const url=uurl.value.trim();
-try{const parsed=new URL(url);if(!/^https?:$/.test(parsed.protocol)||/[\s\x00-\x1f\x7f]/.test(url))throw Error();}catch(_){setFeedback('upmsg','请填写有效的 HTTP/HTTPS 下载地址。','error');uurl.focus();return;}
-if(!await PageDialog.confirm('保存并更新会启用此自动更新源，立即下载并替换当前公共名单，不会合并；后续每次成功下载都会替换公共名单。TXT / hosts / JSON 会转换为 BIN，自定义规则保留。继续？',{title:'替换公共名单',accept:'保存并更新'}))return;
-listControls(true);let configured=false;setFeedback('upmsg','正在保存自动更新设置…','pending');
+try{const parsed=new URL(url);if(!/^https?:$/.test(parsed.protocol)||/[\s\x00-\x1f\x7f]/.test(url))throw Error();}catch(_){setFeedback('upmsg',tr("请填写有效的 HTTP/HTTPS 下载地址。"),'error');uurl.focus();return;}
+if(!await PageDialog.confirm(tr("保存并更新会启用此自动更新源，立即下载并替换当前公共名单，不会合并；后续每次成功下载都会替换公共名单。TXT / hosts / JSON 会转换为 BIN，自定义规则保留。继续？"),{title:tr("替换公共名单"),accept:tr("保存并更新")}))return;
+listControls(true);let configured=false;setFeedback('upmsg',tr("正在保存自动更新设置…"),'pending');
 try{
 await api(updateQuery(url,seconds,ufmt.value,upath.value.trim()),{headers:CSRF_HDRS});
-configured=true;configDirty=false;sourceChoiceDirty=false;setFeedback('upmsg','设置已保存，正在下载并转换名单…','pending');
-const response=await api('/fetchnow',{headers:CSRF_HDRS,timeoutMs:120000});setFeedback('upmsg','✓ 设置已保存，名单已更新。'+await response.text(),'success');
-}catch(error){setFeedback('upmsg',(feedbackUncertain(error)?'请求中断，设置或名单的更新结果未确认，请重新连接后核对。':configured?'设置已保存，自动更新已启用；本次更新失败，原名单保留。':'设置保存失败，原来源和名单保留。')+' '+feedbackError(error),'error');}
+configured=true;configDirty=false;sourceChoiceDirty=false;setFeedback('upmsg',tr("设置已保存，正在下载并转换名单…"),'pending');
+const response=await api('/fetchnow',{headers:CSRF_HDRS,timeoutMs:120000});setFeedback('upmsg',tr("✓ 设置已保存，名单已更新。")+await response.text(),'success');
+}catch(error){setFeedback('upmsg',(feedbackUncertain(error)?tr("请求中断，设置或名单的更新结果未确认，请重新连接后核对。"):configured?tr("设置已保存，自动更新已启用；本次更新失败，原名单保留。"):tr("设置保存失败，原来源和名单保留。"))+' '+feedbackError(error),'error');}
 finally{listControls(false);await load();}
 }
-async function confirmClearList(){if(await PageDialog.confirm('清空公共名单？自定义规则将保留。'+(savedUpdate.url?'当前自动更新仍会重新下载名单。':''),{title:'清空公共名单',accept:'清空名单',danger:true}))await clearList();}
-async function confirmForgetWifi(){if(await PageDialog.confirm('确定清除已保存的 Wi-Fi，并重启进入配网页面吗？',{title:'清除 Wi-Fi',accept:'清除并重新配网',danger:true}))await forgetWifi();}
-async function clearList(){if(listBusy)return;listControls(true);setFeedback('upmsg','正在清空公共名单…','pending');try{await api('/blocklist',{method:'DELETE',headers:CSRF_HDRS});setFeedback('upmsg','公共名单已清空，自定义规则保留。'+(savedUpdate.url?'自动更新仍会按设置重新下载。':''),'success');await load();}catch(e){setFeedback('upmsg','清空失败：'+feedbackError(e),'error');}finally{listControls(false);}}
+async function confirmClearList(){if(await PageDialog.confirm(tr("清空公共名单？自定义规则将保留。")+(savedUpdate.url?tr("当前自动更新仍会重新下载名单。"):''),{title:tr("清空公共名单"),accept:tr("清空名单"),danger:true}))await clearList();}
+async function confirmForgetWifi(){if(await PageDialog.confirm(tr("确定清除已保存的 Wi-Fi，并重启进入配网页面吗？"),{title:tr("清除 Wi-Fi"),accept:tr("清除并重新配网"),danger:true}))await forgetWifi();}
+async function clearList(){if(listBusy)return;listControls(true);setFeedback('upmsg',tr("正在清空公共名单…"),'pending');try{await api('/blocklist',{method:'DELETE',headers:CSRF_HDRS});setFeedback('upmsg',tr("公共名单已清空，自定义规则保留。")+(savedUpdate.url?tr("自动更新仍会按设置重新下载。"):''),'success');await load();}catch(e){setFeedback('upmsg',tr("清空失败：")+feedbackError(e),'error');}finally{listControls(false);}}
 function listControls(busy){listBusy=busy;for(const control of blocklistCard.querySelectorAll('button,input,select'))control.disabled=busy;}
-async function forgetWifi(){if(forgetWifiButton.disabled)return;forgetWifiButton.disabled=true;setFeedback('wifiMessage','正在清除 Wi-Fi 设置…','pending');try{const r=await api('/forgetwifi',{headers:CSRF_HDRS});setFeedback('wifiMessage',await r.text(),'success');}catch(e){setFeedback('wifiMessage','清除失败或结果未确认：'+feedbackError(e),'error');}finally{forgetWifiButton.disabled=false;}}
+async function forgetWifi(){if(forgetWifiButton.disabled)return;forgetWifiButton.disabled=true;setFeedback('wifiMessage',tr("正在清除 Wi-Fi 设置…"),'pending');try{const r=await api('/forgetwifi',{headers:CSRF_HDRS});setFeedback('wifiMessage',await r.text(),'success');}catch(e){setFeedback('wifiMessage',tr("清除失败或结果未确认：")+feedbackError(e),'error');}finally{forgetWifiButton.disabled=false;}}
 let firmwareBusy=false;
-fwf.onsubmit=async e=>{e.preventDefault();if(firmwareBusy)return;const f=fwb.files[0];if(!f){setFeedback('fwmsg','请先选择 firmware.bin 固件文件。','error');return;}if(!f.size){setFeedback('fwmsg','固件文件为空，请重新选择。','error');return;}
-firmwareBusy=true;for(const el of fwf.querySelectorAll('input,button'))el.disabled=true;setFeedback('fwmsg','正在写入固件 '+(f.size/1048576).toFixed(2)+' MB…','pending');
+fwf.onsubmit=async e=>{e.preventDefault();if(firmwareBusy)return;const f=fwb.files[0];if(!f){setFeedback('fwmsg',tr("请先选择 firmware.bin 固件文件。"),'error');return;}if(!f.size){setFeedback('fwmsg',tr("固件文件为空，请重新选择。"),'error');return;}
+firmwareBusy=true;for(const el of fwf.querySelectorAll('input,button'))el.disabled=true;setFeedback('fwmsg',tr("正在写入固件 ")+(f.size/1048576).toFixed(2)+' MB…','pending');
 const fd=new FormData();fd.append('f',f);
-try{await api('/update',{method:'POST',headers:{...CSRF_HDRS,'X-C3-Firmware-Size':String(f.size)},body:fd,timeoutMs:120000});setFeedback('fwmsg','✓ 更新成功，正在重启，请约 15 秒后重新连接。','success');}
-catch(error){setFeedback('fwmsg','固件更新失败或结果未确认：'+feedbackError(error)+' 若设备已重启，请重新连接并核对版本。','error');}
+try{await api('/update',{method:'POST',headers:{...CSRF_HDRS,'X-C3-Firmware-Size':String(f.size)},body:fd,timeoutMs:120000});setFeedback('fwmsg',tr("✓ 更新成功，正在重启，请约 15 秒后重新连接。"),'success');}
+catch(error){setFeedback('fwmsg',tr("固件更新失败或结果未确认：")+feedbackError(error)+tr(" 若设备已重启，请重新连接并核对版本。"),'error');}
 finally{firmwareBusy=false;for(const el of fwf.querySelectorAll('input,button'))el.disabled=false;}};
-upf.onsubmit=async e=>{e.preventDefault();if(listBusy)return;const f=blf.files[0];if(!f){setFeedback('upmsg','请先选择要保存的名单文件。','error');blf.focus();return;}
-if(!f.size||f.size>8388608){setFeedback('upmsg','请选择非空且不超过 8 MiB 的名单文件。','error');return;}
-if(!await PageDialog.confirm('上传 '+f.name+' 将替换当前公共名单，不会合并，自定义规则保留。'+(savedUpdate.url?'使用上传来源会先关闭自动更新；即使上传失败，原名单仍保留，自动更新保持关闭。':'')+'继续上传？',{title:'上传并替换名单',accept:'保存名单'}))return;
+upf.onsubmit=async e=>{e.preventDefault();if(listBusy)return;const f=blf.files[0];if(!f){setFeedback('upmsg',tr("请先选择要保存的名单文件。"),'error');blf.focus();return;}
+if(!f.size||f.size>8388608){setFeedback('upmsg',tr("请选择非空且不超过 8 MiB 的名单文件。"),'error');return;}
+if(!await PageDialog.confirm(tr("上传 ")+f.name+tr(" 将替换当前公共名单，不会合并，自定义规则保留。")+(savedUpdate.url?tr("使用上传来源会先关闭自动更新；即使上传失败，原名单仍保留，自动更新保持关闭。"):'')+tr("继续上传？"),{title:tr("上传并替换名单"),accept:tr("保存名单")}))return;
 listControls(true);let stopped=false;
 try{
-if(savedUpdate.url){setFeedback('upmsg','正在关闭自动更新…','pending');await api(updateQuery('',savedUpdate.seconds,savedUpdate.format,savedUpdate.field),{headers:CSRF_HDRS});stopped=true;configDirty=true;}
-sourceChoiceDirty=false;setFeedback('upmsg','正在上传并保存 '+(f.size/1048576).toFixed(2)+' MB…','pending');
+if(savedUpdate.url){setFeedback('upmsg',tr("正在关闭自动更新…"),'pending');await api(updateQuery('',savedUpdate.seconds,savedUpdate.format,savedUpdate.field),{headers:CSRF_HDRS});stopped=true;configDirty=true;}
+sourceChoiceDirty=false;setFeedback('upmsg',tr("正在上传并保存 ")+(f.size/1048576).toFixed(2)+' MB…','pending');
 const fd=new FormData();fd.append('f',f);const response=await api('/upload',{method:'POST',headers:CSRF_HDRS,body:fd,timeoutMs:120000});
-setFeedback('upmsg','✓ 名单保存成功。'+await response.text()+(stopped?' 自动更新已关闭。':''),'success');blf.value='';
-}catch(error){setFeedback('upmsg','✗ '+(feedbackUncertain(error)?'请求中断，名单保存结果未确认，请重新连接后核对。':stopped?'自动更新已关闭；上传失败，原名单保留。':'操作失败，原名单保留。')+' '+feedbackError(error),'error');}
+setFeedback('upmsg',tr("✓ 名单保存成功。")+await response.text()+(stopped?tr(" 自动更新已关闭。"):''),'success');blf.value='';
+}catch(error){setFeedback('upmsg','✗ '+(feedbackUncertain(error)?tr("请求中断，名单保存结果未确认，请重新连接后核对。"):stopped?tr("自动更新已关闭；上传失败，原名单保留。"):tr("操作失败，原名单保留。"))+' '+feedbackError(error),'error');}
 finally{listControls(false);await load();}
 };
+window.addEventListener('c3-languagechange',()=>{void load();});
 load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();},3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 </script><script>
 /* Independent JSON endpoints; standalone browser simulation only. */
@@ -1199,7 +1294,7 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
   const contentUrl=id=>'/api/datasets/'+encodeURIComponent(id)+'/content';
   const address=path=>host?'http://'+host+path:path;
   const modeOf=item=>item?.source?.mode||(item?.source?.url?'remote':'manual');
-  const modeName=mode=>({manual:'手动编辑',remote:'远程拉取',post:'POST 上报'})[mode];
+  const modeName=mode=>({manual:tr("手动编辑"),remote:tr("远程拉取"),post:tr("POST 上报")})[mode];
   function applyMetadata(item){
     items=items.map(previous=>previous.id===item.id?item:previous);
     if(selected?.id===item.id)selected=item;
@@ -1219,7 +1314,7 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
     byId('datasetManualPanel').hidden=remote;
     saveButton.disabled=!loaded||!dirty||busy||!writable||remoteTag!==baseTag;
     reloadButton.disabled=!selected||busy||!writable;formatButton.disabled=compressButton.disabled=!loaded||busy||!writable;editor.readOnly=busy||!writable;
-    byId('jsonBytes').textContent=new TextEncoder().encode(editor.value).length+' / '+(maxBytes||'—')+' 字节'+(dirty?' · 未保存':'');
+    byId('jsonBytes').textContent=new TextEncoder().encode(editor.value).length+' / '+(maxBytes||'—')+tr(" 字节")+(dirty?tr(" · 未保存"):'');
     byId('datasetCreateToggle').disabled=busy||(byId('datasetCreateForm').hidden&&(!endpointLimit||items.length>=endpointLimit));
     byId('datasetCreateSubmit').disabled=busy||(!renameId&&(!endpointLimit||items.length>=endpointLimit));
     byId('datasetRename').disabled=busy||!selected;
@@ -1233,7 +1328,7 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
   }
   function renderSource(){
     if(!selected)return;
-    const source=selected.source||{url:'',seconds:86400,status:'尚未更新'};
+    const source=selected.source||{url:'',seconds:86400,status:tr("尚未更新")};
     sourceMode=modeOf(selected);
     if(sourceId!==selected.id||!sourceDirty){
       sourceId=selected.id;sourceDirty=false;sourceMode=source.mode||(source.url?'remote':'manual');
@@ -1242,34 +1337,34 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
       byId('datasetRemoteMinutes').value=Math.floor(source.seconds%3600/60);
       byId('datasetRemoteSeconds').value=source.seconds%60;
       byId('datasetPostKey').value='';
-      byId('datasetPostKey').placeholder=source.keyConfigured?'已配置；留空保留当前密钥':'至少 16 位';
+      byId('datasetPostKey').placeholder=source.keyConfigured?tr("已配置；留空保留当前密钥"):tr("至少 16 位");
     }
     byId('datasetManual').checked=sourceMode==='manual';byId('datasetRemote').checked=sourceMode==='remote';byId('datasetPost').checked=sourceMode==='post';
     byId('datasetRemoteForm').hidden=sourceMode!=='remote';
     byId('datasetPostForm').hidden=sourceMode!=='post';
     const postUrl=address('/data/'+selected.path.split('/').pop()+'/report');byId('datasetPostUrl').textContent=postUrl;byId('datasetPostUrl').href=postUrl;
     const button=byId('datasetSourceSave');button.hidden=sourceMode==='manual';
-    button.textContent=sourceMode==='remote'&&selected.enabled?'保存并更新':'保存设置';
-    byId('datasetSourceHint').textContent=sourceMode==='remote'?'定时拉取远程 JSON 并替换当前接口整份内容，失败保留旧数据。'+(!selected.enabled?' 接口停用期间暂停拉取。':''):
-      sourceMode==='post'?'正文须先准备为电脑目录数组（可用 []）；上报按 ID 替换或追加完整记录，保留其他电脑；合并后最多 '+(maxBytes/1024)+' KiB。'+(!selected.enabled?' 接口停用期间拒绝上报。':''):
-      '切换模式确认后立即生效，已有数据保留；各接口独立设置。';
+    button.textContent=sourceMode==='remote'&&selected.enabled?tr("保存并更新"):tr("保存设置");
+    byId('datasetSourceHint').textContent=sourceMode==='remote'?tr("定时拉取远程 JSON 并替换当前接口整份内容，失败保留旧数据。")+(!selected.enabled?tr(" 接口停用期间暂停拉取。"):''):
+      sourceMode==='post'?tr("正文须先准备为电脑目录数组（可用 []）；上报按 ID 替换或追加完整记录，保留其他电脑；合并后最多 ")+(maxBytes/1024)+' KiB。'+(!selected.enabled?tr(" 接口停用期间拒绝上报。"):''):
+      tr("切换模式确认后立即生效，已有数据保留；各接口独立设置。");
     const remoteStatus=byId('datasetRemoteStatus');remoteStatus.hidden=sourceMode==='manual';
-    remoteStatus.textContent=sourceMode==='post'?(source.keyConfigured?'POST 上报已启用':'请设置至少 16 位密钥')+(!selected.enabled?' · 接口停用':''):source.url?(source.status||'尚未更新')+(!selected.enabled?' · 定时拉取已暂停':''):'';
+    remoteStatus.textContent=sourceMode==='post'?(source.keyConfigured?tr("POST 上报已启用"):tr("请设置至少 16 位密钥"))+(!selected.enabled?tr(" · 接口停用"):''):source.url?I18n.server(source.status||tr("尚未更新"))+(!selected.enabled?tr(" · 定时拉取已暂停"):''):'';
     remoteStatus.dataset.error=String(Boolean(source.error));
   }
   function renderHeader(){
     byId('datasetEmpty').hidden=Boolean(selected);byId('datasetDetails').hidden=!selected;
     if(!selected)return;
     byId('datasetEditorName').textContent=selected.name;
-    byId('datasetEditorState').textContent=selected.enabled?'已启用':'已停用';
+    byId('datasetEditorState').textContent=selected.enabled?tr("已启用"):tr("已停用");
     byId('datasetEditorState').dataset.enabled=String(selected.enabled);
     byId('dataJsonUrl').textContent=address(selected.path);
     byId('dataJsonUrl').href=address(selected.path);
     renderSource();
   }
   function renderList(){
-    byId('datasetCount').textContent=items.length+' / '+(endpointLimit||'—')+' 个接口';
-    byId('datasetList').innerHTML=items.map(item=>`<li class="dataset-item ${item.id===selected?.id?'is-selected':''}" data-dataset="${esc(item.id)}"><button type=button class=dataset-select data-dataset-select="${esc(item.id)}" aria-pressed="${item.id===selected?.id}" title="编辑 ${esc(item.name)} 的数据"><strong>${esc(item.name)}</strong><code title="${esc(item.path)}">（${esc(item.path)}）</code></button><div class=dataset-item-footer><span class=dataset-state data-enabled="${item.enabled}">${item.enabled?'已启用':'已停用'}</span><span class=dataset-size>${item.bytes} B</span><div class=dataset-actions><button type=button class="icon-button ${item.enabled?'danger':'dataset-enable'}" data-dataset-toggle="${esc(item.id)}" title="${item.enabled?'停用':'启用'}接口：${esc(item.name)}" aria-label="${item.enabled?'停用':'启用'}接口：${esc(item.name)}">${iconMarkup('power')}</button><button type=button class="icon-button danger" data-dataset-delete="${esc(item.id)}" title="删除接口：${esc(item.name)}" aria-label="删除接口：${esc(item.name)}">${iconMarkup('remove')}</button></div></div></li>`).join('')||'<li class=dataset-list-empty>尚未创建接口</li>';
+    byId('datasetCount').textContent=items.length+' / '+(endpointLimit||'—')+tr(" 个接口");
+    byId('datasetList').innerHTML=items.map(item=>`<li class="dataset-item ${item.id===selected?.id?'is-selected':''}" data-dataset="${esc(item.id)}"><button type=button class=dataset-select data-dataset-select="${esc(item.id)}" aria-pressed="${item.id===selected?.id}${tr("\" title=\"编辑 ")}${esc(item.name)}${tr(" 的数据\"><strong>")}${esc(item.name)}</strong><code title="${esc(item.path)}">（${esc(item.path)}）</code></button><div class=dataset-item-footer><span class=dataset-state data-enabled="${item.enabled}">${item.enabled?tr("已启用"):tr("已停用")}</span><span class=dataset-size>${item.bytes} B</span><div class=dataset-actions><button type=button class="icon-button ${item.enabled?'danger':'dataset-enable'}" data-dataset-toggle="${esc(item.id)}" title="${item.enabled?tr("停用"):tr("启用")}${tr("接口：")}${esc(item.name)}" aria-label="${item.enabled?tr("停用"):tr("启用")}${tr("接口：")}${esc(item.name)}">${iconMarkup('power')}</button><button type=button class="icon-button danger" data-dataset-delete="${esc(item.id)}${tr("\" title=\"删除接口：")}${esc(item.name)}${tr("\" aria-label=\"删除接口：")}${esc(item.name)}">${iconMarkup('remove')}</button></div></div></li>`).join('')||tr("<li class=dataset-list-empty>尚未创建接口</li>");
     renderHeader();controls();
   }
   function render(raw,tag){
@@ -1278,7 +1373,7 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
       items=items.map(item=>item.id===selected.id?{...item,etag:tag,bytes:new TextEncoder().encode(raw).length}:item);
       selected=items.find(item=>item.id===selected.id)||selected;
     }
-    byId('jsonMeta').textContent='最近同步：'+new Date().toLocaleTimeString('zh-CN',{hour12:false})+' · 版本 '+tag.replaceAll('"','');
+    byId('jsonMeta').textContent=tr("最近同步：")+new Date().toLocaleTimeString(I18n.locale(),{hour12:false})+tr(" · 版本 ")+tag.replaceAll('"','');
     renderList();
   }
   async function request(url,options={}){
@@ -1289,14 +1384,14 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
       return {status:response.status,ok:response.ok,headers:response.headers,text:async()=>body};
     }finally{clearTimeout(timer);}
   }
-  async function canLeave(){return (!dirty&&!sourceDirty)||await PageDialog.confirm('切换接口会丢弃当前未保存的修改，继续吗？',{title:'放弃未保存的修改',accept:'放弃并继续',danger:true});}
+  async function canLeave(){return (!dirty&&!sourceDirty)||await PageDialog.confirm(tr("切换接口会丢弃当前未保存的修改，继续吗？"),{title:tr("放弃未保存的修改"),accept:tr("放弃并继续"),danger:true});}
   async function select(id,discard=false){
     if(selected?.id===id&&selected){(sourceMode==='remote'?byId('datasetRemoteUrl'):sourceMode==='post'?byId('datasetPostKey'):editor).focus();return true;}
     if(saving||(!discard&&(mutating||!await canLeave())))return false;
     selected=items.find(item=>item.id===id)||null;
     ++epoch;++pollSerial;polling=false;baseTag=remoteTag='';dirty=false;loaded=false;sourceDirty=false;sourceId=null;jsonFeedbackLocked=false;
     editor.value='';editor.disabled=true;byId('jsonMeta').textContent='';renderList();
-    if(selected){status('正在载入 '+selected.name+'…');await poll();}
+    if(selected){status(tr("正在载入 ")+selected.name+'…');await poll();}
     return true;
   }
   async function refreshList(preferredId=null){
@@ -1305,17 +1400,17 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
       const response=await request('/api/datasets');
       if(!response.ok)throw Error('HTTP '+response.status);
       const result=JSON.parse(await response.text());if(serial!==listSerial)return;
-      if(!Number.isInteger(result.limit)||result.limit<1)throw Error('接口数量上限无效');
-      if(!Number.isInteger(result.maxBytes)||result.maxBytes<1)throw Error('接口内容上限无效');
-      endpointLimit=result.limit;maxBytes=result.maxBytes;byId('datasetCapacity').textContent='每个最大 '+(maxBytes/1024)+' KiB';items=result.items;
+      if(!Number.isInteger(result.limit)||result.limit<1)throw Error(tr("接口数量上限无效"));
+      if(!Number.isInteger(result.maxBytes)||result.maxBytes<1)throw Error(tr("接口内容上限无效"));
+      endpointLimit=result.limit;maxBytes=result.maxBytes;byId('datasetCapacity').textContent=tr("每个最大 ")+(maxBytes/1024)+' KiB';items=result.items;
       if(preferredId){await select(preferredId,true);return;}
       const current=items.find(item=>item.id===selected?.id);
       if(current){selected=current;renderList();}
-      else if(dirty||sourceDirty){loaded=false;const text='当前接口已删除，草稿已保留。请复制草稿后切换接口。';status(text,true);message(text,true);renderList();}
+      else if(dirty||sourceDirty){loaded=false;const text=tr("当前接口已删除，草稿已保留。请复制草稿后切换接口。");status(text,true);message(text,true);renderList();}
       else await select(items[0]?.id||null,true);
-    }catch(error){message('接口列表读取失败：'+error.message,true);}
+    }catch(error){message(tr("接口列表读取失败：")+error.message,true);}
   }
-  function draftStatus(){status(remoteTag!==baseTag?'数据已被其他客户端更新。请先复制草稿，再载入最新数据。':'有未保存的修改，自动刷新不会覆盖草稿。',remoteTag!==baseTag);}
+  function draftStatus(){status(remoteTag!==baseTag?tr("数据已被其他客户端更新。请先复制草稿，再载入最新数据。"):tr("有未保存的修改，自动刷新不会覆盖草稿。"),remoteTag!==baseTag);}
   async function poll(){
     if(polling||saving||mutating||!selected||pendingItems.has(selected.id)||sourceMode!=='manual'||modeOf(selected)!=='manual')return;
     polling=true;const startedAt=epoch,serial=++pollSerial,id=selected.id;
@@ -1323,23 +1418,23 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
       const response=await request(contentUrl(id),{headers:remoteTag?{'If-None-Match':remoteTag}:{}});
       if(startedAt!==epoch||saving||mutating||pendingItems.has(id))return;
       if(response.status===404){loaded=false;controls();await refreshList();return;}
-      if(response.status===304){if(dirty)draftStatus();else status('已连接，数据为最新版本。');return;}
+      if(response.status===304){if(dirty)draftStatus();else status(tr("已连接，数据为最新版本。"));return;}
       if(!response.ok)throw Error('HTTP '+response.status);
       const raw=await response.text(),tag=response.headers.get('ETag');
       if(startedAt!==epoch||saving||mutating||pendingItems.has(id))return;
-      if(!tag)throw Error('未返回版本信息');JSON.parse(raw);remoteTag=tag;
+      if(!tag)throw Error(tr("未返回版本信息"));JSON.parse(raw);remoteTag=tag;
       if(dirty){if(remoteTag!==baseTag)jsonFeedbackLocked=false;controls();draftStatus();return;}
       if(tag!==baseTag)jsonFeedbackLocked=false;
-      render(raw,tag);status('已同步；未编辑时每 2 秒自动刷新。');
-    }catch(error){if(startedAt===epoch&&!saving&&!mutating)status('同步失败，将自动重试：'+error.message,true);}
+      render(raw,tag);status(tr("已同步；未编辑时每 2 秒自动刷新。"));
+    }catch(error){if(startedAt===epoch&&!saving&&!mutating)status(tr("同步失败，将自动重试：")+error.message,true);}
     finally{if(serial===pollSerial)polling=false;}
   }
   function showCreate(open,item=null){
     renameId=open&&item?item.id:null;
     byId('datasetCreateForm').hidden=!open;byId('datasetCreateToggle').setAttribute('aria-expanded',String(open));
-    setIconButton('datasetCreateToggle',open?'close':'plus',open?'收起接口表单':'新建接口');
+    setIconButton('datasetCreateToggle',open?'close':'plus',open?tr("收起接口表单"):tr("新建接口"));
     byId('datasetSlug').disabled=false;
-    byId('datasetCreateSubmit').textContent=renameId?'保存更改':'创建接口';
+    byId('datasetCreateSubmit').textContent=renameId?tr("保存更改"):tr("创建接口");
     if(item){byId('datasetName').value=item.name;byId('datasetSlug').value=item.path.slice(6);}
     if(open)byId('datasetName').focus();else byId('datasetCreateForm').reset();
     controls();
@@ -1350,16 +1445,16 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
   byId('datasetCreateForm').addEventListener('submit',async event=>{
     event.preventDefault();if(saving||mutating||(!renameId&&!await canLeave()))return;
     const current=items.find(item=>item.id===renameId),slug=byId('datasetSlug').value.trim();
-    if(current&&current.path!=='/data/'+slug&&!await PageDialog.confirm('接口地址将由 '+address(current.path)+' 改为 '+address('/data/'+slug)+'。旧地址将返回 404，请同步修改读取端配置。继续保存？',{title:'修改接口地址',accept:'保存更改'}))return;
-    mutating=true;++epoch;++listSerial;controls();message(renameId?'正在保存接口…':'正在创建接口…','pending');let created;
+    if(current&&current.path!=='/data/'+slug&&!await PageDialog.confirm(tr("接口地址将由 ")+address(current.path)+tr(" 改为 ")+address('/data/'+slug)+tr("。旧地址将返回 404，请同步修改读取端配置。继续保存？"),{title:tr("修改接口地址"),accept:tr("保存更改")}))return;
+    mutating=true;++epoch;++listSerial;controls();message(renameId?tr("正在保存接口…"):tr("正在创建接口…"),'pending');let created;
     try{
       const renaming=items.find(item=>item.id===renameId);
-      if(renameId&&!renaming)throw Error('接口已删除，请刷新列表。');
+      if(renameId&&!renaming)throw Error(tr("接口已删除，请刷新列表。"));
       const response=await request('/api/datasets'+(renaming?'/'+renaming.id:''),{method:renaming?'PATCH':'POST',headers:{'Content-Type':'application/json',...(renaming?{'If-Match':renaming.etag}:{})},body:JSON.stringify({name:byId('datasetName').value.trim(),slug})});
       if(!response.ok)throw Error(await response.text());
       const result=JSON.parse(await response.text());if(!renaming)created=result;
-      showCreate(false);message(renaming?'接口已更新，数据和草稿保留；请使用列表中的最新地址。':'接口已创建，填写 JSON 后保存即可。','success');
-    }catch(error){message((feedbackUncertain(error)?'提交结果未确认，请重新连接后核对接口列表。':renameId?'修改失败：':'创建失败：')+feedbackError(error),'error');}
+      showCreate(false);message(renaming?tr("接口已更新，数据和草稿保留；请使用列表中的最新地址。"):tr("接口已创建，填写 JSON 后保存即可。"),'success');
+    }catch(error){message((feedbackUncertain(error)?tr("提交结果未确认，请重新连接后核对接口列表。"):renameId?tr("修改失败："):tr("创建失败："))+feedbackError(error),'error');}
     finally{mutating=false;controls();}
     await refreshList(created?created.id:null);
   });
@@ -1370,16 +1465,16 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
     if(pendingItems.has(id)||(saving&&selected?.id===id))return;
     if(button.hasAttribute('data-dataset-select')){await select(id);return;}
     const removing=button.hasAttribute('data-dataset-delete');
-    if(removing&&!await PageDialog.confirm('删除接口“'+item.name+'”及其已保存数据？'+(selected?.id===id&&dirty?'当前未保存的修改也会丢弃。':'')+'此操作无法撤销。',{title:'删除接口',accept:'删除接口',danger:true}))return;
-    if(!removing&&item.enabled&&!await PageDialog.confirm('停用接口“'+item.name+'”？公开读取将返回 404，数据会保留。',{title:'停用接口',accept:'停用接口',danger:true}))return;
+    if(removing&&!await PageDialog.confirm(tr("删除接口“")+item.name+tr("”及其已保存数据？")+(selected?.id===id&&dirty?tr("当前未保存的修改也会丢弃。"):'')+tr("此操作无法撤销。"),{title:tr("删除接口"),accept:tr("删除接口"),danger:true}))return;
+    if(!removing&&item.enabled&&!await PageDialog.confirm(tr("停用接口“")+item.name+tr("”？公开读取将返回 404，数据会保留。"),{title:tr("停用接口"),accept:tr("停用接口"),danger:true}))return;
     pendingItems.add(id);if(selected?.id===id)++epoch;++listSerial;controls();
-    message('正在'+(removing?'删除':item.enabled?'停用':'启用')+'“'+item.name+'”…','pending');
+    message(tr("正在")+(removing?tr("删除"):item.enabled?tr("停用"):tr("启用"))+'“'+item.name+'”…','pending');
     try{
       const response=await request('/api/datasets/'+encodeURIComponent(id),{method:removing?'DELETE':'PATCH',headers:{'Content-Type':'application/json','If-Match':item.etag},...(!removing?{body:JSON.stringify({enabled:!item.enabled})}:{})});
       if(!response.ok)throw Error(await response.text());
       if(removing&&selected?.id===id){dirty=false;selected=null;loaded=false;editor.value='';++pollSerial;polling=false;}
-      message('“'+item.name+'”'+(removing?'接口已删除。':item.enabled?'接口已停用，数据保留，远程拉取暂停。':'接口已启用。'),'success');
-    }catch(error){message((feedbackUncertain(error)?'操作结果未确认，请重新连接后核对接口状态。':'操作失败：')+feedbackError(error),'error');}
+      message('“'+item.name+'”'+(removing?tr("接口已删除。"):item.enabled?tr("接口已停用，数据保留，远程拉取暂停。"):tr("接口已启用。")),'success');
+    }catch(error){message((feedbackUncertain(error)?tr("操作结果未确认，请重新连接后核对接口状态。"):tr("操作失败："))+feedbackError(error),'error');}
     finally{pendingItems.delete(id);controls();}
     await refreshList();
   });
@@ -1394,19 +1489,19 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
       const source=item.source||{},fields=[];
       let url=byId('datasetRemoteUrl').value.trim()||source.url||'';
       let key=byId('datasetPostKey').value;
-      if(nextMode==='remote')fields.push({name:'url',label:'远程 JSON 地址',value:url,maxLength:1024});
-      if(nextMode==='post'&&(!source.keyConfigured||key))fields.push({name:'key',label:'POST 上报密钥（16–128 位）',type:'password',value:key,maxLength:128});
-      const answer=await PageDialog.confirm('将“'+item.name+'”从'+modeName(previousMode)+'切换为'+modeName(nextMode)+'？确认后立即生效，已有数据保留。'+
-        (nextMode==='remote'&&item.enabled?'将立即拉取一次远程数据，成功后替换本接口内容。':'')+
-        (nextMode==='post'?'外部程序将按 ID 更新电脑目录，请确保现有正文是电脑目录数组。':'')+
-        (dirty?'未保存的 JSON 草稿会保留，返回手动编辑时请核对数据版本。':''),{
-        title:'切换数据来源',accept:'确认切换',fields,
+      if(nextMode==='remote')fields.push({name:'url',label:tr("远程 JSON 地址"),value:url,maxLength:1024});
+      if(nextMode==='post'&&(!source.keyConfigured||key))fields.push({name:'key',label:tr("POST 上报密钥（16–128 位）"),type:'password',value:key,maxLength:128});
+      const answer=await PageDialog.confirm(tr("将“")+item.name+tr("”从")+modeName(previousMode)+tr("切换为")+modeName(nextMode)+tr("？确认后立即生效，已有数据保留。")+
+        (nextMode==='remote'&&item.enabled?tr("将立即拉取一次远程数据，成功后替换本接口内容。"):'')+
+        (nextMode==='post'?tr("外部程序将按 ID 更新电脑目录，请确保现有正文是电脑目录数组。"):'')+
+        (dirty?tr("未保存的 JSON 草稿会保留，返回手动编辑时请核对数据版本。"):''),{
+        title:tr("切换数据来源"),accept:tr("确认切换"),fields,
         validate(values){
           if(nextMode==='remote'){
             try{const parsed=new URL(values.url.trim());if(!['http:','https:'].includes(parsed.protocol)||/\s/.test(values.url.trim())||values.url.trim().length>1024)throw Error();}
-            catch(_){return '请填写有效 HTTP / HTTPS 地址。';}
+            catch(_){return tr("请填写有效 HTTP / HTTPS 地址。");}
           }
-          if(nextMode==='post'&&fields.some(field=>field.name==='key')&&!/^[\x21-\x7e]{16,128}$/.test(values.key))return '密钥须为 16–128 位可打印 ASCII 字符，不能含空格。';
+          if(nextMode==='post'&&fields.some(field=>field.name==='key')&&!/^[\x21-\x7e]{16,128}$/.test(values.key))return tr("密钥须为 16–128 位可打印 ASCII 字符，不能含空格。");
         }
       });
       if(!answer)return;
@@ -1414,15 +1509,15 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
       if(nextMode==='remote')url=answer.url.trim();
       if(answer.key)key=answer.key;
       pendingItems.add(id);++epoch;++listSerial;++pollSerial;polling=false;
-      sourceMessage('正在切换为'+modeName(nextMode)+'…','pending');
+      sourceMessage(tr("正在切换为")+modeName(nextMode)+'…','pending');
       // POST and remote updates can change the content ETag between catalog
       // polls. Recheck just before committing; a concurrent mode change needs
       // a new confirmation rather than silently overriding another manager.
       const listing=await request('/api/datasets');
       if(!listing.ok)throw Error('HTTP '+listing.status);
       const latest=JSON.parse(await listing.text()).items.find(entry=>entry.id===id);
-      if(!latest)throw Error('接口已删除，请刷新列表。');
-      if(modeOf(latest)!==previousMode)throw Error('接口模式已被其他客户端修改，请核对后重新切换。');
+      if(!latest)throw Error(tr("接口已删除，请刷新列表。"));
+      if(modeOf(latest)!==previousMode)throw Error(tr("接口模式已被其他客户端修改，请核对后重新切换。"));
       const payload={mode:nextMode,url:nextMode==='remote'?url:'',seconds:source.seconds||86400};
       if(key&&nextMode==='post')payload.key=key;
       const response=await request('/api/datasets/'+encodeURIComponent(id)+'/source',{method:'PUT',headers:{'Content-Type':'application/json','If-Match':latest.etag},body:JSON.stringify(payload)});
@@ -1430,11 +1525,11 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
       applyMetadata(JSON.parse(await response.text()));sourceDirty=false;sourceMode=nextMode;sourceId=id;renderList();
       if(nextMode==='remote'&&item.enabled){
         const update=await request('/api/datasets/'+encodeURIComponent(id)+'/refresh',{method:'POST',headers:{'If-Match':selected.etag}});
-        if(!update.ok){sourceMessage('已切换为远程拉取；本次更新失败，原数据和草稿保留：'+await update.text(),'error');return;}
+        if(!update.ok){sourceMessage(tr("已切换为远程拉取；本次更新失败，原数据和草稿保留：")+await update.text(),'error');return;}
         applyMetadata(JSON.parse(await update.text()));
       }
-      sourceMessage('已切换为'+modeName(nextMode)+(nextMode==='remote'&&item.enabled?'，数据已更新。':'，已有数据保留。'),'success');
-    }catch(error){sourceMessage((feedbackUncertain(error)?'切换结果未确认，正在核对设备当前模式；草稿保留。':'切换失败，原模式和草稿保留：')+' '+feedbackError(error),'error');}
+      sourceMessage(tr("已切换为")+modeName(nextMode)+(nextMode==='remote'&&item.enabled?tr("，数据已更新。"):tr("，已有数据保留。")),'success');
+    }catch(error){sourceMessage((feedbackUncertain(error)?tr("切换结果未确认，正在核对设备当前模式；草稿保留。"):tr("切换失败，原模式和草稿保留："))+' '+feedbackError(error),'error');}
     finally{
       if(attempted)sourceDirty=false;
       pendingItems.delete(id);mutating=false;controls();await refreshList();if(selected?.id===id)await poll();
@@ -1454,18 +1549,18 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
     if(mode==='remote'){
       try{
         const parsed=new URL(url);
-        if(!['http:','https:'].includes(parsed.protocol)||/\s/.test(url)||url.length>1024)throw Error('请填写有效 HTTP / HTTPS 地址');
+        if(!['http:','https:'].includes(parsed.protocol)||/\s/.test(url)||url.length>1024)throw Error(tr("请填写有效 HTTP / HTTPS 地址"));
         const values=['Hours','Minutes','Seconds'].map(unit=>byId('datasetRemote'+unit).value);
-        if(values.some(value=>!/^\d+$/.test(value)))throw Error('时分秒须为非负整数');
+        if(values.some(value=>!/^\d+$/.test(value)))throw Error(tr("时分秒须为非负整数"));
         const [h,m,s]=values.map(Number);seconds=h*3600+m*60+s;
-        if(h>720||m>59||s>59||seconds<1||seconds>2592000)throw Error('更新间隔为 1 秒至 720 小时');
-      }catch(error){sourceMessage('无法保存：'+feedbackError(error),'error');return;}
-      if(!await PageDialog.confirm('保存“'+item.name+'”的远程更新设置'+(item.enabled?'并立即拉取，成功后替换当前接口的整份 JSON。':'；接口已停用，启用后按间隔拉取。')+(dirty?'当前未保存的 JSON 修改将被替换。':'')+'其他接口不受影响，继续吗？',{title:'更新接口数据',accept:'保存并更新'}))return;
+        if(h>720||m>59||s>59||seconds<1||seconds>2592000)throw Error(tr("更新间隔为 1 秒至 720 小时"));
+      }catch(error){sourceMessage(tr("无法保存：")+feedbackError(error),'error');return;}
+      if(!await PageDialog.confirm(tr("保存“")+item.name+tr("”的远程更新设置")+(item.enabled?tr("并立即拉取，成功后替换当前接口的整份 JSON。"):tr("；接口已停用，启用后按间隔拉取。"))+(dirty?tr("当前未保存的 JSON 修改将被替换。"):'')+tr("其他接口不受影响，继续吗？"),{title:tr("更新接口数据"),accept:tr("保存并更新")}))return;
     }
-    if(mode==='post'&&(key&&!/^[\x21-\x7e]{16,128}$/.test(key)||!key&&!item.source?.keyConfigured)){sourceMessage('POST 上报密钥须为 16–128 位可打印 ASCII 字符，不能含空格。','error');byId('datasetPostKey').focus();return;}
-    if(mode==='post'&&!await PageDialog.confirm('保存“'+item.name+'”的 POST 上报设置。外部程序将按电脑 ID 更新一条记录，其他电脑记录保留。',{title:'保存 POST 设置',accept:'保存设置'}))return;
+    if(mode==='post'&&(key&&!/^[\x21-\x7e]{16,128}$/.test(key)||!key&&!item.source?.keyConfigured)){sourceMessage(tr("POST 上报密钥须为 16–128 位可打印 ASCII 字符，不能含空格。"),'error');byId('datasetPostKey').focus();return;}
+    if(mode==='post'&&!await PageDialog.confirm(tr("保存“")+item.name+tr("”的 POST 上报设置。外部程序将按电脑 ID 更新一条记录，其他电脑记录保留。"),{title:tr("保存 POST 设置"),accept:tr("保存设置")}))return;
     pendingItems.add(id);++epoch;++listSerial;controls();let configured=false;
-    sourceMessage('正在保存“'+item.name+'”的数据来源…','pending');
+    sourceMessage(tr("正在保存“")+item.name+tr("”的数据来源…"),'pending');
     try{
       const payload={mode,url,seconds};if(key)payload.key=key;
       const response=await request('/api/datasets/'+encodeURIComponent(id)+'/source',{method:'PUT',headers:{'Content-Type':'application/json','If-Match':item.etag},body:JSON.stringify(payload)});
@@ -1478,8 +1573,8 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
         applyMetadata(JSON.parse(await result.text()));
         if(selected?.id===id)dirty=false;
       }
-      sourceMessage('“'+item.name+'”'+(mode==='remote'?(item.enabled?'设置已保存，数据已更新（Demo 模拟，未访问远程地址）。':'设置已保存，接口停用期间不拉取。'):mode==='post'?'POST 上报设置已保存。':'已改为手动编辑，现有数据保留。'),'success');
-    }catch(error){sourceMessage((feedbackUncertain(error)?'请求中断，设置或数据的更新结果未确认；本地草稿保留，请重新连接后核对。':configured?'设置已保存；本次更新失败，旧数据和本地草稿保留。':'设置保存失败，原来源和数据保留。')+' '+feedbackError(error),'error');}
+      sourceMessage('“'+item.name+'”'+(mode==='remote'?(item.enabled?tr("设置已保存，数据已更新（Demo 模拟，未访问远程地址）。"):tr("设置已保存，接口停用期间不拉取。")):mode==='post'?tr("POST 上报设置已保存。"):tr("已改为手动编辑，现有数据保留。")),'success');
+    }catch(error){sourceMessage((feedbackUncertain(error)?tr("请求中断，设置或数据的更新结果未确认；本地草稿保留，请重新连接后核对。"):configured?tr("设置已保存；本次更新失败，旧数据和本地草稿保留。"):tr("设置保存失败，原来源和数据保留。"))+' '+feedbackError(error),'error');}
     finally{pendingItems.delete(id);controls();}
     await refreshList();if(selected?.id===id)await poll();
   });
@@ -1499,42 +1594,43 @@ load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();
         else if(token===',')formatted+=',\n'+'  '.repeat(depth);
         else if(token===':')formatted+=': ';else formatted+=token;
       }
-      editor.value=formatted;dirty=true;controls();if(remoteTag!==baseTag){jsonFeedbackLocked=false;draftStatus();}else result((compact?'压缩':'格式化')+'完成，请保存。','success');
-    }catch(error){result('JSON 格式错误：'+feedbackError(error),'error');}
+      editor.value=formatted;dirty=true;controls();if(remoteTag!==baseTag){jsonFeedbackLocked=false;draftStatus();}else result((compact?tr("压缩"):tr("格式化"))+tr("完成，请保存。"),'success');
+    }catch(error){result(tr("JSON 格式错误：")+feedbackError(error),'error');}
   }
   formatButton.addEventListener('click',()=>transformJSON(false));
   compressButton.addEventListener('click',()=>transformJSON(true));
   reloadButton.addEventListener('click',async()=>{
     if(saving||mutating||!selected||pendingItems.has(selected.id)||sourceMode!=='manual')return;
-    if(dirty&&!await PageDialog.confirm('载入最新数据会丢弃当前未保存的修改，继续吗？',{title:'载入最新数据',accept:'放弃草稿并载入',danger:true}))return;
-    saving=true;epoch++;const startedAt=epoch,id=selected.id;controls();result('正在载入最新数据…','pending');
+    if(dirty&&!await PageDialog.confirm(tr("载入最新数据会丢弃当前未保存的修改，继续吗？"),{title:tr("载入最新数据"),accept:tr("放弃草稿并载入"),danger:true}))return;
+    saving=true;epoch++;const startedAt=epoch,id=selected.id;controls();result(tr("正在载入最新数据…"),'pending');
     try{
       const response=await request(contentUrl(id));if(!response.ok)throw Error('HTTP '+response.status);
-      const raw=await response.text(),tag=response.headers.get('ETag');if(!tag)throw Error('未返回版本信息');
-      if(startedAt!==epoch)return;render(raw,tag);result('已载入最新数据。','success');
-    }catch(error){result('载入失败，当前草稿已保留：'+feedbackError(error),'error');}
+      const raw=await response.text(),tag=response.headers.get('ETag');if(!tag)throw Error(tr("未返回版本信息"));
+      if(startedAt!==epoch)return;render(raw,tag);result(tr("已载入最新数据。"),'success');
+    }catch(error){result(tr("载入失败，当前草稿已保留：")+feedbackError(error),'error');}
     finally{saving=false;controls();}
   });
   saveButton.addEventListener('click',async()=>{
     if(saving||mutating||!selected||pendingItems.has(selected.id)||!loaded||!dirty||remoteTag!==baseTag||sourceMode!=='manual'||modeOf(selected)!=='manual')return;
     let body;
     try{
-      const value=JSON.parse(editor.value);if(value===null||typeof value!=='object')throw Error('顶层必须是对象或数组');
-      body=editor.value.trim()+'\n';if(!maxBytes||new TextEncoder().encode(body).length>maxBytes)throw Error('内容超过 '+maxBytes+' 字节');
-    }catch(error){result('无法保存：'+feedbackError(error),'error');return;}
-    saving=true;epoch++;controls();result('正在保存…','pending');
+      const value=JSON.parse(editor.value);if(value===null||typeof value!=='object')throw Error(tr("顶层必须是对象或数组"));
+      body=editor.value.trim()+'\n';if(!maxBytes||new TextEncoder().encode(body).length>maxBytes)throw Error(tr("内容超过 ")+maxBytes+tr(" 字节"));
+    }catch(error){result(tr("无法保存：")+feedbackError(error),'error');return;}
+    saving=true;epoch++;controls();result(tr("正在保存…"),'pending');
     try{
       const response=await request(contentUrl(selected.id),{method:'PUT',headers:{'Content-Type':'application/json','If-Match':baseTag},body});
-      if(response.status===412){remoteTag='';throw Error('其他客户端已更新数据。请复制草稿后载入最新数据');}
-      if(response.status===409)throw Error('接口已切换为自动来源，请确认切换回手动编辑后重试');
+      if(response.status===412){remoteTag='';throw Error(tr("其他客户端已更新数据。请复制草稿后载入最新数据"));}
+      if(response.status===409)throw Error(tr("接口已切换为自动来源，请确认切换回手动编辑后重试"));
       if(!response.ok)throw Error('HTTP '+response.status+' '+await response.text());
-      const tag=response.headers.get('ETag');if(!tag)throw Error('保存结果未知，请载入最新数据确认');
-      render(body,tag);result('演示数据保存成功，仅当前页面生效，刷新即还原。','success');
-    }catch(error){result('保存失败，草稿已保留：'+feedbackError(error),'error');}
+      const tag=response.headers.get('ETag');if(!tag)throw Error(tr("保存结果未知，请载入最新数据确认"));
+      render(body,tag);result(tr("演示数据保存成功，仅当前页面生效，刷新即还原。"),'success');
+    }catch(error){result(tr("保存失败，草稿已保留：")+feedbackError(error),'error');}
     finally{saving=false;controls();}
     await refreshList();
   });
   window.DataCard={poll,refreshList,hasDraft:()=>dirty||sourceDirty,setHost(ip){if(host!==ip){host=ip;renderList();}}};
+  window.addEventListener('c3-languagechange',()=>{renderList();});
   refreshList();setInterval(()=>{if(!document.hidden)poll();},2000);
   setInterval(()=>{if(!document.hidden&&!saving&&!mutating)refreshList();},10000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshList();poll();}});
@@ -1566,6 +1662,7 @@ html[data-login-preview=locked] body>header,html[data-login-preview=locked] body
 /* A harmless tab marker simulates login; no password or real token is stored. */
 (() => {
   'use strict';
+  I18n.scan(document.getElementById('loginPreview'));
   const key='c3-demo-tab-session';
   function stored(){try{return sessionStorage.getItem(key)==='1';}catch(_){return false;}}
   function setStored(value){try{if(value)sessionStorage.setItem(key,'1');else sessionStorage.removeItem(key);}catch(_){}}
@@ -1579,7 +1676,7 @@ html[data-login-preview=locked] body>header,html[data-login-preview=locked] body
   window.previewLogout=()=>{history.replaceState(null,'','?login=1');lock();};
   if(!mode){
     const link=document.createElement('a');link.href='?login=1';link.className='login-preview-link';link.textContent='登录预览';
-    document.querySelector('.demo-inner').append(link);
+    document.querySelector('.demo-inner').append(link);I18n.scan(document.querySelector('.demo-inner'));
   }else if(stored()){
     delete document.documentElement.dataset.loginPreview;
   }else{

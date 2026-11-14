@@ -49,6 +49,18 @@ class PublicationTests(unittest.TestCase):
     def test_public_dns_documentation_and_synthetic_identifiers_allowed(self):
         self.assertEqual(content_issues('223.5.5.5 192.0.2.10 198.51.100.20 203.0.113.7 192.168.4.1 02:00:00:00:00:18'), [])
 
+    def test_only_reviewed_screenshot_location_allows_png(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'docs/images').mkdir(parents=True)
+            png = b'\x89PNG\r\n\x1a\n' + b'synthetic-format-fixture'
+            (root / 'docs/images/demo.png').write_bytes(png)
+            self.assertEqual(check(root), [])
+            (root / 'elsewhere.png').write_bytes(png)
+            self.assertTrue(any(path == 'elsewhere.png' for path, _, _ in check(root)))
+            (root / 'docs/images/demo.png').write_bytes(b'invalid')
+            self.assertTrue(any(category == 'invalid-screenshot' for _, _, category in check(root)))
+
     def test_private_needle_detected_without_echo(self):
         findings = content_issues('token: private-fixture', ['private-fixture'])
         self.assertEqual(findings, [(1, 'private-value')])

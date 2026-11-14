@@ -1,6 +1,7 @@
 {
   "prepared": "2026-11-14",
   "source_only": true,
+  "ui_revision": "2026-11-14-bilingual",
   "editions": {
     "local": "2026.11.08-local.1",
     "local-data": "2026.11.13.1"
