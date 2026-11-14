@@ -10,20 +10,20 @@ Two independently buildable Arduino / PlatformIO projects target a 4 MiB ESP32-C
 
 | Feature | `local` · Local DNS | `local-data` · DNS + data |
 | --- | --- | --- |
-| Source baseline | `2026.11.08-local.1` | `2026.11.13.1`, diagnostic |
+| Source baseline | `2026.11.14-local.2` (diagnostic) | `2026.11.14.2`, diagnostic |
 | Chinese / English dashboard, automatic theme | Yes | Yes |
 | Hardware status, responsive layout | Yes | Yes |
 | Custom / wildcard rules, search and bulk actions | Yes | Yes |
 | Client notes, search and bulk disable | Yes | Yes |
-| Per-device filtering allowlist | No | Yes |
+| Per-device filtering allowlist | Yes | Yes |
 | Public BIN, TXT/hosts/JSON import, scheduled update | Yes | Yes |
 | JSON endpoints | No | Up to 32, up to 100 KiB each; shared storage |
 | Data sources | — | Manual / remote fetch / authenticated POST |
-| Login | HTTP Basic: username + password | Password, per-tab sessionStorage, logout |
-| Default upstream DNS | Single Quad9, build-time configurable | 10 addresses from AliDNS, DNSPod, 114, Cloudflare, Google, Quad9; retry/fallback |
-| Newer HTTP scheduling fixes | Not merged | Included; mixed-load stability still unverified |
+| Login | Password, per-tab sessionStorage, logout | Same |
+| Default upstream DNS | 10 addresses: AliDNS, DNSPod, 114, Cloudflare, Google, Quad9; retry/fallback | Same |
+| Cooperative HTTP / OTA scheduling | Included | Included |
 
-These editions have different maintenance histories. Cross-flashing does not guarantee compatible configuration/authentication/data; export user data and back up the device first. The 2026-11-14 UI update does not certify stability or update previously distributed binary files.
+The DNS/client/authentication/HTTP code is now aligned. The DNS-only edition does not compile the JSON service. Export user data and back up before changing editions or partitions. Builds and short load trials do not establish long-term stability.
 
 ## Improvements to the Local DNS edition
 

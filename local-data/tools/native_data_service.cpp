@@ -44,6 +44,10 @@ int main(){
   web.authenticated=false;assert(call("/api/datasets")==401);assert(call("/api/datasets",HTTP_POST,"{}")==401);web.authenticated=true;
   web.csrf=false;assert(call("/api/datasets",HTTP_POST,"{}")==403);web.csrf=true;
   assert(call("/api/datasets",HTTP_POST,"{\"name\":\"config\",\"slug\":\"config\"}")==201);
+  // Missing source files are the normal manual default, not a per-poll lookup.
+  const size_t probes=LittleFS.sourceProbes;
+  for(unsigned i=0;i<100;++i)assert(call("/api/datasets")==200);
+  assert(LittleFS.sourceProbes==probes);
   String id=idText(items[0].id),base="/api/datasets/"+id,filename=path(items[0].id),version=items[0].tag;
   String many="[";for(uint32_t i=1;i<=256;++i){if(i>1)many+=",";many+=String("{\"id\":")+String(i)+",\"path\":\"E:/\",\"doctors\":[]}";}many+="]";LittleFS.files["/catalog-check.tmp"]=many.value;File catalogCheck=LittleFS.open("/catalog-check.tmp","r");DoctorSpan catalogSpans[256];size_t catalogCount=0;assert(scanDoctorCatalog(catalogCheck,catalogSpans,256,catalogCount,work)&&catalogCount==256);catalogCheck.close();LittleFS.remove("/catalog-check.tmp");
   String reportBase="/data/config/report",reportKey="test-report-secret-123";

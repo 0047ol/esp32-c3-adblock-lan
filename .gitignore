@@ -22,6 +22,7 @@
 !/tools/setup_secrets.py
 !/tools/check_public_tree.py
 !/tools/test_public_tools.py
+!/tools/test_runtime_parity.py
 **/__pycache__/
 **/.pio/
 **/.vscode/

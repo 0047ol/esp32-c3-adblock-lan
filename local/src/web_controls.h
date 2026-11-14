@@ -105,15 +105,16 @@ static void handleCustom(bool remove){
   if(!normalized.concat(domain)||!normalized.concat("\n")){web.send(503,"text/plain","insufficient_heap");return;}
   saveRuleChanges(normalized,remove);
 }
-static bool saveBanned(const uint32_t* next,unsigned size){
+static bool saveClientAccess(const uint32_t* nextBans,unsigned banCount,const uint32_t* nextAllows,unsigned allowCount){
   String text;
-  if(!text.reserve(size*16))return false;
-  for(unsigned i=0;i<size;++i){String address=IPAddress(next[i]).toString();if(address.length()<7||!text.concat(address)||!text.concat("\n"))return false;}
-  if(!TextStorage::replace("/banned.txt",text))return false;
-  memcpy(bannedIP,next,size*sizeof(uint32_t));numBanned=size;
+  if(!text.reserve((banCount+allowCount)*18))return false;
+  auto append=[&](const uint32_t* values,unsigned count,char kind){for(unsigned i=0;i<count;++i){String address=IPAddress(values[i]).toString();if(address.length()<7||!text.concat(String(kind)+"\t"+address+"\n"))return false;}return true;};
+  if(!append(nextBans,banCount,'b')||!append(nextAllows,allowCount,'w')||!TextStorage::replace("/client-access.cfg",text))return false;
+  memcpy(bannedIP,nextBans,banCount*sizeof(uint32_t));numBanned=banCount;
+  memcpy(allowedIP,nextAllows,allowCount*sizeof(uint32_t));numAllowed=allowCount;
   for(int i=0;i<numClients;++i){
     clients[i].banned=isBannedIP(clients[i].ip);
-    if(!clients[i].banned&&!clients[i].blocked&&!clients[i].allowed){
+    if(!clients[i].banned&&!isAllowedIP(clients[i].ip)&&!clients[i].blocked&&!clients[i].allowed){
       for(int j=i;j+1<numClients;++j)clients[j]=clients[j+1];
       clients[--numClients]=Dev{};--i;
     }
@@ -123,16 +124,17 @@ static bool saveBanned(const uint32_t* next,unsigned size){
 static void handleBan(){
   if(!requireAuth())return;IPAddress ip;
   if(!ip.fromString(web.arg("ip"))||ip==IPAddress(0,0,0,0)||ip[0]>=224){web.send(400,"text/plain; charset=utf-8","客户端 IP 无效。");return;}
-  bool remove=isBannedIP(ip);
-  if(!remove&&numBanned>=MAX_BAN){web.send(409,"text/plain; charset=utf-8","最多禁用 32 个 IP。");return;}
-  uint32_t next[MAX_BAN];unsigned size=0;
-  for(int i=0;i<numBanned;++i)if(bannedIP[i]!=(uint32_t)ip)next[size++]=bannedIP[i];
-  if(!remove)next[size++]=ip;
-  if(!saveBanned(next,size)){web.send(507,"text/plain; charset=utf-8","保存失败，原配置已保留。");return;}
+  bool allowMode=web.uri()=="/whitelist",remove=allowMode?isAllowedIP(ip):isBannedIP(ip);
+  uint32_t nextBans[MAX_BAN],nextAllows[MAX_BAN];unsigned bans=0,allows=0;
+  for(int i=0;i<numBanned;++i)if(bannedIP[i]!=(uint32_t)ip)nextBans[bans++]=bannedIP[i];
+  for(int i=0;i<numAllowed;++i)if(allowedIP[i]!=(uint32_t)ip)nextAllows[allows++]=allowedIP[i];
+  if(!remove){if(allowMode){if(allows>=MAX_BAN){web.send(409,"text/plain; charset=utf-8","最多添加 32 台白名单设备。");return;}nextAllows[allows++]=ip;}
+    else {if(bans>=MAX_BAN){web.send(409,"text/plain; charset=utf-8","最多禁用 32 个 IP。");return;}nextBans[bans++]=ip;}}
+  if(!saveClientAccess(nextBans,bans,nextAllows,allows)){web.send(507,"text/plain; charset=utf-8","保存失败，原配置已保留。");return;}
   web.send(200,"text/plain","ok");
 }
 static void handleClientBatch(const String& body){
-  if(!requireAuth())return;String action=web.header("X-Batch-Action");if(action!="ban"&&action!="unban"){web.send(400,"text/plain","invalid_action");return;}
+  if(!requireAuth())return;String action=web.header("X-Batch-Action");if(action!="ban"&&action!="unban"&&action!="whitelist"&&action!="unwhitelist"){web.send(400,"text/plain","invalid_action");return;}
   uint32_t selected[MAX_CLIENTS];unsigned selectedCount=0;int position=0;
   while(position<(int)body.length()){
     int end=body.indexOf('\n',position);if(end<0)end=body.length();String value=body.substring(position,end);value.trim();position=end+1;if(!value.length())continue;IPAddress ip;bool found=false;
@@ -143,13 +145,15 @@ static void handleClientBatch(const String& body){
     if(selectedCount>=MAX_CLIENTS){web.send(400,"text/plain","too_many_clients");return;}
     selected[selectedCount++]=(uint32_t)ip;
   }if(!selectedCount){web.send(400,"text/plain","empty_batch");return;}
-  uint32_t next[MAX_BAN];unsigned size=numBanned;memcpy(next,bannedIP,size*sizeof(uint32_t));
-  for(unsigned i=0;i<selectedCount;++i){int found=-1;for(unsigned j=0;j<size;++j)if(next[j]==selected[i])found=j;
-    if(action=="ban"&&found<0){if(size>=MAX_BAN){web.send(409,"text/plain; charset=utf-8","最多禁用 32 个 IP，本次未修改。");return;}next[size++]=selected[i];}
-    if(action=="unban"&&found>=0){for(unsigned j=found;j+1<size;++j)next[j]=next[j+1];--size;}
+  uint32_t nextBans[MAX_BAN],nextAllows[MAX_BAN];unsigned bans=numBanned,allows=numAllowed;memcpy(nextBans,bannedIP,bans*sizeof(uint32_t));memcpy(nextAllows,allowedIP,allows*sizeof(uint32_t));
+  for(unsigned i=0;i<selectedCount;++i){uint32_t* current=(action=="whitelist"||action=="unwhitelist")?nextAllows:nextBans;unsigned& count=(action=="whitelist"||action=="unwhitelist")?allows:bans;int found=-1;
+    for(unsigned j=0;j<count;++j)if(current[j]==selected[i])found=j;bool add=action=="ban"||action=="whitelist";
+    if(add){if(found<0){if(count>=MAX_BAN){web.send(409,"text/plain; charset=utf-8",action=="whitelist"?"最多白名单 32 台设备，本次未修改。":"最多禁用 32 个 IP，本次未修改。");return;}current[count++]=selected[i];}
+      uint32_t* other=current==nextBans?nextAllows:nextBans;unsigned& otherCount=current==nextBans?allows:bans;for(unsigned j=0;j<otherCount;++j)if(other[j]==selected[i]){for(unsigned k=j;k+1<otherCount;++k)other[k]=other[k+1];--otherCount;break;}}
+    else if(found>=0){for(unsigned j=found;j+1<count;++j)current[j]=current[j+1];--count;}
   }
-  if(!saveBanned(next,size)){web.send(507,"text/plain; charset=utf-8","保存失败，原配置保留。");return;}
-  web.send(200,"text/plain; charset=utf-8","设备禁用状态已保存。");
+  if(!saveClientAccess(nextBans,bans,nextAllows,allows)){web.send(507,"text/plain; charset=utf-8","保存失败，原配置保留。");return;}
+  web.send(200,"text/plain; charset=utf-8",action=="whitelist"?"白名单设备已保存，已解除禁用。":action=="unwhitelist"?"设备已移出白名单。":"设备访问状态已保存。");
 }
 static void handlePublicCheck(){
   if(!requireReadAuth())return;String input=web.arg("d");char domain[256];

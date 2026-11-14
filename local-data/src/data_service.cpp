@@ -20,7 +20,7 @@ namespace LanJson {
 // One bound for creation and reload; the on-Flash format stays compatible.
 static constexpr unsigned LIMIT=ENDPOINT_LIMIT,STORED_LIMIT=ENDPOINT_LIMIT;
 enum class SourceStatus:uint8_t {Manual,Ready,Updated,Unchanged,DownloadFailed,InvalidJson,StorageFailed};
-struct Item {uint32_t id=0;char name[97]={},slug[33]={},tag[35]={};uint32_t bytes=0;bool enabled=false,remote=false,report=false;uint32_t seconds=86400,lastAttempt=0;SourceStatus sourceStatus=SourceStatus::Manual;};
+struct Item {uint32_t id=0;char name[97]={},slug[33]={},tag[35]={};uint32_t bytes=0;bool enabled=false,remote=false,report=false,hasSource=false;uint32_t seconds=86400,lastAttempt=0;SourceStatus sourceStatus=SourceStatus::Manual;};
 static Item items[STORED_LIMIT];static unsigned count=0;static bool ready=false;
 static WebServer* http;static bool (*authWrite)();
 static bool (*authRead)();
@@ -40,7 +40,10 @@ static bool inspect(Item& item){
   strlcpy(item.tag,meta.tag,sizeof(item.tag));item.bytes=meta.bytes;return true;
 }
 static bool readSource(const Item& item,DataFields::Source& source){
-  if(!LittleFS.exists(sourcePath(item.id)))return !item.remote&&!item.report;
+  // An absent manual-source file is normal. Remember its presence in the
+  // Item's existing padding; metadata reads must not reopen a missing file
+  // (the pinned SDK logs each failed exists() and probes Flash twice).
+  if(!item.hasSource)return !item.remote&&!item.report;
   File file=LittleFS.open(sourcePath(item.id),"r");if(!file||file.size()>2304)return false;
   String raw;if(!raw.reserve(file.size()))return false;uint8_t buffer[128];
   while(file.available()){size_t n=file.read(buffer,sizeof(buffer));if(!n||!raw.concat((const char*)buffer,n))return false;}
@@ -87,6 +90,7 @@ static bool load(){
     for(unsigned i=0;i<count;++i)if(items[i].id==item.id||slug==items[i].slug||name==items[i].name)return false;
     strlcpy(item.slug,slug.c_str(),sizeof(item.slug));strlcpy(item.name,name.c_str(),sizeof(item.name));item.enabled=line[9]=='1';
     if(!inspect(item)){item.enabled=false;strlcpy(item.tag,"\"unavailable\"",sizeof(item.tag));}
+    item.hasSource=LittleFS.exists(sourcePath(item.id));
     DataFields::Source source;if(!readSource(item,source))return false;
     item.remote=source.mode==1;item.report=source.mode==2;item.seconds=source.seconds;item.lastAttempt=millis();
     item.sourceStatus=item.remote?SourceStatus::Ready:SourceStatus::Manual;
@@ -328,7 +332,7 @@ static void manage(const String& body){
     const char* mode=source.mode==1?"remote":source.mode==2?"post":"manual";
     String config=String("{\"mode\":\"")+mode+"\",\"url\":\""+escape(source.url)+"\",\"seconds\":"+source.seconds+",\"key\":\""+escape(source.key)+"\"}";
     if(!TextStorage::replace(sourcePath(item.id),config)){error(507,"source_write_failed");return;}
-    item.remote=source.mode==1;item.report=source.mode==2;item.seconds=source.seconds;item.lastAttempt=millis();item.sourceStatus=item.remote?SourceStatus::Ready:SourceStatus::Manual;
+    item.hasSource=true;item.remote=source.mode==1;item.report=source.mode==2;item.seconds=source.seconds;item.lastAttempt=millis();item.sourceStatus=item.remote?SourceStatus::Ready:SourceStatus::Manual;
     http->send(200,"application/json; charset=utf-8",metadata(item));return;
   }
   if(refreshRoute&&method==HTTP_POST){

@@ -30,7 +30,7 @@ python tools/setup_secrets.py local-data
 纯 DNS 版把参数改为 `local`。脚本生成随机的网页管理和 ArduinoOTA 密码，不在终端打印密码，且拒绝覆盖已有配置。用编辑器打开 `对应工程/src/secrets.h` 查看或修改。该文件被 Git 忽略。
 
 - `WIFI_SSID` / `WIFI_PASS`：启动时的备用 Wi-Fi 配置，可留空；已保存的配网信息优先。
-- `WEB_USER` / `WEB_PASS`：管理凭据。纯 DNS 版浏览器使用这两项；数据接口版登录页面只输入密码，兼容脚本 Basic 认证仍使用用户名。
+- `WEB_USER` / `WEB_PASS`：管理凭据。两版登录页面只输入密码，兼容脚本 Basic 认证仍使用用户名。
 - `OTA_PASS`：电脑通过 ArduinoOTA 更新时的密码，与 Wi-Fi 和网页密码分开。USB 烧录不使用该密码，网页 OTA 使用网页管理认证。
 
 也可复制 `src/secrets.example.h` 为 `src/secrets.h` 后手动填写。模板中的占位密码不是安全默认值，必须更换后再使用。凭据编入固件，修改后需要重新编译；源码 ZIP 不带任何已生成配置。
@@ -116,3 +116,7 @@ upload_flags =
 已有设备如果必须使用 USB 更新，只写应用，并先确认当前 OTA 槽及对应偏移。**不要把上表的 app0 地址固定用于所有后续更新**；不能确认时使用网页 OTA。日常更新禁止整片擦除、格式化或 `uploadfs`。跨版本或降级前导出原配置和正文；旧版本可能不识别新的来源设置文件。
 
 编译通过只代表生成了目标文件。本次公开准备不连接板卡，实际刷写、长期运行、网络和供电仍须按硬件条件验证。
+
+## 公开预编译附件
+
+GitHub 预发布附件的 `local.bin` / `local-data.bin` 是应用镜像，使用 `secrets.example.h`，Wi-Fi 留空，网页密码为 `CHANGE_ME_WEB_PASSWORD`，ArduinoOTA 密码为 `CHANGE_ME_OTA_PASSWORD`。密码是公开示例，仅供可信局域网试用；正式使用请自行生成独立密码并编译。刷入该公共包会替换编译期网页/ArduinoOTA 密码，NVS Wi-Fi 与兼容文件系统数据不随应用包清除。应用 OTA 要求现有分区兼容。高负载复位问题未通过验收，附件标记为预发布。

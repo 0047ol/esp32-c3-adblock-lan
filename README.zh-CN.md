@@ -10,19 +10,19 @@
 
 | 项目 | `local` 本地版 | `local-data` 本地＋数据接口版 |
 | --- | --- | --- |
-| 当前源码标识 | `2026.11.08-local.1` | `2026.11.13.1`，诊断版 |
+| 当前源码标识 | `2026.11.14-local.2`，诊断版 | `2026.11.14.2`，诊断版 |
 | DNS 过滤、中英文 Web 管理、统计 | 支持 | 支持 |
 | 自定义域名、`*.example.com` 规则 | 支持 | 支持 |
 | 客户端备注、批量禁用 | 支持 | 支持 |
-| 逐设备过滤白名单 | 无 | 支持 |
+| 逐设备过滤白名单 | 支持 | 支持 |
 | 公共 BIN 名单、本地 TXT/JSON 导入、定时更新 | 支持 | 支持 |
 | JSON 数据服务 | 无 | 32 个接口，每份最多 100 KiB |
 | 数据来源 | — | 手动编辑 / 远程拉取 / 密钥鉴权 POST 上报 |
-| 网页认证 | 浏览器 HTTP Basic，需用户名和密码 | 密码登录，当前标签页 sessionStorage，支持退出 |
-| 默认 DNS 上游 | 单一 Quad9，可在构建时修改 | 阿里、腾讯、114、Cloudflare、Google、Quad9 共 10 个地址，递进重试 |
-| 较新的 HTTP 协作调度修复 | 未合入 | 已合入，但高负载稳定性仍未通过 |
+| 网页认证 | 密码登录，标签页 sessionStorage，支持退出 | 相同 |
+| 默认 DNS 上游 | 阿里、腾讯、114、Cloudflare、Google、Quad9 共 10 个地址，递进重试 | 相同 |
+| HTTP 与 OTA 协作调度 | 已合入 | 已合入 |
 
-两个工程具有不同的维护进度；表中版本不是同一功能集的开关构建。跨版本切换不保证用户数据、认证方式或配置完全兼容，先导出数据并备份设备。
+本次已对齐两版 DNS、客户端、认证和 HTTP 公共逻辑；纯 DNS 版不编译 JSON 服务。跨版刷写或改变分区前先导出数据并完整备份。短时回归不能替代长期稳定性验证。
 
 ## 本地版已有改进
 
@@ -37,7 +37,7 @@
 | ![本地版中文桌面](docs/images/local-zh-desktop.png) | ![数据版中文桌面](docs/images/local-data-zh-desktop.png) |
 | [手机](docs/images/local-zh-mobile.png) · [English](docs/images/local-en-desktop.png) | [手机](docs/images/local-data-zh-mobile.png) · [English](docs/images/local-data-en-desktop.png) |
 
-离线交互演示：[本地版](local/demo.html) / [数据接口版](local-data/demo.html)。GitHub 会显示 HTML 源码，需下载后用浏览器打开。语言默认跟随浏览器，可手动切换；不翻译用户备注、域名或 JSON 正文。2026-11-14 的语言更新不会替换此前已分发的 BIN。
+离线交互演示：[本地版](local/demo.html) / [数据接口版](local-data/demo.html)。GitHub 会显示 HTML 源码，需下载后用浏览器打开。语言默认跟随浏览器，可手动切换；不翻译用户备注、域名或 JSON 正文。最新构建与负载实测见 [验证记录](docs/VALIDATION_CN.md)。
 
 ## 快速开始
 

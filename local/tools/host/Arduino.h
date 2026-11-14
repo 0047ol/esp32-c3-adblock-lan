@@ -9,6 +9,7 @@
 namespace HostStringFaults {static bool failNextConcat=false;}
 namespace HostClock {static uint32_t now=0;}
 inline uint32_t millis(){return HostClock::now;}
+inline void delay(unsigned){}
 class String {
  public:
   std::string value;
@@ -41,4 +42,4 @@ inline String operator+(const String& a,const String& b){String result=a;result.
 inline size_t strlcpy(char* out,const char* s,size_t n){size_t len=strlen(s);if(n){memcpy(out,s,std::min(n-1,len));out[std::min(n-1,len)]=0;}return len;}
 #endif
 #undef HOST_SYSTEM_STRLCPY
-struct SerialMock{template<class...T>void printf(const char*,T...) {}};static SerialMock Serial __attribute__((unused));
+struct SerialMock{template<class...T>void printf(const char*,T...) {}void println(const char*){}};static SerialMock Serial __attribute__((unused));

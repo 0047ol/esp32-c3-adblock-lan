@@ -59,7 +59,7 @@ LittleFS is initialized automatically only when its partition is entirely erased
 
 When unconfigured, connect to `C3-AdBlock-XXXX` and open `http://192.168.4.1`. Choose your router network and save. Setup supports Chinese and English. After reconnecting, find the device IP in your router's DHCP list or serial output.
 
-Open `http://DEVICE_IP/`. `local` uses HTTP Basic username/password; `local-data` uses a password-only login with tab-scoped session storage. The dashboard follows your browser language; its language button remembers a local preference. Language changes do not rewrite device configuration or JSON documents.
+Open `http://DEVICE_IP/`. Both editions use password-only login with tab-scoped session storage and logout; scripts can still use Basic authentication. The dashboard follows your browser language; its language button remembers a local preference. Language changes do not rewrite device configuration or JSON documents.
 
 Reserve a DHCP address for the ESP32 and first test DNS on one client:
 
@@ -67,7 +67,7 @@ Reserve a DHCP address for the ESP32 and first test DNS on one client:
 nslookup example.com DEVICE_IP
 ```
 
-Choose a reachable upstream for the DNS-only edition; its default Quad9 address may be inaccessible on some networks. The data edition has multiple fallback providers. An unfiltered secondary DNS on clients can bypass blocking.
+Both editions retry ten regional/international upstream addresses. No provider is reachable on every network. An unfiltered secondary DNS on clients can bypass blocking.
 
 ## Application updates and OTA
 
@@ -78,3 +78,7 @@ ArduinoOTA is a separate wireless upload method using `OTA_PASS`; it does not us
 For a manual application-only USB update, determine the board identity, current OTA slot and correct offset first. Do not reuse historical offsets blindly. Preserve NVS, filesystem, user data and private restore backups.
 
 Cross-edition downgrades and configuration migrations require additional review and backup. Functional tests and successful compilation do not establish long-term hardware stability. See [known issues](KNOWN_ISSUES.md).
+
+## Public prebuilt assets
+
+GitHub prerelease `local.bin` / `local-data.bin` are application images built from `secrets.example.h`: blank Wi-Fi, public web password `CHANGE_ME_WEB_PASSWORD` and ArduinoOTA password `CHANGE_ME_OTA_PASSWORD`. These are evaluation defaults for a trusted LAN. Generate unique credentials and compile for normal use. Installing them replaces compiled web/ArduinoOTA credentials, while compatible NVS Wi-Fi and filesystem data remain. Application OTA requires a compatible existing partition table. High-load resets remain unresolved; these are prereleases.

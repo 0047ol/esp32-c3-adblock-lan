@@ -198,7 +198,6 @@ footer>span:last-child{margin-left:auto;text-align:right}
   .block-title{gap:5px 8px}.block-badge{font-size:10px}
   #blockhint{grid-column:1/-1;grid-row:2;font-size:11px;line-height:1.75;margin:0}
   .blockbar button{grid-column:3;grid-row:1;width:auto;margin:0;flex:none;min-height:36px;padding:7px 9px;white-space:nowrap;font-size:12px}
-  .json-actions button{flex:0 0 auto;min-height:36px}
   .card-heading{gap:6px}.card-heading .source-tag{font-size:10px;padding:2px 5px}
   .card-heading h2{font-size:13px}
   .card-help summary{width:26px;height:30px}

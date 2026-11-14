@@ -10,7 +10,7 @@ class WebControlsTests(unittest.TestCase):
     def test_actual_handlers(self):
         root=Path(__file__).resolve().parents[1]
         main=(root/'src/main.cpp').read_text(encoding='utf8')
-        names=['loadCustom','isBannedIP']
+        names=['loadCustom','isBannedIP','isAllowedIP','loadClientAccess','shouldBlockClient']
         functions=[]
         for name in names:
             match=re.search(r'^static[^\n]*\b'+name+r'\([^\n]*\)\s*\{',main,re.M)

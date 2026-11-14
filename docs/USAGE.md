@@ -8,7 +8,7 @@ Point a test client's DNS at the ESP32's reserved LAN IP, then configure your ro
 
 Both editions include the redesigned dashboard, automatic light/dark theme, mobile layouts, hardware status cards and persistent operation feedback. Chinese is selected for a Chinese browser; other browser languages default to English. The header button switches between Chinese and English and stores only the language preference in browser localStorage. It does not extend authentication lifetime or write to ESP32 Flash.
 
-Language changes preserve JSON drafts, selections and search values. Endpoint names, client names, paths and JSON values are user data and are not translated. Login and Wi-Fi setup also support English; the DNS-only edition's HTTP Basic credential dialog belongs to the browser and uses its own language.
+Language changes preserve JSON drafts, selections and search values. Endpoint names, client names, paths and JSON values are user data and are not translated. Both password-only login and Wi-Fi setup support English.
 
 ## Rules and compact blocklists
 
@@ -23,7 +23,7 @@ The public blocklist checker tests hash membership, not the final filtering deci
 
 ## Clients, filtering and hardware
 
-Clients support names, search and batch bans. A ban blocks DNS queries handled by this server, not all network traffic. Client bans are inactive when filtering is disabled. The data edition additionally supports per-device allowlisting, bypassing bans and all domain rules while still resolving through the ESP32. Allowlisting is absent from the older DNS-only branch.
+Clients support names, search and batch bans. A ban blocks DNS queries handled by this server, not all network traffic. Client bans are inactive when filtering is disabled. Both editions support per-device allowlisting: queries still traverse the ESP32 but bypass domain filtering. Ban and allowlist states are mutually exclusive; adding either removes the other. Each list supports up to 32 IPs. Reserve DHCP addresses to keep IP-based access rules attached to the intended device.
 
 The filtering switch persists across restarts. Disabling it continues normal DNS forwarding. CPU usage is a sampled estimate; memory percentage refers to allocatable heap, not all physical SRAM. Storage is shared with blocklists, configuration and data. Signal and temperature colors are approximate operational indicators.
 

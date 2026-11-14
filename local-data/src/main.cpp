@@ -30,6 +30,7 @@
 #include "text_storage.h"
 #include "json_response.h"
 #include "cooperative_web.h"
+#include "cooperative_file.h"
 #include "lwip/etharp.h"
 #include "lwip/netif.h"
 #include "lwip/sockets.h"
@@ -424,7 +425,7 @@ static void handleStats() {
   uint64_t up=uint64_t(esp_timer_get_time())/1000000;
   char ut[64];snprintf(ut,sizeof(ut),"%llu 天 %u 小时 %u 分钟 %u 秒",(unsigned long long)(up/86400),unsigned(up%86400/3600),unsigned(up%3600/60),unsigned(up%60));
   JsonResponse j(web);j.object();
-  j.text("mac",WiFi.macAddress());j.text("version","2026.11.13.1");j.number("uptimeSeconds",up);j.number("publicVersion",publicVersion);
+  j.text("mac",WiFi.macAddress());j.text("version","2026.11.14.2");j.number("uptimeSeconds",up);j.number("publicVersion",publicVersion);
   j.number("resetReason",(int)esp_reset_reason());j.number("cpuResetReason",(int)rtc_get_reset_reason(0));
   j.text("ip",WiFi.localIP().toString());j.number("blocked",totalBlocked);j.number("allowed",totalAllowed);j.number("domains",numHashes);
   j.number("rssi",WiFi.RSSI());j.decimal("temp",temperature);j.number("heap",heap);j.number("heapTotal",heapTotal);
@@ -723,6 +724,11 @@ static bool connectWiFi() {
   const char* pass = ss.length() ? pw.c_str() : WIFI_PASS;
   if (!ssid || !*ssid || strcmp(ssid, "YOUR_WIFI_SSID") == 0) return false;  // unconfigured
   Serial.printf("WiFi: connecting to \"%s\"%s\n", ssid, ss.length() ? " (provisioned)" : " (secrets.h)");
+  // Numeric driver reasons help separate association loss from application resets.
+  // Never log Wi-Fi credentials or request contents.
+  WiFi.onEvent([](WiFiEvent_t,WiFiEventInfo_t info){
+    Serial.printf("[wifi] disconnected reason: %u\n",unsigned(info.wifi_sta_disconnected.reason));
+  },ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   WiFi.mode(WIFI_STA); WiFi.setSleep(false); WiFi.setAutoReconnect(true); WiFi.begin(ssid, pass);
   uint32_t t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < 30000) { delay(250); Serial.print("."); }
@@ -890,7 +896,13 @@ void setup() {
     File file=LittleFS.open(BLOCKLIST_PATH,"r");
     if (!file || !numHashes) { web.send(404,"text/plain","no_blocklist"); return; }
     web.sendHeader("Content-Disposition","attachment; filename=blocklist.bin");
-    web.streamFile(file,"application/octet-stream");
+    // streamFile bypasses WebServer write hooks in this SDK. Use the same
+    // bounded socket writer as the dashboard so BIN exports also service DNS.
+    const size_t bytes=file.size();web.setContentLength(bytes);
+    web.send(200,"application/octet-stream","");
+    auto client=web.client();
+    auto output=[&](const uint8_t* data,size_t n){return CooperativeWrite::socketWrite(client,data,n,jsonProgress);};
+    if(!CooperativeFile::send(file,bytes,output,jsonProgress))client.stop();
   });
   web.on("/blocklist", HTTP_DELETE, []() {
     if (!requireAuth()) return;

@@ -6,8 +6,8 @@
 static const char* WIFI_SSID = "";
 static const char* WIFI_PASS = "";
 
-// Pure DNS uses Basic Auth. local-data password UI hides WEB_USER, while
-// authenticated automation can still use this username. Change WEB_PASS.
+// Both editions use password-only tab login; authenticated scripts can still
+// use WEB_USER with Basic Auth. Replace the public WEB_PASS placeholder.
 static const char* WEB_USER = "admin";
 static const char* WEB_PASS = "CHANGE_ME_WEB_PASSWORD";
 

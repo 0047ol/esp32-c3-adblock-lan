@@ -16,8 +16,8 @@ class File {
 struct FakeFS {
   std::map<std::string,std::string> files;size_t capacity=0x150000;
   bool failRename=false,shortWrite=false,bufferedSize=false;std::string failRenameTarget;
-  bool failInfo=false;size_t infoCalls=0;
-  bool exists(const String& p){return files.count(p.value);}
+  bool failInfo=false;size_t infoCalls=0,sourceProbes=0;
+  bool exists(const String& p){if(p.endsWith(".src"))++sourceProbes;return files.count(p.value);}
   File open(const String& p,const char* mode="r"){if(p=="/")return File(this,"/",true);if(mode[0]=='w')files[p.value]="";if(!exists(p))return File();return File(this,p.value);}
   bool remove(const String& p){return files.erase(p.value)>0;}
   bool rename(const String& from,const String& to){if(failRename||to.value==failRenameTarget||!exists(from))return false;files[to.value]=files[from.value];files.erase(from.value);return true;}

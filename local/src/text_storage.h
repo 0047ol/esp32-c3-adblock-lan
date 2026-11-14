@@ -1,6 +1,7 @@
 #pragma once
 #include <Arduino.h>
 #include <LittleFS.h>
+#include "filesystem_space.h"
 
 // Shared checked replacement for small configuration and JSON files.
 namespace TextStorage {
@@ -18,8 +19,7 @@ inline bool same(const String& filename,const String& text){
 inline bool replace(const String& filename,const String& text){
   if(!filename.length()||filename[0]!='/')return false;
   if(same(filename,text))return true;
-  size_t total=LittleFS.totalBytes(),used=LittleFS.usedBytes();
-  if(total<used||total-used<text.length()+8192)return false;
+  if(!FilesystemSpace::available(text.length()))return false;
   String temp=filename+".tmp";
   if(temp.length()!=filename.length()+4||!temp.endsWith(".tmp"))return false;
   File file=LittleFS.open(temp,"w");if(!file)return false;

@@ -9,6 +9,8 @@ function iconMarkup(name){
     power:'<path d="M12 2v10M6.3 5.7a8 8 0 1 0 11.4 0"/>',
     ban:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
     allow:'<circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/>',
+    shieldAllow:'<path d="M12 3 4.5 6v5.5c0 4.7 7.5 9.5 7.5 9.5s7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/>',
+    shieldRemove:'<path d="M12 3 4.5 6v5.5c0 4.7 7.5 9.5 7.5 9.5s7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m9.5 10 5 5m0-5-5 5"/>',
     edit:'<path d="m16 3 5 5-12 12-6 1 1-6L16 3ZM13 6l5 5"/>',
     plus:'<path d="M12 5v14M5 12h14"/>',
     download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
@@ -27,14 +29,15 @@ for(const [id,name,label] of [
   ['ruleClear','close',tr("取消选择规则")],['bulkCancel','close',tr("收起批量添加")],
   ['clientSearchToggle','search',tr("搜索客户端")],['clientSearchSubmit','search',tr("搜索客户端")],['ruleSearchSubmit','search',tr("搜索规则")],
   ['clientBan','ban',tr("批量禁用")],['clientUnban','allow',tr("批量解除禁用")],['ruleRemove','remove',tr("删除所选")],
+  ['clientWhitelist','shieldAllow',tr("批量加白")],
+  ['clientUnwhitelist','shieldRemove',tr("批量移出白名单")],
   ['exportBin','download',tr("导出 BIN 名单")],
 
 ])setIconButton(id,name,label);
   for(const [id,panel,openLabel,closedLabel] of [
     ['clientSearchToggle','clientSearchPanel',tr("收起客户端搜索"),tr("搜索客户端")],
     ['ruleSearchToggle','ruleSearchPanel',tr("收起搜索"),tr("搜索规则")],
-    ['datasetCreateToggle','datasetCreateForm',tr("收起接口表单"),tr("新建接口")],
-  ]){const button=document.getElementById(id),target=document.getElementById(panel);if(button&&target)setIconButton(id,target.hidden?(id==='datasetCreateToggle'?'plus':'search'):'close',target.hidden?closedLabel:openLabel);}
+  ]){const button=document.getElementById(id),target=document.getElementById(panel);if(button&&target)setIconButton(id,target.hidden?'search':'close',target.hidden?closedLabel:openLabel);}
 }
 renderIconLabels();
 window.addEventListener('c3-languagechange',renderIconLabels);

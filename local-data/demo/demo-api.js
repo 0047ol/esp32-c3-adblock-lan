@@ -61,7 +61,7 @@
   function updatePublic(domains){updateHashes(hashesFromNames(domains));}
   function stats(){return {
     ...structuredClone(state),datasets:undefined,publicHashes:undefined,
-    ip:'192.0.2.20',mac:'02:00:00:00:00:20',version:'2026.11.10-demo.4',blocked:1750,allowed:7162,domains:state.publicHashes.length,
+    ip:'192.0.2.20',mac:'02:00:00:00:00:20',version:'2026.11.14-demo.2',blocked:1750,allowed:7162,domains:state.publicHashes.length,
     heap:172160,heapTotal:253636,heapFreePct:67.9,heapMin:160000,heapLargest:147444,
     cpuUsage:12.8,cpuMHz:160,cpuCores:1,fsUsed:126976,fsTotal:1376256,dnsQps:8.2,dnsPending:1,dnsCapacity:8,sampleMs:1000,
     rssi:-62,temp:48.5,uptimeSeconds:7200+Math.floor((Date.now()-start)/1000),defcreds:false,
@@ -239,7 +239,7 @@
         if(next.filter(c=>c.banned).length>32||next.filter(c=>c.whitelisted).length>32)return text('每类设备状态最多 32 台，本次未更改。',409);
         state.clients=next;
         const labels={ban:'禁用',unban:'解除禁用',whitelist:'加入白名单',unwhitelist:'移出白名单'};
-        return text('演示：已'+labels[action]+' '+ips.length+' 台设备。');
+        return text(tr('设备访问状态已保存。'));
       }
       if(path==='/api/rules/batch'&&method==='POST'){
         const domains=[...new Set(bodyLines(options).map(normalize))],action=headers.get('X-Batch-Action')||query.get('action');

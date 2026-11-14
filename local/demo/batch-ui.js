@@ -17,12 +17,18 @@ function selectionControls(prefix,rows,selected,key,unit){
 }
 function renderClientRows(){
   const rows=visibleClients();
-  ui('ct').tBodies[0].innerHTML=rows.map(c=>`<tr class="${batchState.clientSelected.has(c.ip)?'selected':''}"><td class=check-cell><input type=checkbox data-client="${esc(c.ip)}${tr("\" aria-label=\"选择客户端 ")}${esc(c.ip)}" ${batchState.clientSelected.has(c.ip)?'checked':''} ${batchState.busy?'disabled':''}></td><td>${c.label?`<span class=client-label title="${esc(c.label)}">${esc(c.label)}</span>`:""}<span class=client-identity>${esc(c.ip)}${c.banned?tr(" <span class=\"tag client-banned\">已禁用</span>"):''}</span></td><td>${c.mac==='00:00:00:00:00:00'?tr("未知"):esc(c.mac)}</td><td class=b>${fmt(c.blocked)}</td><td class=a>${fmt(c.allowed)}</td><td><div class=client-row-actions><button class=icon-button data-client-label="${esc(c.ip)}" title="${tr('设置备注')}" aria-label="${tr('设置备注')}" ${batchState.busy?"disabled":""}>${iconMarkup("edit")}</button><button data-client-action="${c.banned?'unban':'ban'}" data-ip="${esc(c.ip)}" class="icon-button ${c.banned?'':'danger'}" title="${c.banned?tr("解除禁用"):tr("禁用设备")}" aria-label="${c.banned?tr("解除禁用"):tr("禁用设备")}" ${batchState.busy?'disabled':''}>${iconMarkup(c.banned?'allow':'ban')}</button></div></td></tr>`).join('');
+  ui('ct').tBodies[0].innerHTML=rows.map(c=>{
+    const white=!!c.whitelisted,action=c.banned?'unban':'ban',whiteAction=white?'unwhitelist':'whitelist';
+    const accessTag=c.banned?tr("<span class=\"tag client-banned\">已禁用</span>"):white?tr("<span class=\"tag client-whitelisted\">白名单</span>"):'';
+    return `<tr class="${batchState.clientSelected.has(c.ip)?'selected':''}"><td class=check-cell><input type=checkbox data-client="${esc(c.ip)}${tr("\" aria-label=\"选择客户端 ")}${esc(c.ip)}" ${batchState.clientSelected.has(c.ip)?'checked':''} ${batchState.busy?'disabled':''}></td><td>${c.label?`<span class=client-label title="${esc(c.label)}">${esc(c.label)}</span>`:""}<span class=client-identity>${esc(c.ip)}${accessTag}</span></td><td>${c.mac==='00:00:00:00:00:00'?tr("未知"):esc(c.mac)}</td><td class=b>${fmt(c.blocked)}</td><td class=a>${fmt(c.allowed)}</td><td><div class=client-row-actions><button class=icon-button data-client-label="${esc(c.ip)}" title="${tr('设置备注')}" aria-label="${tr('设置备注')}" ${batchState.busy?"disabled":""}>${iconMarkup("edit")}</button><button data-client-action="${action}" data-ip="${esc(c.ip)}" class="icon-button ${c.banned?'':'danger'}" title="${c.banned?tr("解除禁用"):tr("禁用设备")}" aria-label="${c.banned?tr("解除禁用"):tr("禁用设备")}" ${batchState.busy?'disabled':''}>${iconMarkup(c.banned?'allow':'ban')}</button><button data-client-action="${whiteAction}" data-ip="${esc(c.ip)}" class="icon-button ${white?'':'access-allow'}" title="${white?tr("移出白名单"):tr("加入白名单")}" aria-label="${white?tr("移出白名单"):tr("加入白名单")}" ${batchState.busy?'disabled':''}>${iconMarkup(white?'shieldRemove':'shieldAllow')}</button></div></td></tr>`;
+  }).join('');
   ui('clientEmpty').hidden=rows.length>0;
   ui('clientEmpty').textContent=batchState.clients.length?tr("没有匹配的客户端。"):tr("暂无客户端请求");
   selectionControls('client',rows,batchState.clientSelected,c=>c.ip,tr("台"));
   ui('clientBan').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&!c.banned);
   ui('clientUnban').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&c.banned);
+  ui('clientWhitelist').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&!c.whitelisted);
+  ui('clientUnwhitelist').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&c.whitelisted);
   ui('clientResult').textContent=tr("显示 ")+rows.length+' / '+batchState.clients.length+tr(" 台 · 最多禁用 32 个 IP");
 }
 function renderRuleRows(){
@@ -97,16 +103,18 @@ ui('clientLabelForm').addEventListener('submit',async event=>{
   catch(error){batchMessage('clientMessage',tr("备注保存失败：")+feedbackError(error),'error');}
   finally{batchControls(false);}
 });
-ui('ct').addEventListener('click',e=>{const button=e.target.closest('[data-client-action]');if(button&&!button.disabled)void batchAction('clients',button.dataset.clientAction,[button.dataset.ip],'clientMessage');});
+ui('ct').addEventListener('click',async e=>{const button=e.target.closest('[data-client-action]');if(button&&!button.disabled){const action=button.dataset.clientAction;if(action==='whitelist'&&!await PageDialog.confirm(tr("将此设备加入白名单？它的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。"),{title:tr("加入白名单"),accept:tr("加入白名单")}))return;void batchAction('clients',action,[button.dataset.ip],'clientMessage');}});
 ui('cl').addEventListener('change',e=>{if(e.target.dataset.rule){changeSelection(batchState.ruleSelected,e.target.dataset.rule,e.target.checked);renderRuleRows();}});
 ui('cl').addEventListener('click',e=>{const button=e.target.closest('[data-rule-remove]');if(button&&!button.disabled)void batchAction('rules','remove',[button.dataset.ruleRemove],'ruleMessage',()=>batchState.ruleSelected.delete(button.dataset.ruleRemove));});
-for(const action of ['ban','unban'])ui(action==='ban'?'clientBan':'clientUnban').addEventListener('click',()=>{
-  const items=batchState.clients.filter(c=>batchState.clientSelected.has(c.ip)&&c.banned!==(action==='ban')).map(c=>c.ip);
+for(const action of ['ban','unban','whitelist','unwhitelist'])ui(({ban:'clientBan',unban:'clientUnban',whitelist:'clientWhitelist',unwhitelist:'clientUnwhitelist'})[action]).addEventListener('click',async()=>{
+  const flag=action==='ban'||action==='unban'?'banned':'whitelisted',enable=action==='ban'||action==='whitelist';
+  const items=batchState.clients.filter(c=>batchState.clientSelected.has(c.ip)&&!!c[flag]!==enable).map(c=>c.ip);
   if(!items.length)return;
-  if(action==='ban'&&!confirm(tr("禁用所选 ")+items.length+tr(" 台设备的 DNS 请求？关闭广告拦截时此禁用不执行。")))return;
+  if(action==='ban'&&!await PageDialog.confirm(tr("禁用所选 ")+items.length+tr(" 台设备的 DNS 请求？关闭广告拦截时此禁用不执行。"),{title:tr("批量禁用设备"),accept:tr("禁用设备"),danger:true}))return;
+  if(action==='whitelist'&&!await PageDialog.confirm(tr("将所选 ")+items.length+tr(" 台设备加入白名单？它们的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。"),{title:tr("批量加入白名单"),accept:tr("加入白名单")}))return;
   void batchAction('clients',action,items,'clientMessage',()=>batchState.clientSelected.clear());
 });
-ui('ruleRemove').addEventListener('click',()=>{const items=[...batchState.ruleSelected];if(items.length&&confirm(tr("删除所选 ")+items.length+tr(" 条自定义规则？")))void batchAction('rules','remove',items,'ruleMessage',()=>batchState.ruleSelected.clear());});
+ui('ruleRemove').addEventListener('click',async()=>{const items=[...batchState.ruleSelected];if(items.length&&await PageDialog.confirm(tr("删除所选 ")+items.length+tr(" 条自定义规则？"),{title:tr("删除自定义规则"),accept:tr("删除所选"),danger:true}))void batchAction('rules','remove',items,'ruleMessage',()=>batchState.ruleSelected.clear());});
 function showBulkEditor(open){ui('bulkEditor').hidden=!open;ui('bulkToggle').setAttribute('aria-expanded',String(open));if(open)ui('bulkDomains').focus();}
 ui('bulkToggle').addEventListener('click',()=>showBulkEditor(ui('bulkEditor').hidden));
 ui('bulkCancel').addEventListener('click',()=>showBulkEditor(false));

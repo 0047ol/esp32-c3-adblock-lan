@@ -220,7 +220,6 @@ footer>span:last-child{margin-left:auto;text-align:right}
   .block-title{gap:5px 8px}.block-badge{font-size:10px}
   #blockhint{grid-column:1/-1;grid-row:2;font-size:11px;line-height:1.75;margin:0}
   .blockbar button{grid-column:3;grid-row:1;width:auto;margin:0;flex:none;min-height:36px;padding:7px 9px;white-space:nowrap;font-size:12px}
-  .json-actions button{flex:0 0 auto;min-height:36px}
   .card-heading{gap:6px}.card-heading .source-tag{font-size:10px;padding:2px 5px}
   .card-heading h2{font-size:13px}
   .card-help summary{width:26px;height:30px}
@@ -259,6 +258,28 @@ html[lang=en] .block-copy b{font-size:20px}
 /* English telemetry labels must wrap inside their four-column mobile row. */
 @media(max-width:520px){html[lang=en] .detail:not(:last-child) .l{white-space:normal;overflow-wrap:anywhere;min-height:30px;line-height:15px}}
 
+</style><style>
+.client-whitelisted{color:var(--green)}
+.client-row-actions .access-allow{color:var(--green);border-color:var(--green)}
+#clientBatchToolbar{flex-wrap:nowrap;gap:6px}
+@media(max-width:520px){#clientBatchToolbar .selection-info{font-size:11px;white-space:nowrap}}
+#ct{min-width:630px}
+#ct th:last-child,#ct td:last-child{width:112px;min-width:112px}
+.client-row-actions{gap:4px}
+
+</style><style>
+.header-status{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+#logoutButton{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px}
+.dialog-open{overflow:hidden}
+.dialog-layer{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgb(0 0 0 / .58);backdrop-filter:blur(3px);overscroll-behavior:contain}
+.dialog-card{width:min(100%,440px);max-height:calc(100dvh - 40px);overflow-y:auto;padding:22px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 60px #0005}
+.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dialog-heading h2{margin:0;font-size:16px}.dialog-heading .icon-button{flex:none}
+#dialogMessage{margin:16px 0 24px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.85}
+.dialog-actions{display:flex;justify-content:flex-end;gap:10px}.dialog-actions button{min-height:38px;min-width:72px}
+#dialogFields label{display:block;margin:0 0 18px;font-size:12px;color:var(--muted)}#dialogFields input{display:block;width:100%;min-height:38px;margin-top:8px;box-sizing:border-box}#dialogValidation{color:var(--red);margin:0 0 16px}
+@media(max-width:520px){.header-status{gap:7px;flex-direction:column;align-items:flex-end}#logoutButton{min-height:30px;padding:4px 8px;font-size:11px}.dialog-layer{padding:16px}.dialog-card{padding:18px}}
+
 </style><script>
 /* Follow the operating system; no saved preference or device configuration. */
 (() => {
@@ -270,9 +291,9 @@ html[lang=en] .block-copy b{font-size:20px}
   else preference.addListener(render);
 })();
 
-</script></head><body>
+</script><script>if(new URLSearchParams(location.search).get("login")==="1")document.documentElement.dataset.loginPreview="locked";</script></head><body>
 <aside class=demo-banner><div class=demo-inner><strong>界面 Demo · 模拟数据</strong><span>保留 BIN 哈希存储。操作仅在本页演示，不连接开发板；刷新可还原。</span><button id=demoReset>恢复示例</button></div></aside>
-<header><div class=header-inner><div class=brand><span class=brand-icon aria-hidden=true><svg width=23 height=23 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></span><div><h1>C3 AdBlock</h1><p class="subtitle mono"><span class=device-identity>MAC <span id=deviceMac>—</span></span><span class=device-identity>IP <span id=host>—</span></span></p></div></div><div class=header-status><button type=button id=languageToggle data-language-toggle>English</button><span class=status id=connection data-state=waiting>正在连接</span></div></div></header><main class=wrap>
+<header><div class=header-inner><div class=brand><span class=brand-icon aria-hidden=true><svg width=23 height=23 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></span><div><h1>C3 AdBlock</h1><p class="subtitle mono"><span class=device-identity>MAC <span id=deviceMac>—</span></span><span class=device-identity>IP <span id=host>—</span></span></p></div></div><div class=header-status><button type=button id=languageToggle data-language-toggle>English</button><span class=status id=connection data-state=waiting>正在连接</span><button id=logoutButton type=button title=退出登录>退出登录</button></div></div></header><main class=wrap>
 <div id=notice role=status aria-live=polite hidden></div>
 <div id=credwarn>
 ⚠️ <b>正在使用示例密码。</b> <code>secrets.h</code> 中的 WEB_PASS 或 OTA_PASS 尚未修改，仍是公开的占位文字。设备可以正常运行；请在正式使用前设置自己的密码并重新烧录。Wi-Fi 可通过配网页面设置。
@@ -283,10 +304,10 @@ html[lang=en] .block-copy b{font-size:20px}
 <div id=blockMessage class=message role=status aria-live=polite></div>
 <div class=cards id=sys></div>
 <section id=hardwareSection aria-labelledby=hardware-title><div class=section-title><h2 id=hardware-title title="CPU 为采样估算；内存百分比以可分配堆为基准。" tabindex=0>硬件运行状态</h2><span class=health id=health data-level=unknown>等待采样</span></div><div class=hardware id=hardware></div><div class=details id=details></div></section>
-<div class=client-rule-grid><section class=panel><div class="public-head rule-head"><h2>客户端设备</h2><button id=clientSearchToggle aria-expanded=false aria-controls=clientSearchPanel>搜索客户端</button></div><p class=hint>显示本次启动的 DNS 请求及已禁用 IP。MAC 未获取时显示“未知”；关闭拦截时设备禁用也停止执行。</p>
+<div class=client-rule-grid><section class=panel><div class="public-head rule-head"><h2>客户端设备</h2><button id=clientSearchToggle aria-expanded=false aria-controls=clientSearchPanel>搜索客户端</button></div><p class=hint>白名单设备的 DNS 查询仍经开发板，但跳过所有域名过滤；禁用设备则拦截全部 DNS 查询。每类最多 32 台。</p>
 <form id=clientLabelForm class=client-label-form hidden><label for=clientLabel class=client-label-heading><span>客户端备注</span><span id=clientLabelIdentity class=mono></span></label><input id=clientLabel maxlength=24 placeholder="最多 24 字，留空清除" aria-label=客户端备注><div class=toolbar><button class=primary id=clientLabelSave type=submit>保存备注</button><button id=clientLabelCancel type=button>取消</button></div></form>
 <form id=clientSearchPanel class=rule-search role=search hidden><input id=clientSearch type=search placeholder="搜索备注、IP 或 MAC" aria-label="搜索客户端备注、IP 或 MAC"><button id=clientSearchSubmit type=submit>搜索客户端</button></form>
-<div id=clientBatchToolbar class=batch-toolbar hidden><span id=clientSelection class=selection-info>已选 0 台</span><button id=clientBan class=danger disabled>批量禁用</button><button id=clientUnban disabled>批量解除禁用</button><button id=clientClear disabled>取消选择</button></div>
+<div id=clientBatchToolbar class=batch-toolbar hidden><span id=clientSelection class=selection-info>已选 0 台</span><button id=clientBan class=danger disabled>批量禁用</button><button id=clientUnban disabled>批量解除禁用</button><button id=clientWhitelist disabled>批量加白</button><button id=clientUnwhitelist disabled>批量移出白名单</button><button id=clientClear disabled>取消选择</button></div>
 <div id=clientMessage class=batch-message role=status aria-live=polite></div><div class=list-region><div id=clientListWrap class="table-wrap table-scroll" tabindex=0 role=region aria-label=客户端设备列表><table id=ct><thead><tr><th class=check-cell><input id=clientAll type=checkbox aria-label=全选筛选结果 title=全选筛选结果></th><th>客户端 IP</th><th>MAC 地址</th><th>已拦截</th><th>已放行</th><th>操作</th></tr></thead><tbody></tbody></table></div><p id=clientEmpty class=list-empty role=status hidden></p></div><p id=clientResult class=table-note></p></section>
 <section class=panel><div class="public-head rule-head"><h2>自定义拦截域名</h2><button id=ruleSearchToggle aria-expanded=false aria-controls=ruleSearchPanel>搜索规则</button></div>
 <div class="form-row rule-add"><input id=dom placeholder="example.com 或 *.example.com" aria-label=拦截域名 maxlength=255><button id=addRule class=primary onclick=addDom()>添加规则</button><button id=bulkToggle aria-expanded=false aria-controls=bulkEditor>批量添加</button></div>
@@ -307,7 +328,7 @@ html[lang=en] .block-copy b{font-size:20px}
 <div class=update-form><label class="field update-url">下载地址<input id=uurl placeholder="输入 HTTP/HTTPS 名单地址" maxlength=1024></label><label class=field>源格式<select id=ufmt title="TXT / hosts / JSON 会转换为 BIN；无 .bin 后缀的二进制接口请选择 BIN。"><option value=auto>自动识别</option><option value=bin>BIN</option><option value=txt>TXT / hosts</option><option value=json>JSON</option></select></label><label class=field>JSON 字段路径<input id=upath maxlength=127 placeholder="自动 / data.domains" title="自动查找 domains、rules、list、data 数组；其他结构填写路径，如 data.domains。"></label><fieldset class=interval-field title="总计 1 秒至 720 小时；时 0–720，分和秒 0–59，均为整数。"><legend>更新间隔 <span>1 秒至 720 小时</span></legend><div class=interval-inputs><label><input id=uiv type=number min=0 max=720 step=1 value=24 inputmode=numeric aria-label=更新间隔小时><span>时</span></label><label><input id=uim type=number min=0 max=59 step=1 value=0 inputmode=numeric aria-label=更新间隔分钟><span>分</span></label><label><input id=uis type=number min=0 max=59 step=1 value=0 inputmode=numeric aria-label=更新间隔秒><span>秒</span></label></div></fieldset></div>
 <div class=list-reference><div class=reference-row><span>JSON 结构</span><p class=list-guide>域名数组或 domains / rules / list / data；嵌套结构填写字段路径。</p></div><div class=reference-row><span>名单处理</span><p class=list-guide>TXT / hosts / JSON 下载后转 BIN，BIN 校验后使用；下载、转换或保存失败均保留原名单。</p></div></div>
 <div class=update-status>最近状态 <span id=ustat>&mdash;</span></div>
-</div><div id=upmsg class=message role=status aria-live=polite></div><div class="toolbar card-actions"><button id=clearPublic class=danger onclick="if(confirm('清空公共名单？自定义规则将保留。'+(savedUpdate.url?'当前自动更新仍会重新下载名单。':'')))clearList()">清空公共名单</button><button id=uploadSubmit type=submit form=upf class=primary>保存名单</button><button id=saveUpdate class=primary onclick=saveUpd() hidden>保存并更新</button></div></section>
+</div><div id=upmsg class=message role=status aria-live=polite></div><div class="toolbar card-actions"><button id=clearPublic class=danger onclick="confirmClearList()">清空公共名单</button><button id=uploadSubmit type=submit form=upf class=primary>保存名单</button><button id=saveUpdate class=primary onclick=saveUpd() hidden>保存并更新</button></div></section>
 <section class=panel id=publicCheck><div class=public-head><div class=card-heading><h2>公共名单检测</h2></div></div>
 <p class=list-notice>上传与自动更新以最后一次成功导入为准，不合并；自定义规则独立生效。</p>
 <p class=hint id=publicSummary>仅保存哈希，不保存域名明文。</p>
@@ -318,13 +339,13 @@ html[lang=en] .block-copy b{font-size:20px}
 <form id=fwf><div class=file-row><input type=file id=fwb accept=.bin aria-label="选择固件文件"><button>更新固件</button></div><div id=fwmsg class=message role=status></div></form>
 <p class=hint>上传 <code>firmware.bin</code>，校验成功后自动重启。使用当前网页管理账号认证。</p></section><section class=panel>
 <h2>Wi-Fi 设置</h2>
-<p class=hint>清除已保存的 Wi-Fi 后设备会重启，连接 C3-AdBlock 热点重新设置网络。</p><div class=toolbar><button id=forgetWifiButton class=danger onclick="if(confirm('确定清除已保存的 Wi-Fi，并重启进入配网页面吗？'))forgetWifi()">清除 Wi-Fi 并重新配网</button></div><div id=wifiMessage class=message role=status aria-live=polite></div></section></div>
+<p class=hint>清除已保存的 Wi-Fi 后设备会重启，连接 C3-AdBlock 热点重新设置网络。</p><div class=toolbar><button id=forgetWifiButton class=danger onclick="confirmForgetWifi()">清除 Wi-Fi 并重新配网</button></div><div id=wifiMessage class=message role=status aria-live=polite></div></section></div>
 <footer><span>C3 AdBlock · DNS</span><span>当前版本 <span class=mono id=currentVersion>—</span></span></footer>
 </main><script>
 /* UI-only localization. Never translate user data or persist device settings. */
 'use strict';
 const I18n=(()=>{
-  const EN={"aria-valuetext=\"暂无数据\"":"aria-valuetext=\"No data\""," 天 ":" d "," 小时 ":" h "," 分 ":" m "," 秒":" s"," 核":" core(s)","CPU 占用":"CPU usage","采样估算":"Estimated","最近 ":"Task load over "," 秒的任务占用":" s","等待首次采样":"Waiting for first sample","可用内存":"Free memory","可分配堆":"Allocatable heap","最低 ":"Minimum "," · 最大连续块 ":" · Largest block ","存储占用":"Storage usage","存放 JSON、名单和配置":"JSON, blocklist and configuration storage","DNS 请求速率":"DNS query rate"," 次/s":" queries/s","待处理查询":"Pending queries","Wi-Fi 信号":"Wi-Fi signal","芯片温度":"Chip temperature","运行时间":"Uptime","内存紧张":"Low memory","负载偏高":"High load","等待 CPU 采样":"Waiting for CPU sample","运行平稳":"Running normally","正在":"Switching filtering: ","开启":"on","关闭":"off","拦截…":"…","拦截已":"Filtering: ","，设置已保存。":"; setting saved.","切换失败：":"Switch failed: ","未知":"Unknown","设备在线":"Device online","广告拦截已开启":"Filtering enabled","广告拦截已关闭":"Filtering disabled","正在保护":"Protecting","全部放行":"Allowing all","域名规则与客户端禁用生效。状态保存，重启后继续生效。":"Domain rules and client bans are active. This setting survives a restart.","域名拦截与客户端禁用均停止执行，DNS 正常转发。状态保存，重启后仍保持关闭。":"Domain filtering and client bans are inactive. DNS forwarding continues. This setting survives a restart.","关闭拦截":"Disable filtering","开启拦截":"Enable filtering","累计拦截":"Blocked queries","累计放行":"Allowed queries","公共名单规则":"Public blocklist rules","客户端设备":"Client devices","连接异常":"Connection error","读取状态失败：":"Unable to read status: ","请先填写域名，如 example.com 或 *.example.com。":"Enter a domain such as example.com or *.example.com first.","正在添加规则…":"Adding rule…","添加成功：":"Added: ","添加结果未确认，请重新连接核对规则列表。":"Result unknown. Reconnect and check the rule list.","添加失败：":"Add failed: ","小时":"h","分":"m","秒":"s","当前来源：自动更新，每 ":"Current source: automatic update, every ","更新一次。":".","当前来源：上传名单，自动更新已关闭。":"Current source: uploaded list. Automatic updates are off."," 使用上传来源将先关闭自动更新。":" Uploading first disables automatic updates."," 填写地址，保存并更新后启用。":" Enter a URL, then save and update to enable this source."," 成功导入替换公共名单，不合并；自定义规则独立保留。":" A successful import replaces the public blocklist; lists are not merged. Custom rules remain independent.","更新间隔需为整数：时 0–720，分和秒 0–59，总计 1 秒至 720 小时。":"Use whole numbers: hours 0–720, minutes and seconds 0–59; total interval 1 second to 720 hours.","请填写有效的 HTTP/HTTPS 下载地址。":"Enter a valid HTTP/HTTPS download URL.","保存并更新会启用此自动更新源，立即下载并替换当前公共名单，不会合并；后续每次成功下载都会替换公共名单。TXT / hosts / JSON 会转换为 BIN，自定义规则保留。继续？":"Save these settings and download now? Each successful download replaces the public blocklist rather than merging it. TXT / hosts / JSON is converted to BIN. Custom rules are retained.","正在保存自动更新设置…":"Saving automatic update settings…","设置已保存，正在下载并转换名单…":"Settings saved. Downloading and converting the list…","✓ 设置已保存，名单已更新。":"✓ Settings saved and blocklist updated.","请求中断，设置或名单的更新结果未确认，请重新连接后核对。":"Request interrupted. Reconnect and check whether the settings or blocklist were updated.","设置已保存，自动更新已启用；本次更新失败，原名单保留。":"Settings saved and automatic updates enabled. This download failed; the previous blocklist is retained.","设置保存失败，原来源和名单保留。":"Settings could not be saved. The previous source and blocklist are retained.","正在清空公共名单…":"Clearing the public blocklist…","公共名单已清空，自定义规则保留。":"Public blocklist cleared. Custom rules are retained.","自动更新仍会按设置重新下载。":"Automatic updates will still download the list on schedule.","清空失败：":"Clear failed: ","正在清除 Wi-Fi 设置…":"Clearing Wi-Fi settings…","清除失败或结果未确认：":"Clear failed or result unknown: ","请先选择 firmware.bin 固件文件。":"Select a firmware.bin file first.","固件文件为空，请重新选择。":"Firmware file is empty. Select another file.","正在写入固件 ":"Writing firmware: ","✓ 更新成功，正在重启，请约 15 秒后重新连接。":"✓ Update complete. Restarting; reconnect in about 15 seconds.","固件更新失败或结果未确认：":"Firmware update failed or result unknown: "," 若设备已重启，请重新连接并核对版本。":" If the device restarted, reconnect and check its version.","请先选择要保存的名单文件。":"Select a blocklist file first.","请选择非空且不超过 8 MiB 的名单文件。":"Select a nonempty blocklist file no larger than 8 MiB.","上传 ":"Uploading "," 将替换当前公共名单，不会合并，自定义规则保留。":" replaces the public blocklist without merging. Custom rules are retained.","使用上传来源会先关闭自动更新；即使上传失败，原名单仍保留，自动更新保持关闭。":"Uploading first disables automatic updates. If the upload fails, the previous blocklist is retained and automatic updates remain off.","继续上传？":"Continue uploading?","正在关闭自动更新…":"Disabling automatic updates…","正在上传并保存 ":"Uploading and saving: ","✓ 名单保存成功。":"✓ Blocklist saved."," 自动更新已关闭。":" Automatic updates are off.","请求中断，名单保存结果未确认，请重新连接后核对。":"Request interrupted. Reconnect and check whether the blocklist was saved.","自动更新已关闭；上传失败，原名单保留。":"Automatic updates are off. Upload failed; the previous blocklist is retained.","操作失败，原名单保留。":"Operation failed. The previous blocklist is retained.","已选 ":"Selected: ","（当前筛选外 ":" (outside current filter: "," <span class=\"tag client-banned\">已禁用<\/span>":" <span class=\"tag client-banned\">Banned<\/span>","解除禁用":"Unban device","禁用设备":"Ban device","\" aria-label=\"选择客户端 ":"\" aria-label=\"Select client ","没有匹配的客户端。":"No matching clients.","暂无客户端请求":"No client queries yet","台":"device(s)","显示 ":"Showing "," 台 · 最多禁用 32 个 IP":" devices · Maximum 32 banned IPs","\" aria-label=\"选择规则 ":"\" aria-label=\"Select rule ","\" title=\"移除规则 ":"\" title=\"Remove rule ","\" aria-label=\"移除规则 ":"\" aria-label=\"Remove rule ","没有匹配的自定义规则。":"No matching custom rules.","暂无自定义规则":"No custom rules yet","条":"rule(s)"," 条规则 · ":" rules · "," · 不保存域名明文。":" · Domain names are not stored in plain text.","公共名单已更新，请重新检测。":"Public blocklist updated. Check the domain again.","正在处理 ":"Processing "," 项…":" item(s)…","操作结果未确认，请重新连接后核对。":"Result unknown. Reconnect and check the current state.","操作失败：":"Operation failed: ","收起客户端搜索":"Close client search","搜索客户端":"Search clients","收起搜索":"Close search","搜索规则":"Search rules","正在保存备注…":"Saving client name…","备注已保存。":"Client name saved.","备注保存失败：":"Unable to save client name: ","禁用所选 ":"Ban DNS queries from the selected "," 台设备的 DNS 请求？关闭广告拦截时此禁用不执行。":" device(s)? This ban is inactive while filtering is disabled.","删除所选 ":"Delete the selected "," 条自定义规则？":" custom rule(s)?","请先填写域名，每行一条。":"Enter domains first, one per line.","请先填写要检测的完整域名。":"Enter the complete domain to check first.","正在检测公共名单哈希…":"Checking public blocklist hashes…","命中公共名单，匹配候选规则 ":"Public blocklist match; candidate rule: ","未命中公共名单":"No public blocklist match","当前拦截已关闭；这里只报告名单匹配。":"Filtering is currently disabled; this only reports a blocklist match.","检测失败：":"Check failed: ","点击检测按钮查询，不会自动发送逐字搜索请求。":"Click Check to query. Typing does not send requests.","正在读取 BIN 名单…":"Reading the BIN blocklist…","公共名单为空，暂无可导出的 BIN。":"The public blocklist is empty; there is no BIN to export.","已发起 BIN 下载，请在浏览器中查看下载结果。":"BIN download started. Check your browser downloads.","导出失败：":"Export failed: ","请求超时，请检查连接后重试。":"Request timed out. Check the connection and try again.","网络连接失败，请检查设备是否在线。":"Network request failed. Check that the device is online.","取消选择客户端":"Clear client selection","取消选择规则":"Clear rule selection","收起批量添加":"Hide bulk entry","批量禁用":"Ban selected devices","批量解除禁用":"Unban selected devices","删除所选":"Delete selected","导出 BIN 名单":"Export BIN blocklist","清空公共名单？自定义规则将保留。":"Clear the public blocklist? Custom rules will be retained.","当前自动更新仍会重新下载名单。":"Automatic updates will still download the list again.","确定清除已保存的 Wi-Fi，并重启进入配网页面吗？":"Clear saved Wi-Fi settings and restart in setup mode?","<span class=\"tag client-banned\">已禁用<\/span>":"<span class=\"tag client-banned\">Banned<\/span>"," 字节":" bytes","保存并更新":"Save and update","尚未更新":"Not updated yet","已启用":"Enabled","启用":"Enable","收起接口表单":"Close endpoint form","新建接口":"New endpoint","删除":"Delete","请填写有效 HTTP / HTTPS 地址":"Enter a valid HTTP / HTTPS URL","更新间隔为 1 秒至 720 小时":"The update interval must be 1 second to 720 hours","确定":"Confirm","取消":"Cancel","信号良好":"Good signal","信号一般":"Fair signal","信号较弱":"Weak signal","暂无信号数据":"No signal data","温度正常":"Normal temperature","温度偏高":"Warm","温度较高":"Hot","暂无温度数据":"No temperature data","存储空间不足。":"Not enough storage space.","存储暂不可用。":"Storage is temporarily unavailable.","可用内存不足。":"Not enough free memory.","域名规则无效。":"Invalid domain rule.","请至少填写或选择一项。":"Enter or select at least one item.","替换公共名单":"Replace public blocklist","清除 Wi-Fi":"Clear Wi-Fi","请填写有效 HTTP / HTTPS 地址。":"Enter a valid HTTP / HTTPS URL.","1 秒至 720 小时":"1 second to 720 hours","BIN、TXT / hosts、JSON。文本名单自动转 BIN，失败保留原名单；转换需临时空间。":"BIN, TXT / hosts or JSON. Text lists are converted to BIN and require temporary space. Failure retains the previous list.","C3 AdBlock 管理":"C3 AdBlock · Dashboard","CPU 为采样估算；内存百分比以可分配堆为基准。":"CPU load is a sampled estimate. Memory percentage uses the allocatable heap.","JSON 字段路径":"JSON field path","JSON 支持域名数组或 domains / rules / list / data，其他结构指定字段路径，如 data.domains。自动更新为 1 秒至 720 小时，通常按小时设置；不支持 gzip 响应。无 .bin 后缀的二进制接口请选择 BIN。":"JSON accepts a domain array or domains / rules / list / data. Specify a field path for nested data, such as data.domains. Update interval: 1 second to 720 hours; hourly updates are recommended. Gzip responses are unsupported. Select BIN for binary URLs without a .bin suffix.","JSON 示例":"JSON example","JSON 结构":"JSON structure","MAC 地址":"MAC address","TXT / hosts / JSON 下载后转 BIN，BIN 校验后使用；下载、转换或保存失败均保留原名单。":"Downloaded TXT / hosts / JSON is converted to BIN. BIN is validated before use. Download, conversion or save failures retain the previous blocklist.","TXT / hosts / JSON 会转换为 BIN；无 .bin 后缀的二进制接口请选择 BIN。":"TXT / hosts / JSON is converted to BIN. Select BIN for binary URLs without a .bin suffix.","TXT / hosts / JSON 转换、排序去重为 BIN，只保存每条 5 字节哈希，不保留源文件。BIN 校验后使用。源文件最多 8 MiB，转换需要临时存储空间；空名单、格式错误或保存失败保留原名单。":"TXT / hosts / JSON is sorted, deduplicated and converted to BIN. Only 5-byte hashes are retained; the source file is removed. BIN is validated before use. Source limit: 8 MiB. Conversion needs temporary space. Empty or invalid lists and save failures retain the previous list.","Wi-Fi 设置":"Wi-Fi settings","example.com 或 *.example.com":"example.com or *.example.com","上传":"Upload","上传与自动更新二选一。切换选项只展开表单，提交后才应用；使用上传来源会关闭自动更新，原公共名单保留到新名单导入成功。":"Choose upload or automatic updates. Selecting a source only opens its form; submit to apply it. Uploading disables automatic updates. The previous public blocklist is retained until a new import succeeds.","上传与自动更新二选一；替换公共名单，不合并，自定义规则独立保留。":"Choose upload or automatic updates. Imports replace the public blocklist without merging. Custom rules remain independent.","上传与自动更新以最后一次成功导入为准，不合并；自定义规则独立生效。":"The last successful upload or download replaces the public blocklist. Sources are not merged. Custom rules apply independently.","上传名单":"Upload list","下载地址":"Download URL","中的 WEB_PASS 或 OTA_PASS 尚未修改，仍是公开的占位文字。设备可以正常运行；请在正式使用前设置自己的密码并重新烧录。Wi-Fi 可通过配网页面设置。":"still contains a public placeholder for WEB_PASS or OTA_PASS. Set your own passwords and rebuild before regular use. Wi-Fi can be configured through the setup page.","也支持直接使用域名数组。":"A plain domain array is also supported.","仅保存哈希，不保存域名明文。":"Only hashes are stored, not plain-text domain names.","仅拦截各级子域名。最多 200 条，保存立即生效。自定义规则独立保存，与公共名单共同生效；上传和自动更新不会覆盖这些规则。":"matches subdomains only. Up to 200 rules, active immediately after saving. Custom rules are stored separately and apply alongside the public blocklist. Uploads and automatic updates do not overwrite them.","仅检测公共名单命中，不代表最终拦截结果。":"Checks the public blocklist only, not the final filtering decision.","保存备注":"Save name","保留 BIN 哈希存储。操作仅在本页演示，不连接开发板；刷新可还原。":"Compact BIN hash storage is preserved. This demo uses simulated data without connecting to a device. Reload to reset.","全选筛选结果":"Select all matching rows","公共名单检测":"Public blocklist check","取消选择":"Clear selection","名单处理":"List processing","名单文件":"Blocklist file","名单来源":"Blocklist source","名单来源与格式说明":"Blocklist sources and formats","固件在线更新（OTA）":"Firmware update (OTA)","域名数组或 domains / rules / list / data；嵌套结构填写字段路径。":"Domain array or domains / rules / list / data. Specify a field path for nested data.","域名规则":"Domain rule","客户端 IP":"Client IP","客户端备注":"Client name","客户端设备列表":"Client device list","密码":"Password","已拦截":"Blocked","已放行":"Allowed","已选 0 台":"Selected: 0 devices","已选 0 条":"Selected: 0 rules","广告拦截":"DNS filtering","当前版本":"Version","总计 1 秒至 720 小时；时 0–720，分和秒 0–59，均为整数。":"Total interval: 1 second to 720 hours. Whole numbers only: hours 0–720, minutes and seconds 0–59.","恢复示例":"Reset demo","批量域名":"Bulk domain entry","批量添加":"Add in bulk","拦截主域名及所有子域名；":"matches the base domain and all subdomains;","拦截列表":"Public blocklist","拦截域名":"Block domain","搜索备注、IP 或 MAC":"Search name, IP or MAC","搜索客户端备注、IP 或 MAC":"Search client name, IP or MAC","搜索自定义域名":"Search custom domains","操作":"Actions","支持格式":"Supported formats","收起":"Hide","时":"h","显示本次启动的 DNS 请求及已禁用 IP。MAC 未获取时显示“未知”；关闭拦截时设备禁用也停止执行。":"Shows DNS clients since startup and banned IPs. Unavailable MAC addresses appear as Unknown. Client bans are inactive while filtering is disabled.","更新固件":"Update firmware","更新间隔":"Update interval","更新间隔分钟":"Update interval: minutes","更新间隔小时":"Update interval: hours","更新间隔秒":"Update interval: seconds","最多 24 字，留空清除":"Up to 24 characters; leave blank to clear","最大 8 MiB":"Maximum 8 MiB","最近状态":"Latest status","检测完整域名":"Complete domain to check","检测是否命中":"Check domain","正在使用示例密码。":"Example passwords are still in use.","正在连接":"Connecting","每行一条规则":"One rule per line","添加规则":"Add rule","添加这些规则":"Add these rules","清除 Wi-Fi 并重新配网":"Clear Wi-Fi and restart setup","清除已保存的 Wi-Fi 后设备会重启，连接 C3-AdBlock 热点重新设置网络。":"Clearing saved Wi-Fi restarts the device. Connect to its C3-AdBlock hotspot to set up the network again.","源格式":"Source format","界面 Demo · 模拟数据":"UI demo · Simulated data","硬件运行状态":"Hardware status","等待采样":"Waiting for sample","自动 / data.domains":"Auto / data.domains","自动去重；若包含无效域名或超过总计 200 条，本次不写入。支持 *.example.com。":"Duplicates are removed. Invalid domains or a total over 200 rules reject the entire change. Supports *.example.com.","自动更新":"Automatic update","自动查找 domains、rules、list、data 数组；其他结构填写路径，如 data.domains。":"Automatically finds domains, rules, list or data arrays. Specify a field path for other structures, such as data.domains.","自动识别":"Auto detect","自定义拦截域名":"Custom domain rules","自定义规则列表":"Custom rule list","输入 HTTP/HTTPS 名单地址":"Enter an HTTP/HTTPS blocklist URL","输入完整域名，如 ads.example.com":"Enter a domain, e.g. ads.example.com","选择固件文件":"Select firmware file","选择拦截列表文件":"Select blocklist file","选择文件后点击右下角“保存名单”生效。":"Choose a file, then click Save list at the bottom right.","，校验成功后自动重启。使用当前网页管理账号认证。":". The device restarts after successful validation. Your current management account authorizes the update.","保存名单":"Save list","设置备注":"Set client name","清空公共名单":"Clear public blocklist","。":"."};
+  const EN={"aria-valuetext=\"暂无数据\"":"aria-valuetext=\"No data\""," 天 ":" d "," 小时 ":" h "," 分 ":" m "," 秒":" s"," 核":" core(s)","CPU 占用":"CPU usage","采样估算":"Estimated","最近 ":"Task load over "," 秒的任务占用":" s","等待首次采样":"Waiting for first sample","可用内存":"Free memory","可分配堆":"Allocatable heap","最低 ":"Minimum "," · 最大连续块 ":" · Largest block ","存储占用":"Storage usage","存放 JSON、名单和配置":"JSON, blocklist and configuration storage","DNS 请求速率":"DNS query rate"," 次/s":" queries/s","待处理查询":"Pending queries","Wi-Fi 信号":"Wi-Fi signal","芯片温度":"Chip temperature","运行时间":"Uptime","内存紧张":"Low memory","负载偏高":"High load","等待 CPU 采样":"Waiting for CPU sample","运行平稳":"Running normally","正在":"Switching filtering: ","开启":"on","关闭":"off","拦截…":"…","拦截已":"Filtering: ","，设置已保存。":"; setting saved.","切换失败：":"Switch failed: ","未知":"Unknown","设备在线":"Device online","广告拦截已开启":"Filtering enabled","广告拦截已关闭":"Filtering disabled","正在保护":"Protecting","全部放行":"Allowing all","域名规则与客户端禁用生效。状态保存，重启后继续生效。":"Domain rules and client bans are active. This setting survives a restart.","域名拦截与客户端禁用均停止执行，DNS 正常转发。状态保存，重启后仍保持关闭。":"Domain filtering and client bans are inactive. DNS forwarding continues. This setting survives a restart.","关闭拦截":"Disable filtering","开启拦截":"Enable filtering","累计拦截":"Blocked queries","累计放行":"Allowed queries","公共名单规则":"Public blocklist rules","客户端设备":"Client devices","连接异常":"Connection error","读取状态失败：":"Unable to read status: ","请先填写域名，如 example.com 或 *.example.com。":"Enter a domain such as example.com or *.example.com first.","正在添加规则…":"Adding rule…","添加成功：":"Added: ","添加结果未确认，请重新连接核对规则列表。":"Result unknown. Reconnect and check the rule list.","添加失败：":"Add failed: ","小时":"h","分":"m","秒":"s","当前来源：自动更新，每 ":"Current source: automatic update, every ","更新一次。":".","当前来源：上传名单，自动更新已关闭。":"Current source: uploaded list. Automatic updates are off."," 使用上传来源将先关闭自动更新。":" Uploading first disables automatic updates."," 填写地址，保存并更新后启用。":" Enter a URL, then save and update to enable this source."," 成功导入替换公共名单，不合并；自定义规则独立保留。":" A successful import replaces the public blocklist; lists are not merged. Custom rules remain independent.","更新间隔需为整数：时 0–720，分和秒 0–59，总计 1 秒至 720 小时。":"Use whole numbers: hours 0–720, minutes and seconds 0–59; total interval 1 second to 720 hours.","请填写有效的 HTTP/HTTPS 下载地址。":"Enter a valid HTTP/HTTPS download URL.","保存并更新会启用此自动更新源，立即下载并替换当前公共名单，不会合并；后续每次成功下载都会替换公共名单。TXT / hosts / JSON 会转换为 BIN，自定义规则保留。继续？":"Save these settings and download now? Each successful download replaces the public blocklist rather than merging it. TXT / hosts / JSON is converted to BIN. Custom rules are retained.","正在保存自动更新设置…":"Saving automatic update settings…","设置已保存，正在下载并转换名单…":"Settings saved. Downloading and converting the list…","✓ 设置已保存，名单已更新。":"✓ Settings saved and blocklist updated.","请求中断，设置或名单的更新结果未确认，请重新连接后核对。":"Request interrupted. Reconnect and check whether the settings or blocklist were updated.","设置已保存，自动更新已启用；本次更新失败，原名单保留。":"Settings saved and automatic updates enabled. This download failed; the previous blocklist is retained.","设置保存失败，原来源和名单保留。":"Settings could not be saved. The previous source and blocklist are retained.","正在清空公共名单…":"Clearing the public blocklist…","公共名单已清空，自定义规则保留。":"Public blocklist cleared. Custom rules are retained.","自动更新仍会按设置重新下载。":"Automatic updates will still download the list on schedule.","清空失败：":"Clear failed: ","正在清除 Wi-Fi 设置…":"Clearing Wi-Fi settings…","清除失败或结果未确认：":"Clear failed or result unknown: ","请先选择 firmware.bin 固件文件。":"Select a firmware.bin file first.","固件文件为空，请重新选择。":"Firmware file is empty. Select another file.","正在写入固件 ":"Writing firmware: ","✓ 更新成功，正在重启，请约 15 秒后重新连接。":"✓ Update complete. Restarting; reconnect in about 15 seconds.","固件更新失败或结果未确认：":"Firmware update failed or result unknown: "," 若设备已重启，请重新连接并核对版本。":" If the device restarted, reconnect and check its version.","请先选择要保存的名单文件。":"Select a blocklist file first.","请选择非空且不超过 8 MiB 的名单文件。":"Select a nonempty blocklist file no larger than 8 MiB.","上传 ":"Uploading "," 将替换当前公共名单，不会合并，自定义规则保留。":" replaces the public blocklist without merging. Custom rules are retained.","使用上传来源会先关闭自动更新；即使上传失败，原名单仍保留，自动更新保持关闭。":"Uploading first disables automatic updates. If the upload fails, the previous blocklist is retained and automatic updates remain off.","继续上传？":"Continue uploading?","正在关闭自动更新…":"Disabling automatic updates…","正在上传并保存 ":"Uploading and saving: ","✓ 名单保存成功。":"✓ Blocklist saved."," 自动更新已关闭。":" Automatic updates are off.","请求中断，名单保存结果未确认，请重新连接后核对。":"Request interrupted. Reconnect and check whether the blocklist was saved.","自动更新已关闭；上传失败，原名单保留。":"Automatic updates are off. Upload failed; the previous blocklist is retained.","操作失败，原名单保留。":"Operation failed. The previous blocklist is retained.","已选 ":"Selected: ","（当前筛选外 ":" (outside current filter: ","解除禁用":"Unban device","禁用设备":"Ban device","\" aria-label=\"选择客户端 ":"\" aria-label=\"Select client ","没有匹配的客户端。":"No matching clients.","暂无客户端请求":"No client queries yet","台":"device(s)","显示 ":"Showing "," 台 · 最多禁用 32 个 IP":" devices · Maximum 32 banned IPs","\" aria-label=\"选择规则 ":"\" aria-label=\"Select rule ","\" title=\"移除规则 ":"\" title=\"Remove rule ","\" aria-label=\"移除规则 ":"\" aria-label=\"Remove rule ","没有匹配的自定义规则。":"No matching custom rules.","暂无自定义规则":"No custom rules yet","条":"rule(s)"," 条规则 · ":" rules · "," · 不保存域名明文。":" · Domain names are not stored in plain text.","公共名单已更新，请重新检测。":"Public blocklist updated. Check the domain again.","正在处理 ":"Processing "," 项…":" item(s)…","操作结果未确认，请重新连接后核对。":"Result unknown. Reconnect and check the current state.","操作失败：":"Operation failed: ","收起客户端搜索":"Close client search","搜索客户端":"Search clients","收起搜索":"Close search","搜索规则":"Search rules","正在保存备注…":"Saving client name…","备注已保存。":"Client name saved.","备注保存失败：":"Unable to save client name: ","禁用所选 ":"Ban DNS queries from the selected "," 台设备的 DNS 请求？关闭广告拦截时此禁用不执行。":" device(s)? This ban is inactive while filtering is disabled.","删除所选 ":"Delete the selected "," 条自定义规则？":" custom rule(s)?","请先填写域名，每行一条。":"Enter domains first, one per line.","请先填写要检测的完整域名。":"Enter the complete domain to check first.","正在检测公共名单哈希…":"Checking public blocklist hashes…","命中公共名单，匹配候选规则 ":"Public blocklist match; candidate rule: ","未命中公共名单":"No public blocklist match","当前拦截已关闭；这里只报告名单匹配。":"Filtering is currently disabled; this only reports a blocklist match.","检测失败：":"Check failed: ","点击检测按钮查询，不会自动发送逐字搜索请求。":"Click Check to query. Typing does not send requests.","正在读取 BIN 名单…":"Reading the BIN blocklist…","公共名单为空，暂无可导出的 BIN。":"The public blocklist is empty; there is no BIN to export.","已发起 BIN 下载，请在浏览器中查看下载结果。":"BIN download started. Check your browser downloads.","导出失败：":"Export failed: ","请求超时，请检查连接后重试。":"Request timed out. Check the connection and try again.","网络连接失败，请检查设备是否在线。":"Network request failed. Check that the device is online.","取消选择客户端":"Clear client selection","取消选择规则":"Clear rule selection","收起批量添加":"Hide bulk entry","批量禁用":"Ban selected devices","批量解除禁用":"Unban selected devices","删除所选":"Delete selected","导出 BIN 名单":"Export BIN blocklist","清空公共名单？自定义规则将保留。":"Clear the public blocklist? Custom rules will be retained.","当前自动更新仍会重新下载名单。":"Automatic updates will still download the list again.","确定清除已保存的 Wi-Fi，并重启进入配网页面吗？":"Clear saved Wi-Fi settings and restart in setup mode?","<span class=\"tag client-banned\">已禁用<\/span>":"<span class=\"tag client-banned\">Banned<\/span>","<span class=\"tag client-whitelisted\">白名单<\/span>":"<span class=\"tag client-whitelisted\">Allowlisted<\/span>","移出白名单":"Remove from allowlist","加入白名单":"Add to allowlist","将此设备加入白名单？它的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。":"Allowlist this device? Its DNS queries will still use the ESP32, but will bypass client bans, custom rules and the public blocklist.","将所选 ":"Allowlist the selected "," 台设备加入白名单？它们的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。":" device(s)? Their DNS queries will still use the ESP32, but will bypass client bans, custom rules and the public blocklist."," 字节":" bytes","保存并更新":"Save and update","尚未更新":"Not updated yet","已启用":"Enabled","启用":"Enable","删除":"Delete","请填写有效 HTTP / HTTPS 地址":"Enter a valid HTTP / HTTPS URL","更新间隔为 1 秒至 720 小时":"The update interval must be 1 second to 720 hours","<section class=\"dialog-card\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dialogTitle\" aria-describedby=\"dialogMessage\"><div class=\"dialog-heading\"><h2 id=\"dialogTitle\"><\/h2><button type=\"button\" id=\"dialogClose\" class=\"icon-button\" title=\"取消\" aria-label=\"取消\">":"<section class=\"dialog-card\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dialogTitle\" aria-describedby=\"dialogMessage\"><div class=\"dialog-heading\"><h2 id=\"dialogTitle\"><\/h2><button type=\"button\" id=\"dialogClose\" class=\"icon-button\" title=\"Cancel\" aria-label=\"Cancel\">","<\/button><\/div><p id=\"dialogMessage\"><\/p><div class=\"dialog-actions\"><button type=\"button\" id=\"dialogCancel\">取消<\/button><button type=\"button\" id=\"dialogAccept\" class=\"primary\">确定<\/button><\/div><\/section>":"<\/button><\/div><p id=\"dialogMessage\"><\/p><div class=\"dialog-actions\"><button type=\"button\" id=\"dialogCancel\">Cancel<\/button><button type=\"button\" id=\"dialogAccept\" class=\"primary\">Confirm<\/button><\/div><\/section>","确认操作":"Confirm action","确定":"Confirm","取消":"Cancel","请填写此项。":"Fill in this field.","路径只能使用小写字母、数字、短横线或下划线，首位须为字母或数字。":"Use lowercase letters, digits, hyphens or underscores. The first character must be a letter or digit.","输入格式不正确。":"Invalid input format.","请输入 ":"Enter a value from "," 至 ":" to "," 范围内的数值。":".","请输入有效整数。":"Enter a valid integer.","最多允许 ":"Maximum "," 个字符。":" characters.","输入格式不正确，请检查后重试。":"Invalid input. Check the format and try again.","退出未完成，请重试：":"Logout did not complete. Try again: ","批量加白":"Allowlist selected devices","批量移出白名单":"Remove selected from allowlist","登录预览":"Login preview","信号良好":"Good signal","信号一般":"Fair signal","信号较弱":"Weak signal","暂无信号数据":"No signal data","温度正常":"Normal temperature","温度偏高":"Warm","温度较高":"Hot","暂无温度数据":"No temperature data","存储空间不足。":"Not enough storage space.","存储暂不可用。":"Storage is temporarily unavailable.","可用内存不足。":"Not enough free memory.","域名规则无效。":"Invalid domain rule.","请至少填写或选择一项。":"Enter or select at least one item.","替换公共名单":"Replace public blocklist","清空名单":"Clear blocklist","清除 Wi-Fi":"Clear Wi-Fi","清除并重新配网":"Clear and set up Wi-Fi","上传并替换名单":"Upload and replace blocklist","批量禁用设备":"Ban selected devices","批量加入白名单":"Allowlist selected devices","删除自定义规则":"Delete custom rules","请填写有效 HTTP / HTTPS 地址。":"Enter a valid HTTP / HTTPS URL.","1 秒至 720 小时":"1 second to 720 hours","BIN、TXT / hosts、JSON。文本名单自动转 BIN，失败保留原名单；转换需临时空间。":"BIN, TXT / hosts or JSON. Text lists are converted to BIN and require temporary space. Failure retains the previous list.","C3 AdBlock 管理":"C3 AdBlock · Dashboard","CPU 为采样估算；内存百分比以可分配堆为基准。":"CPU load is a sampled estimate. Memory percentage uses the allocatable heap.","JSON 字段路径":"JSON field path","JSON 支持域名数组或 domains / rules / list / data，其他结构指定字段路径，如 data.domains。自动更新为 1 秒至 720 小时，通常按小时设置；不支持 gzip 响应。无 .bin 后缀的二进制接口请选择 BIN。":"JSON accepts a domain array or domains / rules / list / data. Specify a field path for nested data, such as data.domains. Update interval: 1 second to 720 hours; hourly updates are recommended. Gzip responses are unsupported. Select BIN for binary URLs without a .bin suffix.","JSON 示例":"JSON example","JSON 结构":"JSON structure","MAC 地址":"MAC address","TXT / hosts / JSON 下载后转 BIN，BIN 校验后使用；下载、转换或保存失败均保留原名单。":"Downloaded TXT / hosts / JSON is converted to BIN. BIN is validated before use. Download, conversion or save failures retain the previous blocklist.","TXT / hosts / JSON 会转换为 BIN；无 .bin 后缀的二进制接口请选择 BIN。":"TXT / hosts / JSON is converted to BIN. Select BIN for binary URLs without a .bin suffix.","TXT / hosts / JSON 转换、排序去重为 BIN，只保存每条 5 字节哈希，不保留源文件。BIN 校验后使用。源文件最多 8 MiB，转换需要临时存储空间；空名单、格式错误或保存失败保留原名单。":"TXT / hosts / JSON is sorted, deduplicated and converted to BIN. Only 5-byte hashes are retained; the source file is removed. BIN is validated before use. Source limit: 8 MiB. Conversion needs temporary space. Empty or invalid lists and save failures retain the previous list.","Wi-Fi 设置":"Wi-Fi settings","example.com 或 *.example.com":"example.com or *.example.com","上传":"Upload","上传与自动更新二选一。切换选项只展开表单，提交后才应用；使用上传来源会关闭自动更新，原公共名单保留到新名单导入成功。":"Choose upload or automatic updates. Selecting a source only opens its form; submit to apply it. Uploading disables automatic updates. The previous public blocklist is retained until a new import succeeds.","上传与自动更新二选一；替换公共名单，不合并，自定义规则独立保留。":"Choose upload or automatic updates. Imports replace the public blocklist without merging. Custom rules remain independent.","上传与自动更新以最后一次成功导入为准，不合并；自定义规则独立生效。":"The last successful upload or download replaces the public blocklist. Sources are not merged. Custom rules apply independently.","上传名单":"Upload list","下载地址":"Download URL","中的 WEB_PASS 或 OTA_PASS 尚未修改，仍是公开的占位文字。设备可以正常运行；请在正式使用前设置自己的密码并重新烧录。Wi-Fi 可通过配网页面设置。":"still contains a public placeholder for WEB_PASS or OTA_PASS. Set your own passwords and rebuild before regular use. Wi-Fi can be configured through the setup page.","也支持直接使用域名数组。":"A plain domain array is also supported.","仅保存哈希，不保存域名明文。":"Only hashes are stored, not plain-text domain names.","仅拦截各级子域名。最多 200 条，保存立即生效。自定义规则独立保存，与公共名单共同生效；上传和自动更新不会覆盖这些规则。":"matches subdomains only. Up to 200 rules, active immediately after saving. Custom rules are stored separately and apply alongside the public blocklist. Uploads and automatic updates do not overwrite them.","仅检测公共名单命中，不代表最终拦截结果。":"Checks the public blocklist only, not the final filtering decision.","保存备注":"Save name","保留 BIN 哈希存储。操作仅在本页演示，不连接开发板；刷新可还原。":"Compact BIN hash storage is preserved. This demo uses simulated data without connecting to a device. Reload to reset.","全选筛选结果":"Select all matching rows","公共名单检测":"Public blocklist check","取消选择":"Clear selection","名单处理":"List processing","名单文件":"Blocklist file","名单来源":"Blocklist source","名单来源与格式说明":"Blocklist sources and formats","固件在线更新（OTA）":"Firmware update (OTA)","域名数组或 domains / rules / list / data；嵌套结构填写字段路径。":"Domain array or domains / rules / list / data. Specify a field path for nested data.","域名规则":"Domain rule","客户端 IP":"Client IP","客户端备注":"Client name","客户端设备列表":"Client device list","密码":"Password","已拦截":"Blocked","已放行":"Allowed","已选 0 台":"Selected: 0 devices","已选 0 条":"Selected: 0 rules","广告拦截":"DNS filtering","当前版本":"Version","总计 1 秒至 720 小时；时 0–720，分和秒 0–59，均为整数。":"Total interval: 1 second to 720 hours. Whole numbers only: hours 0–720, minutes and seconds 0–59.","恢复示例":"Reset demo","批量域名":"Bulk domain entry","批量添加":"Add in bulk","拦截主域名及所有子域名；":"matches the base domain and all subdomains;","拦截列表":"Public blocklist","拦截域名":"Block domain","搜索备注、IP 或 MAC":"Search name, IP or MAC","搜索客户端备注、IP 或 MAC":"Search client name, IP or MAC","搜索自定义域名":"Search custom domains","操作":"Actions","支持格式":"Supported formats","收起":"Hide","时":"h","更新固件":"Update firmware","更新间隔":"Update interval","更新间隔分钟":"Update interval: minutes","更新间隔小时":"Update interval: hours","更新间隔秒":"Update interval: seconds","最多 24 字，留空清除":"Up to 24 characters; leave blank to clear","最大 8 MiB":"Maximum 8 MiB","最近状态":"Latest status","检测完整域名":"Complete domain to check","检测是否命中":"Check domain","正在使用示例密码。":"Example passwords are still in use.","正在连接":"Connecting","每行一条规则":"One rule per line","添加规则":"Add rule","添加这些规则":"Add these rules","清除 Wi-Fi 并重新配网":"Clear Wi-Fi and restart setup","清除已保存的 Wi-Fi 后设备会重启，连接 C3-AdBlock 热点重新设置网络。":"Clearing saved Wi-Fi restarts the device. Connect to its C3-AdBlock hotspot to set up the network again.","源格式":"Source format","界面 Demo · 模拟数据":"UI demo · Simulated data","界面演示，输入任意非空密码即可；不会连接设备。":"Preview only. Enter any nonempty password. No device connection is made.","登录":"Sign in","白名单设备的 DNS 查询仍经开发板，但跳过所有域名过滤；禁用设备则拦截全部 DNS 查询。每类最多 32 台。":"Allowlisted devices still use the ESP32 for DNS but bypass all filtering. Banned devices have all DNS queries blocked. Up to 32 devices in each category.","硬件运行状态":"Hardware status","等待采样":"Waiting for sample","自动 / data.domains":"Auto / data.domains","自动去重；若包含无效域名或超过总计 200 条，本次不写入。支持 *.example.com。":"Duplicates are removed. Invalid domains or a total over 200 rules reject the entire change. Supports *.example.com.","自动更新":"Automatic update","自动查找 domains、rules、list、data 数组；其他结构填写路径，如 data.domains。":"Automatically finds domains, rules, list or data arrays. Specify a field path for other structures, such as data.domains.","自动识别":"Auto detect","自定义拦截域名":"Custom domain rules","自定义规则列表":"Custom rule list","输入 HTTP/HTTPS 名单地址":"Enter an HTTP/HTTPS blocklist URL","输入完整域名，如 ads.example.com":"Enter a domain, e.g. ads.example.com","输入管理密码":"Enter the admin password","选择固件文件":"Select firmware file","选择拦截列表文件":"Select blocklist file","选择文件后点击右下角“保存名单”生效。":"Choose a file, then click Save list at the bottom right.","，校验成功后自动重启。使用当前网页管理账号认证。":". The device restarts after successful validation. Your current management account authorizes the update.","保存名单":"Save list","设置备注":"Set client name","退出登录":"Log out","清空公共名单":"Clear public blocklist","。":"."};
   const key='c3-ui-language';
   let language='en';
   try{const saved=localStorage.getItem(key);language=saved==='en'||saved==='zh-CN'?saved:(navigator.languages?.[0]||navigator.language||'en').toLowerCase().startsWith('zh')?'zh-CN':'en';}
@@ -399,7 +420,7 @@ const tr=I18n.t;
       {ip:'192.0.2.10',mac:'02:00:00:00:00:10',blocked:856,allowed:2940,banned:false},
       {ip:'192.0.2.12',mac:'02:00:00:00:00:12',blocked:42,allowed:1960,banned:false},
       {ip:'192.0.2.23',mac:'02:00:00:00:00:23',blocked:615,allowed:1024,banned:true},
-      {ip:'192.0.2.31',mac:'02:00:00:00:00:31',blocked:18,allowed:836,banned:false},
+      {ip:'192.0.2.31',mac:'02:00:00:00:00:31',blocked:18,allowed:836,banned:false,whitelisted:true},
       {ip:'192.0.2.46',mac:'00:00:00:00:00:00',blocked:12,allowed:402,banned:false},
       {ip:'192.0.2.58',mac:'02:00:00:00:00:58',blocked:207,allowed:0,banned:true},
     ],
@@ -435,7 +456,7 @@ const tr=I18n.t;
   function updatePublic(domains){updateHashes(hashesFromNames(domains));}
   function stats(){return {
     ...structuredClone(state),publicHashes:undefined,
-    ip:'192.0.2.20',mac:'02:00:00:00:00:20',version:'2026.11.08-local-demo.1',blocked:1750,allowed:7162,domains:state.publicHashes.length,
+    ip:'192.0.2.20',mac:'02:00:00:00:00:20',version:'2026.11.14-local-demo.2',blocked:1750,allowed:7162,domains:state.publicHashes.length,
     heap:172160,heapTotal:253636,heapFreePct:67.9,heapMin:160000,heapLargest:147444,
     cpuUsage:12.8,cpuMHz:160,cpuCores:1,fsUsed:126976,fsTotal:1376256,dnsQps:8.2,dnsPending:1,dnsCapacity:8,sampleMs:1000,
     rssi:-62,temp:48.5,uptimeSeconds:7200+Math.floor((Date.now()-start)/1000),defcreds:false,
@@ -495,6 +516,41 @@ const tr=I18n.t;
     try{
       if(path==='/stats.json'&&method==='GET')return json(stats());
       if(path!=='/api/blocklist/check'&&headers.get('X-Requested-With')!=='c3-adblock')return text('missing_csrf',403);
+      if(path==='/api/clients/label'&&method==='POST'){
+        const client=state.clients.find(item=>item.ip===(headers.get('X-Client-IP')||query.get('ip'))),payload=JSON.parse(String(options.body||''));
+        if(!client)return text('客户端已不存在。',404);
+        if(typeof payload.name!=='string'||[...payload.name].length>24||/[\x00-\x1f\x7f]/.test(payload.name))return failure('备注最多 24 字，不含控制字符。');
+        client.label=payload.name.trim();return json({ok:true});
+      }
+      if(path==='/api/clients/batch'&&method==='POST'){
+        const ips=[...new Set(bodyLines(options))],action=headers.get('X-Batch-Action')||query.get('action');
+        if(!['ban','unban','whitelist','unwhitelist'].includes(action))return failure('无效操作。');
+        if(ips.some(ip=>!state.clients.some(c=>c.ip===ip)))return failure('有客户端已不存在，请刷新后重试。本次未更改。');
+        const add=action==='ban'||action==='whitelist',white=action==='whitelist'||action==='unwhitelist';
+        const next=state.clients.map(c=>{
+          if(!ips.includes(c.ip))return c;
+          if(add)return {...c,banned:!white,whitelisted:white};
+          return {...c,[white?'whitelisted':'banned']:false};
+        });
+        if(next.filter(c=>c.banned).length>32||next.filter(c=>c.whitelisted).length>32)return text('每类设备状态最多 32 台，本次未更改。',409);
+        state.clients=next;
+        const labels={ban:'禁用',unban:'解除禁用',whitelist:'加入白名单',unwhitelist:'移出白名单'};
+        return text(tr('设备访问状态已保存。'));
+      }
+      if(path==='/api/rules/batch'&&method==='POST'){
+        const domains=[...new Set(bodyLines(options).map(normalize))],action=headers.get('X-Batch-Action')||query.get('action');
+        if(!['add','remove'].includes(action))return failure('无效操作。');
+        const next=action==='add'?[...new Set([...state.custom,...domains])]:state.custom.filter(d=>!domains.includes(d));
+        if(next.length>200)return text('最多保存 200 条规则，本次未写入。',409);
+        const count=Math.abs(next.length-state.custom.length);state.custom=next;
+        return text('演示：已'+(action==='add'?'添加 ':'删除 ')+count+' 条规则'+(action==='add'?'，重复项已跳过':'')+'。');
+      }
+      if(path==='/addblock'){
+        const domain=normalize(query.get('d'));
+        if(state.custom.includes(domain))return text('规则已存在。',409);
+        if(state.custom.length>=200)return text('最多保存 200 条规则。',409);
+        state.custom.push(domain);return text('演示：已添加规则。');
+      }
       if(path==='/blocking'&&method==='POST'){state.blocking=query.get('enabled')==='1';return text('演示：已切换拦截状态。');}
       if(path==='/setupdate'){
         const raw=query.has('interval_s')?query.get('interval_s'):query.get('h');
@@ -540,6 +596,8 @@ function iconMarkup(name){
     power:'<path d="M12 2v10M6.3 5.7a8 8 0 1 0 11.4 0"/>',
     ban:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
     allow:'<circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/>',
+    shieldAllow:'<path d="M12 3 4.5 6v5.5c0 4.7 7.5 9.5 7.5 9.5s7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/>',
+    shieldRemove:'<path d="M12 3 4.5 6v5.5c0 4.7 7.5 9.5 7.5 9.5s7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m9.5 10 5 5m0-5-5 5"/>',
     edit:'<path d="m16 3 5 5-12 12-6 1 1-6L16 3ZM13 6l5 5"/>',
     plus:'<path d="M12 5v14M5 12h14"/>',
     download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
@@ -558,14 +616,15 @@ for(const [id,name,label] of [
   ['ruleClear','close',tr("取消选择规则")],['bulkCancel','close',tr("收起批量添加")],
   ['clientSearchToggle','search',tr("搜索客户端")],['clientSearchSubmit','search',tr("搜索客户端")],['ruleSearchSubmit','search',tr("搜索规则")],
   ['clientBan','ban',tr("批量禁用")],['clientUnban','allow',tr("批量解除禁用")],['ruleRemove','remove',tr("删除所选")],
+  ['clientWhitelist','shieldAllow',tr("批量加白")],
+  ['clientUnwhitelist','shieldRemove',tr("批量移出白名单")],
   ['exportBin','download',tr("导出 BIN 名单")],
 
 ])setIconButton(id,name,label);
   for(const [id,panel,openLabel,closedLabel] of [
     ['clientSearchToggle','clientSearchPanel',tr("收起客户端搜索"),tr("搜索客户端")],
     ['ruleSearchToggle','ruleSearchPanel',tr("收起搜索"),tr("搜索规则")],
-    ['datasetCreateToggle','datasetCreateForm',tr("收起接口表单"),tr("新建接口")],
-  ]){const button=document.getElementById(id),target=document.getElementById(panel);if(button&&target)setIconButton(id,target.hidden?(id==='datasetCreateToggle'?'plus':'search'):'close',target.hidden?closedLabel:openLabel);}
+  ]){const button=document.getElementById(id),target=document.getElementById(panel);if(button&&target)setIconButton(id,target.hidden?'search':'close',target.hidden?closedLabel:openLabel);}
 }
 renderIconLabels();
 window.addEventListener('c3-languagechange',renderIconLabels);
@@ -608,6 +667,138 @@ function feedbackError(error){
 function feedbackUncertain(error){return error?.name==='AbortError'||/Failed to fetch|NetworkError|Load failed/i.test(error?.message||'');}
 
 </script><script>
+/* Page dialogs: async decisions, safe text rendering, keyboard and touch support. */
+'use strict';
+const PageDialog=(()=>{
+  const layer=document.createElement('div');layer.id='pageDialog';layer.className='dialog-layer';layer.hidden=true;
+  layer.innerHTML=tr("<section class=\"dialog-card\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dialogTitle\" aria-describedby=\"dialogMessage\"><div class=\"dialog-heading\"><h2 id=\"dialogTitle\"></h2><button type=\"button\" id=\"dialogClose\" class=\"icon-button\" title=\"取消\" aria-label=\"取消\">")+iconMarkup('close')+tr("</button></div><p id=\"dialogMessage\"></p><div class=\"dialog-actions\"><button type=\"button\" id=\"dialogCancel\">取消</button><button type=\"button\" id=\"dialogAccept\" class=\"primary\">确定</button></div></section>");
+  document.body.append(layer);
+  const title=layer.querySelector('#dialogTitle'),message=layer.querySelector('#dialogMessage');
+  const cancel=layer.querySelector('#dialogCancel'),accept=layer.querySelector('#dialogAccept');
+  const fields=document.createElement('div'),validation=document.createElement('p');
+  fields.id='dialogFields';validation.id='dialogValidation';validation.className='message';validation.setAttribute('role','status');
+  message.after(fields,validation);
+  let pending=null,previous=null,background=[],validate=null;
+  function close(answer){
+    if(!pending)return;
+    const resolve=pending;pending=null;layer.hidden=true;document.body.classList.remove('dialog-open');
+    for(const [node,inert] of background)node.inert=inert;background=[];
+    if(previous?.isConnected&&!previous.disabled)previous.focus({preventScroll:true});
+    resolve(answer);
+  }
+  function confirm(text,options={}){
+    // Never queue a second destructive action behind an existing decision.
+    if(pending)return Promise.resolve(false);
+    title.textContent=options.title||tr("确认操作");message.textContent=text;
+    accept.textContent=options.accept||tr("确定");accept.className=options.danger?'danger':'primary';
+    fields.replaceChildren();validation.hidden=true;validate=options.validate||null;
+    for(const field of options.fields||[]){
+      const label=document.createElement('label'),input=document.createElement('input');
+      label.textContent=field.label;input.name=field.name;input.type=field.type||'text';
+      input.value=field.value||'';input.autocomplete='off';input.setAttribute('aria-label',field.label);
+      if(field.maxLength)input.maxLength=field.maxLength;
+      label.append(input);fields.append(label);
+    }
+    cancel.textContent=options.cancel||tr("取消");previous=document.activeElement;
+    background=[...document.body.children].filter(node=>node!==layer&&node.tagName!=='SCRIPT').map(node=>[node,node.inert]);
+    for(const [node] of background)node.inert=true;
+    layer.hidden=false;document.body.classList.add('dialog-open');
+    const result=new Promise(resolve=>pending=resolve);cancel.focus();return result;
+  }
+  layer.querySelector('#dialogClose').addEventListener('click',()=>close(false));
+  cancel.addEventListener('click',()=>close(false));accept.addEventListener('click',()=>{
+    const values=Object.fromEntries([...fields.querySelectorAll('input')].map(input=>[input.name,input.value]));
+    const problem=validate?.(values);
+    if(problem){validation.textContent=problem;validation.hidden=false;fields.querySelector('input')?.focus();return;}
+    close(fields.childElementCount?values:true);
+  });
+  layer.addEventListener('click',event=>{if(event.target===layer)close(false);});
+  layer.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close(false);}
+    if(event.key==='Tab'){
+      const controls=[...layer.querySelectorAll('button:not(:disabled),input:not(:disabled)')],index=controls.indexOf(document.activeElement);
+      if(event.shiftKey&&index<=0){event.preventDefault();controls.at(-1).focus();}
+      else if(!event.shiftKey&&index===controls.length-1){event.preventDefault();controls[0].focus();}
+    }
+  });
+  return {confirm,cancel:()=>close(false)};
+})();
+
+// Keep validation inline; suppress browser validation bubbles.
+for(const form of document.forms)form.noValidate=true;
+document.addEventListener('submit',event=>{
+  const form=event.target;if(!(form instanceof HTMLFormElement))return;
+  const input=form.querySelector(':invalid');
+  if(input){event.preventDefault();event.stopImmediatePropagation();input.checkValidity();input.focus();}
+},true);
+function inputError(input){
+  const v=input.validity;
+  if(v.valueMissing)return tr("请填写此项。");
+  if(v.patternMismatch)return input.id==='datasetSlug'?tr("路径只能使用小写字母、数字、短横线或下划线，首位须为字母或数字。"):tr("输入格式不正确。");
+  if(v.rangeUnderflow||v.rangeOverflow)return tr("请输入 ")+input.min+tr(" 至 ")+input.max+tr(" 范围内的数值。");
+  if(v.stepMismatch||v.badInput)return tr("请输入有效整数。");
+  if(v.tooLong)return tr("最多允许 ")+input.maxLength+tr(" 个字符。");
+  return tr("输入格式不正确，请检查后重试。");
+}
+document.addEventListener('invalid',event=>{
+  event.preventDefault();
+  const input=event.target,form=input.form;
+  const id=({datasetCreateForm:'datasetMessage',datasetRemoteForm:'datasetMessage',clientLabelForm:'clientMessage',upf:'upmsg',fwf:'fwmsg',loginForm:'loginError'})[form?.id];
+  if(id){
+    const message=document.getElementById(id);message.hidden=false;
+    if(id==='datasetMessage'){
+      if(form.id==='datasetRemoteForm')document.getElementById('datasetSourceFeedback').append(message);
+      else document.getElementById('datasetCreateForm').after(message);
+    }
+    setFeedback(id,inputError(input),'error');
+  }
+},true);
+
+</script><script>
+/* Tab-scoped management login. */
+'use strict';
+(() => {
+  const button=document.getElementById('logoutButton');
+  let token='';
+  try{token=sessionStorage.getItem('c3-tab-session')||'';}catch(_){}
+  const originalFetch=window.fetch.bind(window);
+  let leaving=false;
+  function forget(){token='';try{sessionStorage.removeItem('c3-tab-session');}catch(_){}}
+  window.fetch=async function(input,options={}){
+    const url=new URL(typeof input==='string'?input:input.url,location.href);
+    const local=url.origin===location.origin;
+    if(local&&token){
+      const headers=new Headers(options.headers||(input instanceof Request?input.headers:undefined));
+      headers.set('X-C3-Session',token);options={...options,headers};
+    }
+    const response=await originalFetch(input,options);
+    if(local&&response.status===401&&token&&!leaving){
+      leaving=true;forget();location.replace('/');
+    }
+    return response;
+  };
+  button.addEventListener('click',async()=>{
+    if(button.disabled||leaving)return;
+    button.disabled=true;
+    try{
+      if(typeof window.previewLogout==='function'){forget();window.previewLogout();return;}
+      const response=await originalFetch('/logout',{method:'POST',headers:{'X-Requested-With':'c3-adblock','X-C3-Session':token},cache:'no-store',signal:AbortSignal.timeout(7000)});
+      if(!response.ok&&response.status!==401)throw Error('HTTP '+response.status);
+      leaving=true;forget();location.replace('/');
+    }catch(error){
+      let message=document.getElementById('logoutMessage');
+      if(!message){message=document.createElement('span');message.id='logoutMessage';message.className='message';button.after(message);}
+      setFeedback('logoutMessage',tr("退出未完成，请重试：")+feedbackError(error),'error');
+    }finally{button.disabled=false;}
+  });
+  // A page restored from the back/forward cache must recheck its revoked session.
+  window.addEventListener('pageshow',async event=>{
+    if(!event.persisted||!token)return;
+    try{await fetch('/stats.json',{cache:'no-store'});}catch(_){}
+  });
+})();
+
+</script><script>
 'use strict';
 // Prototype only: API calls are handled by demo-api.js in this browser tab.
 const batchState={clients:[],rules:[],clientSelected:new Set(),ruleSelected:new Set(),busy:false,checkEpoch:0};
@@ -627,12 +818,18 @@ function selectionControls(prefix,rows,selected,key,unit){
 }
 function renderClientRows(){
   const rows=visibleClients();
-  ui('ct').tBodies[0].innerHTML=rows.map(c=>`<tr class="${batchState.clientSelected.has(c.ip)?'selected':''}"><td class=check-cell><input type=checkbox data-client="${esc(c.ip)}${tr("\" aria-label=\"选择客户端 ")}${esc(c.ip)}" ${batchState.clientSelected.has(c.ip)?'checked':''} ${batchState.busy?'disabled':''}></td><td>${c.label?`<span class=client-label title="${esc(c.label)}">${esc(c.label)}</span>`:""}<span class=client-identity>${esc(c.ip)}${c.banned?tr(" <span class=\"tag client-banned\">已禁用</span>"):''}</span></td><td>${c.mac==='00:00:00:00:00:00'?tr("未知"):esc(c.mac)}</td><td class=b>${fmt(c.blocked)}</td><td class=a>${fmt(c.allowed)}</td><td><div class=client-row-actions><button class=icon-button data-client-label="${esc(c.ip)}" title="${tr('设置备注')}" aria-label="${tr('设置备注')}" ${batchState.busy?"disabled":""}>${iconMarkup("edit")}</button><button data-client-action="${c.banned?'unban':'ban'}" data-ip="${esc(c.ip)}" class="icon-button ${c.banned?'':'danger'}" title="${c.banned?tr("解除禁用"):tr("禁用设备")}" aria-label="${c.banned?tr("解除禁用"):tr("禁用设备")}" ${batchState.busy?'disabled':''}>${iconMarkup(c.banned?'allow':'ban')}</button></div></td></tr>`).join('');
+  ui('ct').tBodies[0].innerHTML=rows.map(c=>{
+    const white=!!c.whitelisted,action=c.banned?'unban':'ban',whiteAction=white?'unwhitelist':'whitelist';
+    const accessTag=c.banned?tr("<span class=\"tag client-banned\">已禁用</span>"):white?tr("<span class=\"tag client-whitelisted\">白名单</span>"):'';
+    return `<tr class="${batchState.clientSelected.has(c.ip)?'selected':''}"><td class=check-cell><input type=checkbox data-client="${esc(c.ip)}${tr("\" aria-label=\"选择客户端 ")}${esc(c.ip)}" ${batchState.clientSelected.has(c.ip)?'checked':''} ${batchState.busy?'disabled':''}></td><td>${c.label?`<span class=client-label title="${esc(c.label)}">${esc(c.label)}</span>`:""}<span class=client-identity>${esc(c.ip)}${accessTag}</span></td><td>${c.mac==='00:00:00:00:00:00'?tr("未知"):esc(c.mac)}</td><td class=b>${fmt(c.blocked)}</td><td class=a>${fmt(c.allowed)}</td><td><div class=client-row-actions><button class=icon-button data-client-label="${esc(c.ip)}" title="${tr('设置备注')}" aria-label="${tr('设置备注')}" ${batchState.busy?"disabled":""}>${iconMarkup("edit")}</button><button data-client-action="${action}" data-ip="${esc(c.ip)}" class="icon-button ${c.banned?'':'danger'}" title="${c.banned?tr("解除禁用"):tr("禁用设备")}" aria-label="${c.banned?tr("解除禁用"):tr("禁用设备")}" ${batchState.busy?'disabled':''}>${iconMarkup(c.banned?'allow':'ban')}</button><button data-client-action="${whiteAction}" data-ip="${esc(c.ip)}" class="icon-button ${white?'':'access-allow'}" title="${white?tr("移出白名单"):tr("加入白名单")}" aria-label="${white?tr("移出白名单"):tr("加入白名单")}" ${batchState.busy?'disabled':''}>${iconMarkup(white?'shieldRemove':'shieldAllow')}</button></div></td></tr>`;
+  }).join('');
   ui('clientEmpty').hidden=rows.length>0;
   ui('clientEmpty').textContent=batchState.clients.length?tr("没有匹配的客户端。"):tr("暂无客户端请求");
   selectionControls('client',rows,batchState.clientSelected,c=>c.ip,tr("台"));
   ui('clientBan').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&!c.banned);
   ui('clientUnban').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&c.banned);
+  ui('clientWhitelist').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&!c.whitelisted);
+  ui('clientUnwhitelist').disabled=batchState.busy||!batchState.clients.some(c=>batchState.clientSelected.has(c.ip)&&c.whitelisted);
   ui('clientResult').textContent=tr("显示 ")+rows.length+' / '+batchState.clients.length+tr(" 台 · 最多禁用 32 个 IP");
 }
 function renderRuleRows(){
@@ -707,16 +904,18 @@ ui('clientLabelForm').addEventListener('submit',async event=>{
   catch(error){batchMessage('clientMessage',tr("备注保存失败：")+feedbackError(error),'error');}
   finally{batchControls(false);}
 });
-ui('ct').addEventListener('click',e=>{const button=e.target.closest('[data-client-action]');if(button&&!button.disabled)void batchAction('clients',button.dataset.clientAction,[button.dataset.ip],'clientMessage');});
+ui('ct').addEventListener('click',async e=>{const button=e.target.closest('[data-client-action]');if(button&&!button.disabled){const action=button.dataset.clientAction;if(action==='whitelist'&&!await PageDialog.confirm(tr("将此设备加入白名单？它的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。"),{title:tr("加入白名单"),accept:tr("加入白名单")}))return;void batchAction('clients',action,[button.dataset.ip],'clientMessage');}});
 ui('cl').addEventListener('change',e=>{if(e.target.dataset.rule){changeSelection(batchState.ruleSelected,e.target.dataset.rule,e.target.checked);renderRuleRows();}});
 ui('cl').addEventListener('click',e=>{const button=e.target.closest('[data-rule-remove]');if(button&&!button.disabled)void batchAction('rules','remove',[button.dataset.ruleRemove],'ruleMessage',()=>batchState.ruleSelected.delete(button.dataset.ruleRemove));});
-for(const action of ['ban','unban'])ui(action==='ban'?'clientBan':'clientUnban').addEventListener('click',()=>{
-  const items=batchState.clients.filter(c=>batchState.clientSelected.has(c.ip)&&c.banned!==(action==='ban')).map(c=>c.ip);
+for(const action of ['ban','unban','whitelist','unwhitelist'])ui(({ban:'clientBan',unban:'clientUnban',whitelist:'clientWhitelist',unwhitelist:'clientUnwhitelist'})[action]).addEventListener('click',async()=>{
+  const flag=action==='ban'||action==='unban'?'banned':'whitelisted',enable=action==='ban'||action==='whitelist';
+  const items=batchState.clients.filter(c=>batchState.clientSelected.has(c.ip)&&!!c[flag]!==enable).map(c=>c.ip);
   if(!items.length)return;
-  if(action==='ban'&&!confirm(tr("禁用所选 ")+items.length+tr(" 台设备的 DNS 请求？关闭广告拦截时此禁用不执行。")))return;
+  if(action==='ban'&&!await PageDialog.confirm(tr("禁用所选 ")+items.length+tr(" 台设备的 DNS 请求？关闭广告拦截时此禁用不执行。"),{title:tr("批量禁用设备"),accept:tr("禁用设备"),danger:true}))return;
+  if(action==='whitelist'&&!await PageDialog.confirm(tr("将所选 ")+items.length+tr(" 台设备加入白名单？它们的 DNS 查询仍经开发板解析，但会跳过禁用状态、自定义规则和公共名单过滤。"),{title:tr("批量加入白名单"),accept:tr("加入白名单")}))return;
   void batchAction('clients',action,items,'clientMessage',()=>batchState.clientSelected.clear());
 });
-ui('ruleRemove').addEventListener('click',()=>{const items=[...batchState.ruleSelected];if(items.length&&confirm(tr("删除所选 ")+items.length+tr(" 条自定义规则？")))void batchAction('rules','remove',items,'ruleMessage',()=>batchState.ruleSelected.clear());});
+ui('ruleRemove').addEventListener('click',async()=>{const items=[...batchState.ruleSelected];if(items.length&&await PageDialog.confirm(tr("删除所选 ")+items.length+tr(" 条自定义规则？"),{title:tr("删除自定义规则"),accept:tr("删除所选"),danger:true}))void batchAction('rules','remove',items,'ruleMessage',()=>batchState.ruleSelected.clear());});
 function showBulkEditor(open){ui('bulkEditor').hidden=!open;ui('bulkToggle').setAttribute('aria-expanded',String(open));if(open)ui('bulkDomains').focus();}
 ui('bulkToggle').addEventListener('click',()=>showBulkEditor(ui('bulkEditor').hidden));
 ui('bulkCancel').addEventListener('click',()=>showBulkEditor(false));
@@ -790,7 +989,7 @@ health.dataset.level=level;health.textContent=level==='bad'?tr("内存紧张"):l
 }
 async function api(url,options={}){
 const {timeoutMs=15000,...request}=options,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
-try{const r=await fetch(url,{cache:'no-store',...request,signal:request.signal||controller.signal}),body=await r.text();if(!r.ok)throw Error(body||'HTTP '+r.status);return {status:r.status,headers:r.headers,text:async()=>I18n.server(body),json:async()=>JSON.parse(body)};}
+try{const r=await fetch(url,{cache:'no-store',...request,signal:request.signal||controller.signal}),body=await r.text();if(!r.ok){const error=Error(body||'HTTP '+r.status);error.status=r.status;throw error;}return {status:r.status,headers:r.headers,text:async()=>I18n.server(body),json:async()=>JSON.parse(body)};}
 finally{clearTimeout(timer);}}
 async function toggleBlocking(){
 if(blockbtn.disabled)return;const enabled=blockstate.dataset.on!=='1';blockbtn.disabled=true;setFeedback('blockMessage',tr("正在")+(enabled?tr("开启"):tr("关闭"))+tr("拦截…"),'pending');
@@ -813,7 +1012,7 @@ renderBatchUI(s);
 const interval=Number.isInteger(s.upivSeconds)?s.upivSeconds:(s.upiv||24)*3600;
 if(!configDirty){uurl.value=s.upurl||'';uiv.value=Math.floor(interval/3600);uim.value=Math.floor(interval%3600/60);uis.value=interval%60;ufmt.value=s.upformat||'auto';upath.value=s.upfield||'';}
 savedUpdate={url:s.upurl||'',seconds:interval,format:s.upformat||'auto',field:s.upfield||''};renderListPolicy();
-if(!listBusy)ustat.textContent=I18n.server(s.upstat||'—');}catch(e){stale=true;connection.textContent=tr("连接异常");connection.dataset.state='offline';notice.textContent=tr("读取状态失败：")+e.message;notice.hidden=false;}finally{clearTimeout(timer);loading=false;}}
+if(!listBusy)ustat.textContent=I18n.server(s.upstat||'—');}catch(e){if(e.status===401){location.replace('/');return;}stale=true;connection.textContent=tr("连接异常");connection.dataset.state='offline';notice.textContent=tr("读取状态失败：")+e.message;notice.hidden=false;}finally{clearTimeout(timer);loading=false;}}
 async function addDom(){
 if(batchState.busy)return;const d=dom.value.trim();if(!d){setFeedback('ruleMessage',tr("请先填写域名，如 example.com 或 *.example.com。"),'error');dom.focus();return;}
 batchControls(true);setFeedback('ruleMessage',tr("正在添加规则…"),'pending');
@@ -840,7 +1039,7 @@ const values=parts.map(Number),seconds=values[0]*3600+values[1]*60+values[2];
 if(parts.some(v=>!/^\d+$/.test(v))||values[0]>720||values[1]>59||values[2]>59||seconds<1||seconds>2592000){setFeedback('upmsg',tr("更新间隔需为整数：时 0–720，分和秒 0–59，总计 1 秒至 720 小时。"),'error');return;}
 const url=uurl.value.trim();
 try{const parsed=new URL(url);if(!/^https?:$/.test(parsed.protocol)||/[\s\x00-\x1f\x7f]/.test(url))throw Error();}catch(_){setFeedback('upmsg',tr("请填写有效的 HTTP/HTTPS 下载地址。"),'error');uurl.focus();return;}
-if(!confirm(tr("保存并更新会启用此自动更新源，立即下载并替换当前公共名单，不会合并；后续每次成功下载都会替换公共名单。TXT / hosts / JSON 会转换为 BIN，自定义规则保留。继续？")))return;
+if(!await PageDialog.confirm(tr("保存并更新会启用此自动更新源，立即下载并替换当前公共名单，不会合并；后续每次成功下载都会替换公共名单。TXT / hosts / JSON 会转换为 BIN，自定义规则保留。继续？"),{title:tr("替换公共名单"),accept:tr("保存并更新")}))return;
 listControls(true);let configured=false;setFeedback('upmsg',tr("正在保存自动更新设置…"),'pending');
 try{
 await api(updateQuery(url,seconds,ufmt.value,upath.value.trim()),{headers:CSRF_HDRS});
@@ -849,6 +1048,8 @@ const response=await api('/fetchnow',{headers:CSRF_HDRS,timeoutMs:120000});setFe
 }catch(error){setFeedback('upmsg',(feedbackUncertain(error)?tr("请求中断，设置或名单的更新结果未确认，请重新连接后核对。"):configured?tr("设置已保存，自动更新已启用；本次更新失败，原名单保留。"):tr("设置保存失败，原来源和名单保留。"))+' '+feedbackError(error),'error');}
 finally{listControls(false);await load();}
 }
+async function confirmClearList(){if(await PageDialog.confirm(tr("清空公共名单？自定义规则将保留。")+(savedUpdate.url?tr("当前自动更新仍会重新下载名单。"):''),{title:tr("清空公共名单"),accept:tr("清空名单"),danger:true}))await clearList();}
+async function confirmForgetWifi(){if(await PageDialog.confirm(tr("确定清除已保存的 Wi-Fi，并重启进入配网页面吗？"),{title:tr("清除 Wi-Fi"),accept:tr("清除并重新配网"),danger:true}))await forgetWifi();}
 async function clearList(){if(listBusy)return;listControls(true);setFeedback('upmsg',tr("正在清空公共名单…"),'pending');try{await api('/blocklist',{method:'DELETE',headers:CSRF_HDRS});setFeedback('upmsg',tr("公共名单已清空，自定义规则保留。")+(savedUpdate.url?tr("自动更新仍会按设置重新下载。"):''),'success');await load();}catch(e){setFeedback('upmsg',tr("清空失败：")+feedbackError(e),'error');}finally{listControls(false);}}
 function listControls(busy){listBusy=busy;for(const control of blocklistCard.querySelectorAll('button,input,select'))control.disabled=busy;}
 async function forgetWifi(){if(forgetWifiButton.disabled)return;forgetWifiButton.disabled=true;setFeedback('wifiMessage',tr("正在清除 Wi-Fi 设置…"),'pending');try{const r=await api('/forgetwifi',{headers:CSRF_HDRS});setFeedback('wifiMessage',await r.text(),'success');}catch(e){setFeedback('wifiMessage',tr("清除失败或结果未确认：")+feedbackError(e),'error');}finally{forgetWifiButton.disabled=false;}}
@@ -856,12 +1057,12 @@ let firmwareBusy=false;
 fwf.onsubmit=async e=>{e.preventDefault();if(firmwareBusy)return;const f=fwb.files[0];if(!f){setFeedback('fwmsg',tr("请先选择 firmware.bin 固件文件。"),'error');return;}if(!f.size){setFeedback('fwmsg',tr("固件文件为空，请重新选择。"),'error');return;}
 firmwareBusy=true;for(const el of fwf.querySelectorAll('input,button'))el.disabled=true;setFeedback('fwmsg',tr("正在写入固件 ")+(f.size/1048576).toFixed(2)+' MB…','pending');
 const fd=new FormData();fd.append('f',f);
-try{await api('/update',{method:'POST',headers:CSRF_HDRS,body:fd,timeoutMs:120000});setFeedback('fwmsg',tr("✓ 更新成功，正在重启，请约 15 秒后重新连接。"),'success');}
+try{await api('/update',{method:'POST',headers:{...CSRF_HDRS,'X-C3-Firmware-Size':String(f.size)},body:fd,timeoutMs:120000});setFeedback('fwmsg',tr("✓ 更新成功，正在重启，请约 15 秒后重新连接。"),'success');}
 catch(error){setFeedback('fwmsg',tr("固件更新失败或结果未确认：")+feedbackError(error)+tr(" 若设备已重启，请重新连接并核对版本。"),'error');}
 finally{firmwareBusy=false;for(const el of fwf.querySelectorAll('input,button'))el.disabled=false;}};
 upf.onsubmit=async e=>{e.preventDefault();if(listBusy)return;const f=blf.files[0];if(!f){setFeedback('upmsg',tr("请先选择要保存的名单文件。"),'error');blf.focus();return;}
 if(!f.size||f.size>8388608){setFeedback('upmsg',tr("请选择非空且不超过 8 MiB 的名单文件。"),'error');return;}
-if(!confirm(tr("上传 ")+f.name+tr(" 将替换当前公共名单，不会合并，自定义规则保留。")+(savedUpdate.url?tr("使用上传来源会先关闭自动更新；即使上传失败，原名单仍保留，自动更新保持关闭。"):'')+tr("继续上传？")))return;
+if(!await PageDialog.confirm(tr("上传 ")+f.name+tr(" 将替换当前公共名单，不会合并，自定义规则保留。")+(savedUpdate.url?tr("使用上传来源会先关闭自动更新；即使上传失败，原名单仍保留，自动更新保持关闭。"):'')+tr("继续上传？"),{title:tr("上传并替换名单"),accept:tr("保存名单")}))return;
 listControls(true);let stopped=false;
 try{
 if(savedUpdate.url){setFeedback('upmsg',tr("正在关闭自动更新…"),'pending');await api(updateQuery('',savedUpdate.seconds,savedUpdate.format,savedUpdate.field),{headers:CSRF_HDRS});stopped=true;configDirty=true;}
@@ -873,4 +1074,57 @@ finally{listControls(false);await load();}
 };
 window.addEventListener('c3-languagechange',()=>{void load();});
 load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();},3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
-</script></body></html>
+</script><!-- Standalone Demo only; credentials are never stored. -->
+<style>
+html[data-login-preview=locked] body>header,html[data-login-preview=locked] body>main{display:none}
+.login-preview{min-height:calc(100dvh - 76px);display:grid;place-items:center;padding:32px 16px}
+.login-card{width:100%;max-width:360px;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.login-card .brand-icon{margin-bottom:18px}.login-card h1{font-size:20px}.login-intro{color:var(--muted);margin:5px 0 22px;font-size:13px}
+.login-card input{width:100%;height:42px;margin:7px 0 16px;font-size:16px}.login-card button{width:100%;height:40px;font-size:13px}
+.login-demo-note{font-size:11px;color:var(--muted);margin:16px 0 0}.login-preview-link{font-size:12px;white-space:nowrap}
+@media(max-width:520px){.login-card{padding:24px}}
+</style>
+<section id=loginPreview class=login-preview aria-labelledby=loginTitle hidden>
+  <form id=loginForm class=login-card novalidate>
+    <div class=brand-icon aria-hidden=true><svg width=24 height=24 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></div>
+    <h1 id=loginTitle>C3 AdBlock</h1>
+    <p class=login-intro>输入管理密码</p>
+    <label class=field for=loginPassword>密码</label>
+    <input id=loginPassword type=password autocomplete=current-password required aria-describedby=loginDemoNote>
+    <button class=primary type=submit>登录</button>
+    <p id=loginError class=message role=status aria-live=polite hidden></p>
+    <p id=loginDemoNote class=login-demo-note>界面演示，输入任意非空密码即可；不会连接设备。</p>
+  </form>
+</section>
+<script>
+/* A harmless tab marker simulates login; no password or real token is stored. */
+(() => {
+  'use strict';
+  I18n.scan(document.getElementById('loginPreview'));
+  const key='c3-demo-tab-session';
+  function stored(){try{return sessionStorage.getItem(key)==='1';}catch(_){return false;}}
+  function setStored(value){try{if(value)sessionStorage.setItem(key,'1');else sessionStorage.removeItem(key);}catch(_){}}
+  const mode=new URLSearchParams(location.search).get('login')==='1'||document.documentElement.dataset.loginPreview==='locked';
+  const view=document.getElementById('loginPreview'),password=document.getElementById('loginPassword');
+  function lock(){
+    setStored(false);PageDialog.cancel();view.hidden=false;document.documentElement.dataset.loginPreview='locked';
+    document.getElementById('loginError').hidden=true;
+    password.value='';password.focus();
+  }
+  window.previewLogout=()=>{history.replaceState(null,'','?login=1');lock();};
+  if(!mode){
+    const link=document.createElement('a');link.href='?login=1';link.className='login-preview-link';link.textContent='登录预览';
+    document.querySelector('.demo-inner').append(link);I18n.scan(document.querySelector('.demo-inner'));
+  }else if(stored()){
+    delete document.documentElement.dataset.loginPreview;
+  }else{
+    lock();
+  }
+  document.getElementById('loginForm').addEventListener('submit',event=>{
+    event.preventDefault();if(!password.value)return;
+    setStored(true);password.value='';view.hidden=true;delete document.documentElement.dataset.loginPreview;
+    document.querySelector('header h1').setAttribute('tabindex','-1');document.querySelector('header h1').focus();
+  });
+})();
+</script>
+</body></html>

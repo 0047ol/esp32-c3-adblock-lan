@@ -2,7 +2,7 @@
 
 [简体中文](README_CN.md) · [Project](../README.md)
 
-Source baseline: **2026.11.13.1 (diagnostic; mixed-load stability unverified)**, with the 2026-11-14 bilingual UI update.
+Source baseline: **2026.11.14.2 (diagnostic; mixed-load stability unverified)**, with the 2026-11-14 bilingual UI update.
 
 LAN DNS filtering, per-device allowlisting, a responsive Chinese/English dashboard, multiple upstream retries and 32 independent JSON endpoints. Each endpoint supports manual editing, remote fetch or key-authenticated POST reports, with ETag concurrency protection. Management uses password login and a per-tab session.
 

@@ -16,7 +16,9 @@ static const int MAX_CLIENTS=96,MAX_CUSTOM=200,MAX_BAN=32;
 struct Dev {uint32_t ip=0;uint8_t mac[6]={};uint32_t blocked=0,allowed=0;bool banned=false,labelLoaded=false;String label;};
 static Dev clients[MAX_CLIENTS];static int numClients=0;
 static String customDom[MAX_CUSTOM];static int numCustom=0;
-static uint32_t bannedIP[MAX_BAN];static int numBanned=0;
+static uint32_t bannedIP[MAX_BAN],allowedIP[MAX_BAN];static int numBanned=0,numAllowed=0;
+static bool blockingOn=true;
+static bool domainTestBlocked=true;static bool isBlocked(const char*){return domainTestBlocked;}
 static WebServer web;
 static bool requireAuth(){if(!web.authenticated){web.send(401);return false;}if(!web.csrf){web.send(403);return false;}return true;}
 static bool requireReadAuth(){return requireAuth();}
@@ -25,6 +27,16 @@ static bool isBlockedHash(uint64_t){return false;}
 #include "controls-under-test.h"
 
 int main(){
+  clients[0].ip=IPAddress(192,0,2,10);bannedIP[0]=clients[0].ip;numBanned=1;
+  domainTestBlocked=false;assert(shouldBlockClient(clients[0].ip,"example.com"));
+  numBanned=0;allowedIP[0]=clients[0].ip;numAllowed=1;domainTestBlocked=true;assert(!shouldBlockClient(clients[0].ip,"example.com"));
+  numBanned=0;numAllowed=0;assert(shouldBlockClient(clients[0].ip,"example.com"));
+  blockingOn=false;assert(!shouldBlockClient(clients[0].ip,"example.com"));blockingOn=true;
+  LittleFS.files["/banned.txt"]="192.0.2.10\n";
+  LittleFS.files["/client-access.cfg"]="w\t192.0.2.11\nb\t192.0.2.12\n";
+  loadClientAccess();assert(numAllowed==1&&allowedIP[0]==IPAddress(192,0,2,11));
+  assert(numBanned==1&&bannedIP[0]==IPAddress(192,0,2,12));
+  LittleFS.files.erase("/client-access.cfg");numBanned=1;bannedIP[0]=IPAddress(192,0,2,10);numAllowed=0;
   auto batchRules=[](const char* action,const String& body){web.headers["X-Batch-Action"]=action;handleRuleBatch(body);return web.status;};
   auto batchClients=[](const char* action,const String& body){web.headers["X-Batch-Action"]=action;handleClientBatch(body);return web.status;};
   LittleFS.files["/blocklist.bin"]="ORIGINAL BIN";
@@ -58,6 +70,17 @@ int main(){
   assert(batchClients("ban","192.0.2.1\n192.0.2.2")==200&&numBanned==2);
   assert(batchClients("unban","192.0.2.1")==200&&numBanned==1&&!clients[0].banned&&clients[1].banned);
   assert(batchClients("ban","192.0.2.3\nunknown")==400&&numBanned==1);
+  assert(batchClients("unban","192.0.2.2")==200&&numBanned==0);
+  assert(batchClients("whitelist","192.0.2.1")==200&&numAllowed==1&&numBanned==0);
+  assert(LittleFS.files["/client-access.cfg"]=="w\t192.0.2.1\n");
+  assert(batchClients("ban","192.0.2.1")==200&&numBanned==1&&numAllowed==0);
+  assert(LittleFS.files["/client-access.cfg"]=="b\t192.0.2.1\n");
+  assert(batchClients("unban","192.0.2.1")==200&&numBanned==0);
+  LittleFS.failRename=true;assert(batchClients("whitelist","192.0.2.1")==507);LittleFS.failRename=false;
+  assert(numAllowed==0&&numBanned==0&&LittleFS.files["/client-access.cfg"].empty());
+  assert(batchClients("whitelist","192.0.2.1\n192.0.2.2")==200&&numAllowed==2);
+  assert(batchClients("unwhitelist","192.0.2.1")==200&&numAllowed==1);
+  assert(LittleFS.files["/blocklist.bin"]=="ORIGINAL BIN");
   assert(LittleFS.files["/blocklist.bin"]=="ORIGINAL BIN");
   std::cout<<"PASS actual single/batch controls: atomic storage faults, validation, duplicate selection, client cleanup and unrelated BIN preservation\n";
 }

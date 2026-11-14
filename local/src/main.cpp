@@ -4,6 +4,7 @@
 // ban clients, add custom block domains. All control state persisted to flash.
 
 #include <Arduino.h>
+#include <rom/rtc.h>
 #include <math.h>
 #include <WiFi.h>
 #include <LittleFS.h>
@@ -17,13 +18,18 @@
 #include <Preferences.h>       // NVS store for provisioned WiFi creds
 #include <esp_partition.h>
 #include <esp_timer.h>
+#include <esp_system.h>
+#include "filesystem_space.h"
 #include "domain_rules.h"
 #include "dns_protocol.h"
+#include "dns_forwarder.h"
 #include "blocklist_parser.h"
 #include "blocklist_sort.h"
 #include "hardware_load.h"
 #include "text_storage.h"
 #include "json_response.h"
+#include "cooperative_web.h"
+#include "cooperative_file.h"
 #include "lwip/etharp.h"
 #include "lwip/netif.h"
 #include "lwip/sockets.h"
@@ -32,13 +38,27 @@
                        // have been provisioned via the captive portal (copy secrets.example.h)
 
 // ---- config ----
-#ifndef UPSTREAM_IP
-#define UPSTREAM_IP 9, 9, 9, 9                    // Quad9
-#endif
 #ifndef UPSTREAM_PORT
 #define UPSTREAM_PORT 53
 #endif
-static const IPAddress UPSTREAM(UPSTREAM_IP);
+// Public recursive DNS, not authoritative nameservers. Never add the LAN router
+// automatically: its upstream may point back to this device and create a loop.
+static const uint32_t upstreamIPs[] = {
+#ifdef UPSTREAM_IP
+  (uint32_t)IPAddress(UPSTREAM_IP), // optional build-time first choice
+#endif
+  (uint32_t)IPAddress(223,5,5,5),        // Alibaba
+  (uint32_t)IPAddress(119,29,29,29),     // Tencent DNSPod
+  (uint32_t)IPAddress(114,114,114,114),  // 114DNS
+  (uint32_t)IPAddress(1,1,1,1),          // Cloudflare
+  (uint32_t)IPAddress(8,8,8,8),          // Google
+  (uint32_t)IPAddress(9,9,9,9),          // Quad9
+  (uint32_t)IPAddress(223,6,6,6),        // Alibaba alternate
+  (uint32_t)IPAddress(1,0,0,1),          // Cloudflare alternate
+  (uint32_t)IPAddress(8,8,4,4),          // Google alternate
+  (uint32_t)IPAddress(114,114,115,115),  // 114DNS alternate
+};
+static constexpr size_t UPSTREAM_COUNT = sizeof(upstreamIPs)/sizeof(upstreamIPs[0]);
 static const uint16_t DNS_PORT = 53;
 static const char* BLOCKLIST_PATH = "/blocklist.bin";
 static const int HASH_BYTES = 5;
@@ -48,7 +68,8 @@ static const int MAX_RANGE = 256;        // max hashes per index bucket (fine up
 
 // ---- globals ----
 static int dnsSocket = -1, upstreamSocket = -1;
-WebServer web(80);
+static void jsonProgress();
+CooperativeWebServer web(80,jsonProgress);
 File blocklist;
 uint32_t numHashes = 0, totalBlocked = 0, totalAllowed = 0;
 static constexpr size_t DNS_MAX_BYTES = 1536;
@@ -72,6 +93,7 @@ String customDom[MAX_CUSTOM]; int numCustom = 0;
 
 static const int MAX_BAN = 32;
 uint32_t bannedIP[MAX_BAN]; int numBanned = 0;
+uint32_t allowedIP[MAX_BAN]; int numAllowed = 0;
 
 // remote blocklist auto-update
 String updateUrl = "";              // BIN, TXT/hosts or JSON HTTP/HTTPS source
@@ -196,6 +218,26 @@ static void loadCustom() {
   for (int i = numCustom; i < previousCount; ++i) customDom[i] = static_cast<const char*>(nullptr);
 }
 static bool isBannedIP(uint32_t ip) { for (int i = 0; i < numBanned; i++) if (bannedIP[i] == ip) return true; return false; }
+static bool isAllowedIP(uint32_t ip) { for (int i = 0; i < numAllowed; i++) if (allowedIP[i] == ip) return true; return false; }
+static bool shouldBlockClient(uint32_t ip,const char* domain) { return blockingOn && (isBannedIP(ip) || (!isAllowedIP(ip) && isBlocked(domain))); }
+static void loadClientAccess() {
+  if (!LittleFS.exists("/client-access.cfg")) return;
+  File f=LittleFS.open("/client-access.cfg","r");if(!f||f.size()>MAX_BAN*2*18)return;
+  uint32_t nextBanned[MAX_BAN],nextAllowed[MAX_BAN];unsigned bans=0,allows=0;bool valid=true;
+  while(f.available()){
+    String line=f.readStringUntil('\n');line.trim();if(!line.length())continue;
+    int tab=line.indexOf('\t');if(tab!=1){valid=false;break;}
+    char kind=line[0];IPAddress ip;if((kind!='b'&&kind!='w')||!ip.fromString(line.substring(2))||ip==IPAddress(0,0,0,0)||ip[0]>=224){valid=false;break;}
+    uint32_t* values=kind=='b'?nextBanned:nextAllowed;unsigned& count=kind=='b'?bans:allows;
+    bool duplicate=false;for(unsigned i=0;i<count;++i)if(values[i]==(uint32_t)ip)duplicate=true;
+    const uint32_t* other=kind=='b'?nextAllowed:nextBanned;unsigned otherCount=kind=='b'?allows:bans;
+    for(unsigned i=0;i<otherCount;++i)if(other[i]==(uint32_t)ip){valid=false;break;}if(!valid)break;
+    if(duplicate)continue;if(count>=MAX_BAN){valid=false;break;}values[count++]=(uint32_t)ip;
+  }
+  f.close();if(!valid)return;
+  memcpy(bannedIP,nextBanned,bans*sizeof(uint32_t));numBanned=bans;
+  memcpy(allowedIP,nextAllowed,allows*sizeof(uint32_t));numAllowed=allows;
+}
 static void loadBanned() {
   numBanned = 0; if (!LittleFS.exists("/banned.txt")) return;
   File f = LittleFS.open("/banned.txt", "r"); if (!f) return;
@@ -221,15 +263,8 @@ static Dev* getClient(uint32_t ip) {
 }
 
 // ---------- DNS ----------
-// Only the question is retained for matching and SERVFAIL; full UDP packets
-// are forwarded immediately. Eight outstanding queries cost about 2.5 KB.
-struct PendingDns {
-  bool active;
-  uint16_t wireId, clientId, port, end;
-  uint32_t ip, started;
-  uint8_t query[272];
-};
-static PendingDns pending[8] = {};
+// Eight pending questions; ordinary EDNS needs no heap. Oversized options share
+// a 2 KiB temporary heap budget, preserving original packets across failover.
 static int openDnsSocket(uint16_t port) {
   int fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
   if (fd < 0) return -1;
@@ -244,55 +279,39 @@ static int readDnsSocket(int fd, uint32_t& ip, uint16_t& port) {
   if (n >= 0) { ip = source.sin_addr.s_addr; port = ntohs(source.sin_port); }
   return n;
 }
-static bool sendDnsSocket(int fd, uint32_t ip, uint16_t port, size_t bytes) {
+static bool sendDnsSocket(int fd, uint32_t ip, uint16_t port, const uint8_t* data, size_t bytes) {
   sockaddr_in destination = {}; destination.sin_family = AF_INET;
   destination.sin_addr.s_addr = ip; destination.sin_port = htons(port);
-  return sendto(fd, buf, bytes, 0, (sockaddr*)&destination, sizeof(destination)) == (int)bytes;
+  // lwIP backpressure must not hold the single DNS/HTTP service loop.
+  return sendto(fd, data, bytes, MSG_DONTWAIT, (sockaddr*)&destination, sizeof(destination)) == (int)bytes;
 }
 static void sendDns(uint32_t ip, uint16_t port, size_t bytes) {
-  sendDnsSocket(dnsSocket, ip, port, bytes);
+  sendDnsSocket(dnsSocket, ip, port, buf, bytes);
 }
+struct DnsTransport {
+  bool send(size_t index, const uint8_t* data, size_t bytes) {
+    return sendDnsSocket(upstreamSocket, upstreamIPs[index], UPSTREAM_PORT, data, bytes);
+  }
+  void reply(uint32_t ip, uint16_t port, const uint8_t* data, size_t bytes) {
+    sendDnsSocket(dnsSocket, ip, port, data, bytes);
+  }
+  uint16_t randomId() { return uint16_t(esp_random()); }
+  uint8_t* allocate(size_t bytes) { return (uint8_t*)malloc(bytes); }
+  void deallocate(uint8_t* data) { free(data); }
+};
+static DnsTransport dnsTransport;
+static DnsForwarder::Pool<UPSTREAM_COUNT, DnsTransport> dnsForwarder(dnsTransport, buf);
 static bool serviceUpstream() {
   bool did = false;
   for (int budget = 0; budget < 16; ++budget) {
     uint32_t ip = 0; uint16_t port = 0;
     int n = readDnsSocket(upstreamSocket, ip, port); if (n < 0) break;
     did = true;
-    bool source = ip == (uint32_t)UPSTREAM && port == UPSTREAM_PORT;
-    if (!source || n > (int)DNS_MAX_BYTES || n < 12 || !(buf[2] & 0x80) ||
-        (buf[2] & 0x78) || DnsProtocol::u16(buf+4) != 1) continue;
-    for (auto& p : pending) {
-      if (!p.active || DnsProtocol::u16(buf) != p.wireId || n < p.end ||
-          memcmp(buf+12, p.query+12, p.end-12)) continue;
-      buf[0] = p.clientId >> 8; buf[1] = p.clientId;
-      sendDns(p.ip, p.port, n); p.active = false; break;
-    }
+    if (port != UPSTREAM_PORT) continue;
+    for (size_t index = 0; index < UPSTREAM_COUNT; ++index)
+      if (ip == upstreamIPs[index] && dnsForwarder.receive(index, buf, n, millis())) break;
   }
-  for (auto& p : pending) if (p.active && millis()-p.started >= 1500) {
-    memcpy(buf, p.query, p.end);
-    sendDns(p.ip, p.port, DnsProtocol::error(buf, p.end, 2)); p.active = false; did = true;
-  }
-  return did;
-}
-static void forwardUpstream(size_t bytes, size_t end, uint32_t ip, uint16_t port) {
-  PendingDns* slot = nullptr;
-  for (auto& p : pending) if (!p.active) { slot = &p; break; }
-  if (!slot || end > sizeof(slot->query)) { sendDns(ip, port, DnsProtocol::error(buf, end, 2)); return; }
-  uint16_t id;
-  bool duplicate;
-  do {
-    id = (uint16_t)esp_random(); duplicate = false;
-    for (const auto& p : pending) if (p.active && p.wireId == id) duplicate = true;
-  } while (duplicate);
-  slot->clientId = DnsProtocol::u16(buf); slot->wireId = id;
-  slot->ip = ip; slot->port = port; slot->end = end; slot->started = millis();
-  memcpy(slot->query, buf, end);
-  buf[0] = id >> 8; buf[1] = id;
-  bool ok = sendDnsSocket(upstreamSocket, (uint32_t)UPSTREAM, UPSTREAM_PORT, bytes);
-  slot->active = ok;
-  if (!ok) {
-    memcpy(buf, slot->query, end); sendDns(ip, port, DnsProtocol::error(buf, end, 2));
-  }
+  return dnsForwarder.tick(millis()) || did;
 }
 static bool handleDns() {
   bool did = serviceUpstream();
@@ -306,13 +325,13 @@ static bool handleDns() {
       sendDns(ip, port, DnsProtocol::error(buf, 12, 1, false)); continue;
     }
     Dev* c = getClient(ip);
-    bool blocked = blockingOn && (isBannedIP(ip) || isBlocked(domain));
+    bool blocked = shouldBlockClient(ip,domain);
     if (blocked) {
       sendDns(ip, port, DnsProtocol::blocked(buf, sizeof(buf), end, type));
       ++totalBlocked; if (c) ++c->blocked;
     } else {
       ++totalAllowed; if (c) ++c->allowed;
-      forwardUpstream(n, end, ip, port);
+      dnsForwarder.submit(buf, n, end, ip, port, millis());
     }
   }
   return did;
@@ -337,11 +356,62 @@ static String htmlEscape(const String& s) {
 }
 
 #include "page.h"   // dashboard HTML (PROGMEM) — see issue #6
+#include "login_page.h"
 
+static constexpr unsigned WEB_SESSION_COUNT=8;
+// Tab storage owns browser persistence; expire abandoned server slots after idle.
+static constexpr uint64_t WEB_SESSION_MS=12ULL*60*60*1000;
+struct WebSession {char token[33]={};uint64_t expires=0;};
+static WebSession webSessions[WEB_SESSION_COUNT];
+static unsigned nextWebSession=0;
+static uint64_t sessionNow(){return uint64_t(esp_timer_get_time())/1000;}
+static WebSession* currentWebSession(){
+  String token=web.header("X-C3-Session");if(token.length()!=32)return nullptr;
+  uint64_t now=sessionNow();
+  for(auto& session:webSessions){
+    if(session.expires<=now)continue;
+    uint8_t difference=0;for(unsigned i=0;i<32;++i)difference|=uint8_t(session.token[i]^token[i]);
+    if(!difference)return &session;
+  }return nullptr;
+}
+static bool hasReadAccess(){
+  if(auto* session=currentWebSession()){session->expires=sessionNow()+WEB_SESSION_MS;return true;}
+  return web.authenticate(WEB_USER,WEB_PASS);
+}
+static bool sessionPasswordMatches(const String& supplied){
+  size_t expected=strlen(WEB_PASS);if(supplied.length()!=expected||!expected)return false;
+  uint8_t difference=0;for(size_t i=0;i<expected;++i)difference|=uint8_t(supplied[i]^WEB_PASS[i]);return difference==0;
+}
+static void handleLogin(){
+  web.sendHeader("Cache-Control","no-store");
+  web.sendHeader("Set-Cookie","c3sid=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict");
+  if(web.method()!=HTTP_POST||!web.hasArg("password")){web.send(405,"text/plain; charset=utf-8","仅支持密码登录。");return;}
+  String supplied=web.arg("password");bool valid=sessionPasswordMatches(supplied);supplied="";
+  if(!valid){web.send(401,"application/json; charset=utf-8","{\"error\":\"密码不正确，请重试。\"}");return;}
+  WebSession& session=webSessions[nextWebSession++%WEB_SESSION_COUNT];
+  for(unsigned i=0;i<4;++i)snprintf(session.token+i*8,9,"%08lx",(unsigned long)esp_random());
+  session.expires=sessionNow()+WEB_SESSION_MS;
+  web.send(200,"application/json; charset=utf-8",String("{\"token\":\"")+session.token+"\"}");
+}
+static void handleLogout(){
+  web.sendHeader("Cache-Control","no-store");
+  if(web.header("X-Requested-With")!="c3-adblock"){web.send(403,"text/plain; charset=utf-8","请从管理页面退出登录。");return;}
+  if(auto* session=currentWebSession()){session->expires=0;memset(session->token,0,sizeof(session->token));}
+  web.sendHeader("Set-Cookie","c3sid=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict");
+  web.send(200,"application/json; charset=utf-8","{\"ok\":true}");
+}
+static bool serveDashboard(){
+  web.sendHeader("Set-Cookie","c3sid=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict");
+  if(!hasReadAccess()){
+    web.sendHeader("Cache-Control","no-store");web.send_P(200,"text/html; charset=utf-8",LOGIN_PAGE,sizeof(LOGIN_PAGE)-1);return false;
+  }
+  web.sendHeader("Cache-Control","no-store");web.sendHeader("Content-Encoding","gzip");web.sendHeader("X-C3-Dashboard","1");
+  web.send_P(200,"text/html; charset=utf-8",(const char*)PAGE_GZ,sizeof(PAGE_GZ));return true;
+}
 static bool requireReadAuth() {
   web.sendHeader("Cache-Control", "no-store");
-  if (web.authenticate(WEB_USER, WEB_PASS)) return true;
-  web.requestAuthentication(); return false;
+  if (hasReadAccess()) return true;
+  web.send(401,"application/json; charset=utf-8","{\"error\":\"需要登录\"}");return false;
 }
 static void handleStats() {
   if (!requireReadAuth()) return;
@@ -350,19 +420,19 @@ static void handleStats() {
   float temperature = temperatureRead();
   HardwareLoad::update(totalBlocked+totalAllowed);
   uint32_t heap=ESP.getFreeHeap(), heapTotal=ESP.getHeapSize();
-  size_t fsTotal=LittleFS.totalBytes(), fsUsed=LittleFS.usedBytes();
-  unsigned dnsPending=0;
-  for (const auto& p : pending) if (p.active) ++dnsPending;
+  size_t fsTotal,fsUsed;FilesystemSpace::info(fsTotal,fsUsed);
+  unsigned dnsPending=dnsForwarder.activeCount();
   uint64_t up=uint64_t(esp_timer_get_time())/1000000;
   char ut[64];snprintf(ut,sizeof(ut),"%llu 天 %u 小时 %u 分钟 %u 秒",(unsigned long long)(up/86400),unsigned(up%86400/3600),unsigned(up%3600/60),unsigned(up%60));
   JsonResponse j(web);j.object();
-  j.text("mac",WiFi.macAddress());j.text("version","2026.11.08-local.1");j.number("uptimeSeconds",up);j.number("publicVersion",publicVersion);
+  j.text("mac",WiFi.macAddress());j.text("version","2026.11.14-local.2");j.number("uptimeSeconds",up);j.number("publicVersion",publicVersion);
+  j.number("resetReason",(int)esp_reset_reason());j.number("cpuResetReason",(int)rtc_get_reset_reason(0));
   j.text("ip",WiFi.localIP().toString());j.number("blocked",totalBlocked);j.number("allowed",totalAllowed);j.number("domains",numHashes);
   j.number("rssi",WiFi.RSSI());j.decimal("temp",temperature);j.number("heap",heap);j.number("heapTotal",heapTotal);
   j.decimal("heapFreePct",heapTotal?LoadMath::percent(heap,heapTotal):NAN);j.number("heapMin",ESP.getMinFreeHeap());j.number("heapLargest",ESP.getMaxAllocHeap());
   j.decimal("cpuUsage",HardwareLoad::usage);j.number("cpuMHz",ESP.getCpuFreqMHz());j.number("cpuCores",portNUM_PROCESSORS);
   j.number("fsUsed",fsUsed);j.number("fsTotal",fsTotal);j.decimal("dnsQps",HardwareLoad::qps);j.number("dnsPending",dnsPending);
-  j.number("dnsCapacity",sizeof(pending)/sizeof(pending[0]));j.number("sampleMs",HardwareLoad::sampleMs);j.text("uptime",ut);
+  j.number("dnsCapacity",DnsForwarder::Pool<UPSTREAM_COUNT,DnsTransport>::Slots);j.number("sampleMs",HardwareLoad::sampleMs);j.text("uptime",ut);
   j.text("upurl",updateUrl);j.decimal("upiv",updateIntervalS/3600.0,6);j.number("upivSeconds",updateIntervalS);j.text("upstat",updateStatus);
   j.text("upformat",updateFormat);j.text("upfield",updateField);j.boolean("blocking",blockingOn);
   j.number("resumeIn",uint32_t(!blockingOn&&remaining>0?(remaining+999)/1000:0));
@@ -370,21 +440,19 @@ static void handleStats() {
   j.array("clients");
   for(int i=0;i<numClients;++i){const Dev& c=clients[i];if(i)j.write(',');j.object();
     j.text("ip",IPAddress(c.ip).toString());j.text("mac",macStr(c.mac));j.text("label",c.label);
-    j.number("blocked",c.blocked);j.number("allowed",c.allowed);j.boolean("banned",c.banned);j.endObject();
+    j.number("blocked",c.blocked);j.number("allowed",c.allowed);j.boolean("banned",c.banned);j.boolean("whitelisted",isAllowedIP(c.ip));j.endObject();
   }
   j.endArray();j.array("custom");
   for(int i=0;i<numCustom;++i){if(i)j.write(',');j.quote(customDom[i]);}
   j.endArray();j.endObject();j.finish();
 }
-// Management writes require both Basic Auth and a same-origin custom header.
-// The header prevents cached Basic credentials from enabling drive-by CSRF.
+// Management writes require a session or compatible Basic Auth plus a same-origin header.
 static const char* CSRF_HEADER = "X-Requested-With";
 static const char* CSRF_VALUE  = "c3-adblock";
 static bool requireAuth() {
   if (web.header(CSRF_HEADER) != CSRF_VALUE) { web.send(403, "text/plain; charset=utf-8", "请求缺少必要的校验信息，请从管理页面操作。"); return false; }
-  if (web.authenticate(WEB_USER, WEB_PASS)) return true;
-  web.requestAuthentication();
-  return false;
+  if (hasReadAccess()) return true;
+  web.send(401,"application/json; charset=utf-8","{\"error\":\"需要登录\"}");return false;
 }
 
 // ---------- validated, atomic blocklist replacement ----------
@@ -469,7 +537,7 @@ static void handleUpload() {
   if (!contentType.startsWith("multipart/")) return;
   HTTPUpload& u = web.upload();
   if (u.status == UPLOAD_FILE_START) {
-    if (web.header(CSRF_HEADER) != CSRF_VALUE || !web.authenticate(WEB_USER, WEB_PASS)) return;
+    if (web.header(CSRF_HEADER) != CSRF_VALUE || !hasReadAccess()) return;
     if (upStarted) { uploadList.good = false; upComplete = false; uploadList.close(); return; }
     upStarted = true; upComplete = false; uploadList.begin(fileFormat(u.filename));
   } else if (u.status == UPLOAD_FILE_WRITE) {
@@ -484,6 +552,17 @@ static void handleUpload() {
 }
 
 // ---------- remote blocklist auto-update ----------
+// HTTPClient decodes chunk framing; write only bounded chunks to Flash.
+static void yieldIdle(){
+  // A zero-tick yield cannot run FreeRTOS's lower-priority idle task. Give it
+  // a real scheduling slot during long uploads/validation, without sleeping
+  // for every 256-byte parser read. Keep DNS serviced between these slots.
+  static uint32_t lastIdle=0;
+  if((uint32_t)(millis()-lastIdle)>=8){delay(1);lastIdle=millis();}
+}
+static void jsonProgress(){handleDns();yieldIdle();}
+// Called by the project-local adaptation of the SDK request-header parser.
+void cooperativeHeaderProgress(){jsonProgress();}
 static bool validUpdateUrl(const String& url) {
   if (!url.length()) return true; // Empty disables scheduled updates.
   if (url.length() > 1024 || !(url.startsWith("http://") || url.startsWith("https://"))) return false;
@@ -547,13 +626,17 @@ static bool fetchBlocklist(String url) {
 }
 
 // ---------- firmware OTA ----------
+#include "firmware_image.h"
 static bool fwStarted = false, fwComplete = false, fwGood = false;
-static size_t fwBytes = 0;
+static size_t fwBytes = 0, fwExpectedBytes = 0;
+static FirmwareImage fwImage;
 static void handleFwUpdateDone() {
   if (!requireAuth()) return;
-  bool ok = fwStarted && fwComplete && fwGood && fwBytes && Update.end(true);
+  bool ok = fwStarted && fwComplete && fwGood && fwBytes && fwImage.complete() &&
+            fwImage.size()==fwBytes && (!fwExpectedBytes||fwBytes==fwExpectedBytes) &&
+            Update.end(!fwExpectedBytes);
   if (!ok && Update.isRunning()) Update.abort();
-  fwStarted = fwComplete = fwGood = false; fwBytes = 0;
+  fwStarted = fwComplete = fwGood = false; fwBytes = fwExpectedBytes = 0;
   web.send(ok ? 200 : 400, "text/plain; charset=utf-8", ok ? "固件更新成功，正在重启" : "固件更新失败：未收到完整有效的固件文件。");
   if (ok) { delay(300); ESP.restart(); }
 }
@@ -562,19 +645,28 @@ static void handleFwUpload() {
   if (!contentType.startsWith("multipart/")) return;
   HTTPUpload& u = web.upload();
   if (u.status == UPLOAD_FILE_START) {
-    if (web.header(CSRF_HEADER) != CSRF_VALUE || !web.authenticate(WEB_USER, WEB_PASS)) return;
+    if (web.header(CSRF_HEADER) != CSRF_VALUE || !hasReadAccess()) return;
     if (fwStarted) { fwGood = fwComplete = false; Update.abort(); return; }
-    fwStarted = true; fwComplete = false; fwBytes = 0;
-    fwGood = Update.begin(UPDATE_SIZE_UNKNOWN);
+    uint32_t expected=0;
+    String declared=web.header("X-C3-Firmware-Size");
+    if(declared.length()&&(!number(declared,0x150000,expected)||!expected)){fwGood=false;return;}
+    fwImage.reset();
+    fwExpectedBytes=expected;fwStarted = true; fwComplete = false; fwBytes = 0;
+    fwGood = Update.begin(fwExpectedBytes?fwExpectedBytes:UPDATE_SIZE_UNKNOWN);
   } else if (u.status == UPLOAD_FILE_WRITE) {
     if (!fwStarted || !fwGood) return;
+    if(!fwImage.write(u.buf,u.currentSize)){fwGood=false;Update.abort();return;}
     size_t n = Update.write(u.buf, u.currentSize); fwBytes += n;
     if (n != u.currentSize) fwGood = false;
+    // Buffered multipart uploads can keep loopTask runnable for the whole
+    // image. Service DNS and let IDLE run without disabling the watchdog.
+    jsonProgress();
   } else if (u.status == UPLOAD_FILE_END) {
-    fwComplete = fwStarted && fwGood && fwBytes > 0 && fwBytes == u.totalSize;
+    fwComplete = fwStarted && fwGood && fwImage.complete() && fwBytes > 0 &&
+                 fwBytes == u.totalSize && (!fwExpectedBytes||fwBytes==fwExpectedBytes);
   } else if (u.status == UPLOAD_FILE_ABORTED) {
     if (Update.isRunning()) Update.abort();
-    fwStarted = fwComplete = fwGood = false; fwBytes = 0;
+    fwStarted = fwComplete = fwGood = false; fwBytes = fwExpectedBytes = 0;
   }
 }
 
@@ -602,6 +694,11 @@ static bool connectWiFi() {
   const char* pass = ss.length() ? pw.c_str() : WIFI_PASS;
   if (!ssid || !*ssid || strcmp(ssid, "YOUR_WIFI_SSID") == 0) return false;  // unconfigured
   Serial.printf("WiFi: connecting to \"%s\"%s\n", ssid, ss.length() ? " (provisioned)" : " (secrets.h)");
+  // Numeric driver reasons help separate association loss from application resets.
+  // Never log Wi-Fi credentials or request contents.
+  WiFi.onEvent([](WiFiEvent_t,WiFiEventInfo_t info){
+    Serial.printf("[wifi] disconnected reason: %u\n",unsigned(info.wifi_sta_disconnected.reason));
+  },ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   WiFi.mode(WIFI_STA); WiFi.setSleep(false); WiFi.setAutoReconnect(true); WiFi.begin(ssid, pass);
   uint32_t t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < 30000) { delay(250); Serial.print("."); }
@@ -675,6 +772,7 @@ static void startConfigPortal() {
 void setup() {
   Serial.begin(115200); delay(300);
   Serial.println("\n[c3-adblock] booting");
+  Serial.printf("[boot] reset reason: %d, CPU: %d\n",(int)esp_reset_reason(),(int)rtc_get_reset_reason(0));
   // Format only a completely erased partition on first use. A mount error
   // on a populated filesystem must not silently destroy JSON and rules.
   if (!LittleFS.begin(false)) {
@@ -688,10 +786,11 @@ void setup() {
     if (!erased || !LittleFS.format() || !LittleFS.begin(false)) Serial.println("LittleFS unavailable; existing contents preserved");
   }
   discardBlocklist(); reopenBlocklist();
-  loadCustom(); loadBanned(); loadUpdateCfg();
+  loadCustom(); loadBanned(); loadClientAccess(); loadUpdateCfg();
   File state=LittleFS.open("/blocking.cfg","r");
   if (state) { String value=state.readStringUntil('\n'); value.trim(); if (value=="0" || value=="1") blockingOn=value=="1"; state.close(); }
   for (int i = 0; i < numBanned; ++i) getClient(bannedIP[i]);
+  for (int i = 0; i < numAllowed; ++i) getClient(allowedIP[i]);
   Serial.printf("custom: %d, banned: %d\n", numCustom, numBanned);
 
   // Hold BOOT at power-on to wipe saved WiFi and force the setup portal.
@@ -717,15 +816,18 @@ void setup() {
   dnsSocket = openDnsSocket(DNS_PORT); upstreamSocket = openDnsSocket(0);
   if (dnsSocket < 0 || upstreamSocket < 0) Serial.println("[dns] failed to bind UDP sockets");
   {
-    const char* hdrs[] = { CSRF_HEADER, "Content-Type", "Content-Length", "If-None-Match", "If-Match", "X-Client-IP", "X-Batch-Action" };
+    const char* hdrs[] = { CSRF_HEADER, "Content-Type", "Content-Length", "X-Client-IP", "X-Batch-Action", "X-C3-Session", "X-C3-Firmware-Size" };
     web.collectHeaders(hdrs, sizeof(hdrs) / sizeof(hdrs[0]));
   }
-  web.on("/", HTTP_GET, []() { if (!requireReadAuth()) return; web.sendHeader("Content-Encoding","gzip"); web.send_P(200,"text/html; charset=utf-8",(const char*)PAGE_GZ,sizeof(PAGE_GZ)); });
+  web.on("/login",HTTP_POST,handleLogin);
+  web.on("/logout",HTTP_POST,handleLogout);
+  web.on("/", HTTP_GET, []() { serveDashboard(); });
   web.on("/stats.json", handleStats);
-  web.addHandler(new BoundedHttp(web,"/api/clients",16384,requireAuth,routeClientControls));
-  web.addHandler(new BoundedHttp(web,"/api/rules",16384,requireAuth,routeRuleControls));
+  web.addHandler(new BoundedHttp(web,"/api/clients",16384,requireAuth,routeClientControls,jsonProgress));
+  web.addHandler(new BoundedHttp(web,"/api/rules",16384,requireAuth,routeRuleControls,jsonProgress));
   web.on("/api/blocklist/check",HTTP_GET,handlePublicCheck);
   web.on("/ban", handleBan);
+  web.on("/whitelist", handleBan);
   web.on("/blocking", HTTP_POST, []() {
     if (!requireAuth()) return;
     String enabled=web.arg("enabled");
@@ -763,7 +865,13 @@ void setup() {
     File file=LittleFS.open(BLOCKLIST_PATH,"r");
     if (!file || !numHashes) { web.send(404,"text/plain","no_blocklist"); return; }
     web.sendHeader("Content-Disposition","attachment; filename=blocklist.bin");
-    web.streamFile(file,"application/octet-stream");
+    // streamFile bypasses WebServer write hooks in this SDK. Use the same
+    // bounded socket writer as the dashboard so BIN exports also service DNS.
+    const size_t bytes=file.size();web.setContentLength(bytes);
+    web.send(200,"application/octet-stream","");
+    auto client=web.client();
+    auto output=[&](const uint8_t* data,size_t n){return CooperativeWrite::socketWrite(client,data,n,jsonProgress);};
+    if(!CooperativeFile::send(file,bytes,output,jsonProgress))client.stop();
   });
   web.on("/blocklist", HTTP_DELETE, []() {
     if (!requireAuth()) return;
@@ -816,5 +924,7 @@ void loop() {
     else if (now - lastCheckMs >= updateIntervalS * 1000UL) { lastCheckMs = now; fetchBlocklist(updateUrl); }
   }
   HardwareLoad::update(totalBlocked+totalAllowed);
+  // A sustained stream of DNS packets must not suppress IDLE indefinitely.
+  yieldIdle();
   if (!busy) delay(1);   // sleep only when idle: full speed under load, cool when quiet
 }

@@ -12,7 +12,7 @@
       {ip:'192.0.2.10',mac:'02:00:00:00:00:10',blocked:856,allowed:2940,banned:false},
       {ip:'192.0.2.12',mac:'02:00:00:00:00:12',blocked:42,allowed:1960,banned:false},
       {ip:'192.0.2.23',mac:'02:00:00:00:00:23',blocked:615,allowed:1024,banned:true},
-      {ip:'192.0.2.31',mac:'02:00:00:00:00:31',blocked:18,allowed:836,banned:false},
+      {ip:'192.0.2.31',mac:'02:00:00:00:00:31',blocked:18,allowed:836,banned:false,whitelisted:true},
       {ip:'192.0.2.46',mac:'00:00:00:00:00:00',blocked:12,allowed:402,banned:false},
       {ip:'192.0.2.58',mac:'02:00:00:00:00:58',blocked:207,allowed:0,banned:true},
     ],
@@ -48,7 +48,7 @@
   function updatePublic(domains){updateHashes(hashesFromNames(domains));}
   function stats(){return {
     ...structuredClone(state),publicHashes:undefined,
-    ip:'192.0.2.20',mac:'02:00:00:00:00:20',version:'2026.11.08-local-demo.1',blocked:1750,allowed:7162,domains:state.publicHashes.length,
+    ip:'192.0.2.20',mac:'02:00:00:00:00:20',version:'2026.11.14-local-demo.2',blocked:1750,allowed:7162,domains:state.publicHashes.length,
     heap:172160,heapTotal:253636,heapFreePct:67.9,heapMin:160000,heapLargest:147444,
     cpuUsage:12.8,cpuMHz:160,cpuCores:1,fsUsed:126976,fsTotal:1376256,dnsQps:8.2,dnsPending:1,dnsCapacity:8,sampleMs:1000,
     rssi:-62,temp:48.5,uptimeSeconds:7200+Math.floor((Date.now()-start)/1000),defcreds:false,
@@ -108,6 +108,41 @@
     try{
       if(path==='/stats.json'&&method==='GET')return json(stats());
       if(path!=='/api/blocklist/check'&&headers.get('X-Requested-With')!=='c3-adblock')return text('missing_csrf',403);
+      if(path==='/api/clients/label'&&method==='POST'){
+        const client=state.clients.find(item=>item.ip===(headers.get('X-Client-IP')||query.get('ip'))),payload=JSON.parse(String(options.body||''));
+        if(!client)return text('客户端已不存在。',404);
+        if(typeof payload.name!=='string'||[...payload.name].length>24||/[\x00-\x1f\x7f]/.test(payload.name))return failure('备注最多 24 字，不含控制字符。');
+        client.label=payload.name.trim();return json({ok:true});
+      }
+      if(path==='/api/clients/batch'&&method==='POST'){
+        const ips=[...new Set(bodyLines(options))],action=headers.get('X-Batch-Action')||query.get('action');
+        if(!['ban','unban','whitelist','unwhitelist'].includes(action))return failure('无效操作。');
+        if(ips.some(ip=>!state.clients.some(c=>c.ip===ip)))return failure('有客户端已不存在，请刷新后重试。本次未更改。');
+        const add=action==='ban'||action==='whitelist',white=action==='whitelist'||action==='unwhitelist';
+        const next=state.clients.map(c=>{
+          if(!ips.includes(c.ip))return c;
+          if(add)return {...c,banned:!white,whitelisted:white};
+          return {...c,[white?'whitelisted':'banned']:false};
+        });
+        if(next.filter(c=>c.banned).length>32||next.filter(c=>c.whitelisted).length>32)return text('每类设备状态最多 32 台，本次未更改。',409);
+        state.clients=next;
+        const labels={ban:'禁用',unban:'解除禁用',whitelist:'加入白名单',unwhitelist:'移出白名单'};
+        return text(tr('设备访问状态已保存。'));
+      }
+      if(path==='/api/rules/batch'&&method==='POST'){
+        const domains=[...new Set(bodyLines(options).map(normalize))],action=headers.get('X-Batch-Action')||query.get('action');
+        if(!['add','remove'].includes(action))return failure('无效操作。');
+        const next=action==='add'?[...new Set([...state.custom,...domains])]:state.custom.filter(d=>!domains.includes(d));
+        if(next.length>200)return text('最多保存 200 条规则，本次未写入。',409);
+        const count=Math.abs(next.length-state.custom.length);state.custom=next;
+        return text('演示：已'+(action==='add'?'添加 ':'删除 ')+count+' 条规则'+(action==='add'?'，重复项已跳过':'')+'。');
+      }
+      if(path==='/addblock'){
+        const domain=normalize(query.get('d'));
+        if(state.custom.includes(domain))return text('规则已存在。',409);
+        if(state.custom.length>=200)return text('最多保存 200 条规则。',409);
+        state.custom.push(domain);return text('演示：已添加规则。');
+      }
       if(path==='/blocking'&&method==='POST'){state.blocking=query.get('enabled')==='1';return text('演示：已切换拦截状态。');}
       if(path==='/setupdate'){
         const raw=query.has('interval_s')?query.get('interval_s'):query.get('h');
