@@ -1,0 +1,6 @@
+# 供 Demo 上传试用的示例名单，不是设备的真实公共名单。
+ads.example.com
+*.ads.example.net
+tracker.example.org
+telemetry.example.com
+metrics.example.net

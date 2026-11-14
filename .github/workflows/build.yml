@@ -1,0 +1,34 @@
+name: Source validation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        edition: [local, local-data]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check clean source before generating private configuration
+        run: python -B tools/check_public_tree.py .
+      - name: Test publication tools
+        run: python -B -m unittest discover -s tools -p 'test_*.py'
+      - name: Install build tool
+        run: python -m pip install platformio==6.2.0
+      - name: Generate disposable unique build credentials
+        run: python tools/setup_secrets.py ${{ matrix.edition }}
+      - name: Build ESP32-C3 firmware
+        run: pio run -d ${{ matrix.edition }} -e c3
+      - name: Host regression
+        working-directory: ${{ matrix.edition }}
+        run: |
+          python -B -m unittest discover -s tools -p 'test_*.py'
+          node --test tools/test_dashboard.mjs
+      # No binary upload: these build artifacts contain disposable credentials.

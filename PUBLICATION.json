@@ -1,0 +1,19 @@
+{
+  "prepared": "2026-11-14",
+  "source_only": true,
+  "editions": {
+    "local": "2026.11.08-local.1",
+    "local-data": "2026.11.13.1"
+  },
+  "stability_verified": false,
+  "excluded": [
+    "credentials",
+    "user-data",
+    "device-backups",
+    "raw-logs",
+    "old-firmware",
+    "build-cache",
+    "private-trial-tools"
+  ],
+  "note": "Publish this source tree only; private parent workspace is excluded."
+}

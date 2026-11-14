@@ -1,0 +1,6 @@
+# A plain domain blocks itself and all descendants.
+ads.example.com
+# A wildcard blocks descendants only.
+*.tracker.example.net
+# hosts format can contain multiple domains.
+0.0.0.0 telemetry.example.org metrics.example.org

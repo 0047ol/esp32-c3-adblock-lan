@@ -1,0 +1,6 @@
+{
+  "domains": [
+    "ads.example.com",
+    "*.tracker.example.net"
+  ]
+}

@@ -1,0 +1,7 @@
+.client-whitelisted{color:var(--green)}
+.client-row-actions .access-allow{color:var(--green);border-color:var(--green)}
+#clientBatchToolbar{flex-wrap:nowrap;gap:6px}
+@media(max-width:520px){#clientBatchToolbar .selection-info{font-size:11px;white-space:nowrap}}
+#ct{min-width:630px}
+#ct th:last-child,#ct td:last-child{width:112px;min-width:112px}
+.client-row-actions{gap:4px}

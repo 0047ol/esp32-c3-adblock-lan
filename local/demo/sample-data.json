@@ -1,0 +1,6 @@
+{
+  "name": "ESP32-C3 Demo",
+  "message": "这是演示数据，不是设备当前保存的数据。",
+  "enabled": true,
+  "items": [1, 2, 3]
+}
