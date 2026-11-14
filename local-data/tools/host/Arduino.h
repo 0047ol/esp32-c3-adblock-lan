@@ -31,5 +31,15 @@ class String {
   auto begin()const->decltype(value.begin()){return value.begin();}auto end()const->decltype(value.end()){return value.end();}
 };
 inline String operator+(const String& a,const String& b){String result=a;result.concat(b);return result;}
+// Recent glibc exposes strlcpy under its miscellaneous feature set.
+// Use that declaration instead of redefining its fortified inline wrapper.
+#if defined(__GLIBC__) && defined(__USE_MISC)
+#if __GLIBC_PREREQ(2, 38)
+#define HOST_SYSTEM_STRLCPY 1
+#endif
+#endif
+#ifndef HOST_SYSTEM_STRLCPY
 inline size_t strlcpy(char* out,const char* s,size_t n){size_t len=strlen(s);if(n){memcpy(out,s,std::min(n-1,len));out[std::min(n-1,len)]=0;}return len;}
+#endif
+#undef HOST_SYSTEM_STRLCPY
 struct SerialMock{template<class...T>void printf(const char*,T...) {}void println(const char*){}};static SerialMock Serial __attribute__((unused));
