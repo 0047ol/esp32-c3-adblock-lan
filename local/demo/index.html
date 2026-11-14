@@ -21,7 +21,7 @@ input[type=checkbox]{width:16px;height:16px;padding:0;margin:0;accent-color:var(
 .check-cell{width:42px;padding:11px 8px;white-space:nowrap}@media(max-width:520px){.blockbar{flex-wrap:wrap;gap:10px;padding:16px}.block-icon{width:30px;height:36px}.block-icon svg{width:30px}.block-copy b{font-size:19px}.block-title{gap:6px}.blockbar button{margin-left:40px;flex:1 0 calc(100% - 40px);padding:10px 14px}}
 </style><link rel=stylesheet href=appearance.css><link rel=stylesheet href=whitelist.css><link rel=stylesheet href=dialogs.css><script src=appearance.js></script></head><body>
 <aside class=demo-banner><div class=demo-inner><strong>界面 Demo · 模拟数据</strong><span>保留 BIN 哈希存储。操作仅在本页演示，不连接开发板；刷新可还原。</span><button id=demoReset>恢复示例</button></div></aside>
-<header><div class=header-inner><div class=brand><span class=brand-icon aria-hidden=true><svg width=23 height=23 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></span><div><h1>C3 AdBlock</h1><p class="subtitle mono"><span class=device-identity>MAC <span id=deviceMac>—</span></span><span class=device-identity>IP <span id=host>—</span></span></p></div></div><div class=header-status><button type=button id=languageToggle data-language-toggle>English</button><span class=status id=connection data-state=waiting>正在连接</span><button id=logoutButton type=button title=退出登录>退出登录</button></div></div></header><main class=wrap>
+<header><div class=header-inner><div class=brand><span class=brand-icon aria-hidden=true><svg width=23 height=23 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></span><div><h1>C3 AdBlock</h1><p class="subtitle mono"><span class=device-identity>MAC <span id=deviceMac>—</span></span><span class=device-identity>IP <span id=host>—</span></span></p></div></div><div class=header-status><span class=status id=connection data-state=waiting>正在连接</span><button id=logoutButton type=button title=退出登录 aria-label=退出登录></button></div></div></header><main class=wrap>
 <div id=notice role=status aria-live=polite hidden></div>
 <div id=credwarn>
 ⚠️ <b>正在使用示例密码。</b> <code>secrets.h</code> 中的 WEB_PASS 或 OTA_PASS 尚未修改，仍是公开的占位文字。设备可以正常运行；请在正式使用前设置自己的密码并重新烧录。Wi-Fi 可通过配网页面设置。
@@ -189,6 +189,6 @@ setFeedback('upmsg',tr("✓ 名单保存成功。")+await response.text()+(stopp
 }catch(error){setFeedback('upmsg','✗ '+(feedbackUncertain(error)?tr("请求中断，名单保存结果未确认，请重新连接后核对。"):stopped?tr("自动更新已关闭；上传失败，原名单保留。"):tr("操作失败，原名单保留。"))+' '+feedbackError(error),'error');}
 finally{listControls(false);await load();}
 };
-window.addEventListener('c3-languagechange',()=>{void load();});
+
 load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();},3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 </script></body></html>

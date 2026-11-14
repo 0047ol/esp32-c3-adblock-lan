@@ -2,6 +2,7 @@
 'use strict';
 function iconMarkup(name){
   const paths={
+    logout:'<path d="M9 4H4v16h5M14 8l4 4-4 4M8 12h12"/>',
     search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
     close:'<path d="m6 6 12 12M18 6 6 18"/>',
     remove:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/>',
@@ -25,6 +26,7 @@ function setIconButton(id,name,label){
 }
 function renderIconLabels(){
 for(const [id,name,label] of [
+  ['logoutButton','logout',tr("退出登录")],
   ['ruleSearchToggle','search',tr("搜索规则")],['clientClear','close',tr("取消选择客户端")],
   ['ruleClear','close',tr("取消选择规则")],['bulkCancel','close',tr("收起批量添加")],
   ['clientSearchToggle','search',tr("搜索客户端")],['clientSearchSubmit','search',tr("搜索客户端")],['ruleSearchSubmit','search',tr("搜索规则")],
@@ -40,7 +42,7 @@ for(const [id,name,label] of [
   ]){const button=document.getElementById(id),target=document.getElementById(panel);if(button&&target)setIconButton(id,target.hidden?'search':'close',target.hidden?closedLabel:openLabel);}
 }
 renderIconLabels();
-window.addEventListener('c3-languagechange',renderIconLabels);
+
 
 // Hover help closes on pointer leave. Touch toggles; keyboard focus and Escape work.
 for(const help of document.querySelectorAll('.card-help')){

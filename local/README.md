@@ -2,7 +2,7 @@
 
 [简体中文](README_CN.md) · [Project](../README.md)
 
-Source baseline: **2026.11.14-local.2**, with shared runtime parity and the bilingual UI. A standalone DNS filtering server for an ESP32-C3 with 4 MiB Flash and no PSRAM. Built with Arduino / PlatformIO, not a native ESP-IDF CMake project.
+Source baseline: **2026.11.14-local.3**, with shared runtime parity and the bilingual UI. A standalone DNS filtering server for an ESP32-C3 with 4 MiB Flash and no PSRAM. Built with Arduino / PlatformIO, not a native ESP-IDF CMake project.
 
 Derived from [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock). No JSON data service. The ten regional/international upstreams, retry/cooldown, password-only tab login, logout, per-device allowlist and cooperative HTTP/OTA scheduling match the data edition. Basic authentication remains available to scripts.
 
@@ -10,7 +10,7 @@ Derived from [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-
 
 The `local` edition already includes these UI and behavior improvements:
 
-- **Reworked dashboard:** the familiar dark card style, automatic light/dark theme, responsive phone/tablet/desktop layouts, bounded scrolling lists, search and accessible icon actions. Chinese and English follow the browser language, with a manual switch.
+- **Reworked dashboard:** the familiar dark card style, automatic light/dark theme, responsive phone/tablet/desktop layouts, bounded scrolling lists, search and accessible icon actions. Chinese and English follow the browser language, with automatic detection on each page load.
 - **Hardware and service status:** estimated CPU activity, free heap percentage, filesystem use, DNS query rate and pending queries, Wi-Fi strength, chip temperature and uptime, plus a clearer filtering switch.
 - **Client management:** persistent notes, search by IP/MAC/note, and bulk disable/enable. Disabling rejects DNS resolution for the device; it does not disconnect it at the network gateway.
 - **Custom rules:** domains and `*.example.com` wildcard rules, search, bulk add/delete, and independent persistent storage.

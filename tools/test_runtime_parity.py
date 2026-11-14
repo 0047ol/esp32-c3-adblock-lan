@@ -5,6 +5,11 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 
 class RuntimeParityTests(unittest.TestCase):
+    def test_shared_login_and_localization(self):
+        for name in ('demo/i18n.js','demo/login.html','demo/dialogs.css','tools/build_i18n.py'):
+            with self.subTest(file=name):
+                self.assertEqual((ROOT/'local'/name).read_bytes(),(ROOT/'local-data'/name).read_bytes())
+
     def test_shared_transport_and_storage_headers(self):
         for name in ('dns_forwarder.h','cooperative_body.h','cooperative_header.h',
                      'cooperative_web.h','cooperative_write.h','bounded_http.h',

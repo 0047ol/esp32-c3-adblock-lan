@@ -39,6 +39,10 @@ python local-data/tools/build_blocklist.py blocklist.bin first.txt second.txt
 
 NTP 是时间同步服务，不能用浏览器打开其域名来判断 UDP 123 是否工作。`ERR_CONNECTION_REFUSED` 和 `ERR_TIMED_OUT` 也不等同于 DNS 解析失败，应分别检查 DNS 返回和目标服务端口。
 
+## 页面语言
+
+登录页、管理页及配网页在载入时自动读取浏览器首选语言：中文变体显示简体中文，其他语言显示英文。不再显示语言按钮，也不读取旧的语言偏好。退出图标位于在线状态右侧，鼠标悬浮可查看提示。用户备注、域名、接口名称与 JSON 正文保持原文。
+
 ## 管理认证
 
 两个版本的管理页面与写操作都需认证。两版均只需输入管理密码，使用标签页 sessionStorage 保存令牌，刷新保留、正常关闭后不主动长期保留，支持退出登录撤销当前会话；浏览器恢复标签页可能恢复 sessionStorage。

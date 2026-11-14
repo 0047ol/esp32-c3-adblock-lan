@@ -10,7 +10,7 @@ Two independently buildable Arduino / PlatformIO projects target a 4 MiB ESP32-C
 
 | Feature | `local` · Local DNS | `local-data` · DNS + data |
 | --- | --- | --- |
-| Source baseline | `2026.11.14-local.2` (diagnostic) | `2026.11.14.2`, diagnostic |
+| Source baseline | `2026.11.14-local.3` (diagnostic) | `2026.11.14.3`, diagnostic |
 | Chinese / English dashboard, automatic theme | Yes | Yes |
 | Hardware status, responsive layout | Yes | Yes |
 | Custom / wildcard rules, search and bulk actions | Yes | Yes |
@@ -38,7 +38,7 @@ Synthetic demo data only. Chinese and English, desktop and phone views are inclu
 | ![Local DNS desktop](docs/images/local-en-desktop.png) | ![DNS and data desktop](docs/images/local-data-en-desktop.png) |
 | [Phone](docs/images/local-en-mobile.png) · [Chinese](docs/images/local-zh-desktop.png) | [Phone](docs/images/local-data-en-mobile.png) · [Chinese](docs/images/local-data-zh-desktop.png) |
 
-Download and open [local/demo.html](local/demo.html) or [local-data/demo.html](local-data/demo.html) in a browser for the offline simulation. GitHub displays HTML source; download the file to interact. Language changes preserve user documents and configuration inputs; only UI text is translated.
+Download and open [local/demo.html](local/demo.html) or [local-data/demo.html](local-data/demo.html) in a browser for the offline simulation. GitHub displays HTML source; download the file to interact. Language is detected from the browser at page load; user documents and configuration inputs are not translated.
 
 ## Quick start
 

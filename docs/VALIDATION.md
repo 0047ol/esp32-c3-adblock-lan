@@ -1,3 +1,26 @@
+# Validation · 2026-11-14 automatic-language repair (.3)
+
+[简体中文](VALIDATION_CN.md)
+
+Versions: `2026.11.14-local.3` / `2026.11.14.3`. The same-window login → dashboard transition previously redeclared a global `const I18n`; separate-script parse checks and direct previews did not catch this. The localization runtime now uses a private scope and installs a fresh page-specific dictionary. Login, dashboard and Wi-Fi setup detect the browser's first preferred language at page load (Chinese variants → Simplified Chinese; others → English), ignore the old stored language preference and offer no manual switch. Logout is an accessible icon immediately to the right of connection status, including mobile.
+
+38 real-browser groups pass: both editions, four browser locales, 320/390/768/1280-pixel previews; reproduction of the original exception; and actual generated login/dashboard HTML with mocked HTTP responses covering login, reload/session restore, logout, repeated login, and logout failure feedback. The HTTP backend is simulated here; this is not a board test. Eight sanitized screenshots were refreshed. Root parity/publication checks and six Node checks per edition also pass. ESP32-C3 builds succeed for private configurations and separately for public sample configurations. Host regression: 26 local and 31 data tests passed; the SDK parser test was rerun separately with the pinned framework path. Root checks: 11 passed. Linux CI results belong to the current published commit.
+
+| Resource | Local DNS | DNS + data |
+| --- | ---: | ---: |
+| Static RAM | 80,804 B (unchanged) | 90,052 B (unchanged) |
+| Private application Flash | 1,126,136 B (-1,856) | 1,180,876 B (-1,816) |
+| Private BIN | 1,170,800 B (-1,856) | 1,230,112 B (-1,808) |
+| Public application Flash | 1,126,342 B | 1,181,082 B |
+| Public BIN | 1,171,008 B | 1,230,320 B |
+| Public dashboard gzip | 32,453 B | 47,116 B |
+
+DNS, JSON processing, authentication protocol, partitions, stored data and device settings are unchanged. No board was connected or flashed for this UI repair. It does not resolve or retest the previously observed load/OTA failures. Both editions remain diagnostic releases; prior measurements below remain historical evidence, not acceptance for this revision.
+
+Public binaries use blank Wi-Fi and public example passwords `CHANGE_ME_WEB_PASSWORD` / `CHANGE_ME_OTA_PASSWORD`; local private release binaries retain original credentials and are never uploaded.
+
+---
+
 # Validation · 2026-11-14 shared runtime parity
 
 [简体中文](VALIDATION_CN.md)

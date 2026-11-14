@@ -6,9 +6,9 @@ Point a test client's DNS at the ESP32's reserved LAN IP, then configure your ro
 
 ## Dashboard and languages
 
-Both editions include the redesigned dashboard, automatic light/dark theme, mobile layouts, hardware status cards and persistent operation feedback. Chinese is selected for a Chinese browser; other browser languages default to English. The header button switches between Chinese and English and stores only the language preference in browser localStorage. It does not extend authentication lifetime or write to ESP32 Flash.
+Both editions include the redesigned dashboard, automatic light/dark theme, mobile layouts, hardware status cards and persistent operation feedback. Chinese is selected for a Chinese browser; other browser languages default to English. Login, dashboard and Wi-Fi setup automatically detect the first preferred browser language on page load: Chinese language variants use Simplified Chinese, other languages use English. There is no language button or saved preference. This does not extend authentication lifetime or write to ESP32 Flash.
 
-Language changes preserve JSON drafts, selections and search values. Endpoint names, client names, paths and JSON values are user data and are not translated. Both password-only login and Wi-Fi setup support English.
+The logout icon is immediately to the right of connection status on desktop and phones; its tooltip and accessible name describe the action. Endpoint names, client names, paths and JSON values are user data and are not translated. Both password-only login and Wi-Fi setup support English.
 
 ## Rules and compact blocklists
 

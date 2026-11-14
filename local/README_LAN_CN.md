@@ -1,6 +1,6 @@
 # 本地版 · 纯 DNS · 局域网使用说明
 
-本版：2026.11.14-local.2，不包含 JSON 数据接口。
+本版：2026.11.14-local.3，不包含 JSON 数据接口。
 
 - [编译、配网与更新](../docs/BUILD_FLASH_CN.md)
 - [DNS 接入、自定义规则、名单和缓存](../docs/USAGE_CN.md)

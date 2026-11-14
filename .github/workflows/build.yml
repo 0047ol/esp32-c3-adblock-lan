@@ -30,5 +30,5 @@ jobs:
         working-directory: ${{ matrix.edition }}
         run: |
           python -B -m unittest discover -s tools -p 'test_*.py'
-          node --test tools/test_dashboard.mjs
+          node --test tools/test_dashboard.mjs tools/test_i18n_runtime.mjs
       # No binary upload: these build artifacts contain disposable credentials.

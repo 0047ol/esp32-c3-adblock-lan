@@ -287,15 +287,12 @@ footer>span:last-child{margin-left:auto;text-align:right}
   .brand{gap:8px}.brand-icon{width:30px;height:34px}
 }
 
-/* Language controls and longer English labels keep the existing card layout. */
-.header-status{gap:8px;flex-wrap:wrap;max-width:44%}
-[data-language-toggle]{font-size:11px;padding:5px 8px;flex-shrink:0}
+/* Longer English labels keep the existing card layout. */
 html[lang=en] .reference-row{grid-template-columns:110px minmax(0,1fr)}
 html[lang=en] .reference-row>span{white-space:normal}
 html[lang=en] .metric-head{flex-wrap:wrap;gap:4px}
 html[lang=en] .block-copy b{font-size:20px}
 @media(max-width:520px){
- .header-status{gap:5px;max-width:46%}
  html[lang=en] .rule-add>button{font-size:10px;padding:7px 6px}
  html[lang=en] .metric-unit{font-size:9px}
  html[lang=en] .hardware .l{font-size:11px}

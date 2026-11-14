@@ -425,7 +425,7 @@ static void handleStats() {
   uint64_t up=uint64_t(esp_timer_get_time())/1000000;
   char ut[64];snprintf(ut,sizeof(ut),"%llu 天 %u 小时 %u 分钟 %u 秒",(unsigned long long)(up/86400),unsigned(up%86400/3600),unsigned(up%3600/60),unsigned(up%60));
   JsonResponse j(web);j.object();
-  j.text("mac",WiFi.macAddress());j.text("version","2026.11.14-local.2");j.number("uptimeSeconds",up);j.number("publicVersion",publicVersion);
+  j.text("mac",WiFi.macAddress());j.text("version","2026.11.14-local.3");j.number("uptimeSeconds",up);j.number("publicVersion",publicVersion);
   j.number("resetReason",(int)esp_reset_reason());j.number("cpuResetReason",(int)rtc_get_reset_reason(0));
   j.text("ip",WiFi.localIP().toString());j.number("blocked",totalBlocked);j.number("allowed",totalAllowed);j.number("domains",numHashes);
   j.number("rssi",WiFi.RSSI());j.decimal("temp",temperature);j.number("heap",heap);j.number("heapTotal",heapTotal);
@@ -718,7 +718,7 @@ static void handlePortalRoot() {
     "<datalist id=nets>" + portalOpts + "</datalist>"
     "<input name=p type=password placeholder='Wi-Fi 密码（开放网络可留空）' aria-label='Wi-Fi 密码' style='width:100%;box-sizing:border-box;padding:11px;margin:6px 0;border-radius:6px;border:1px solid #30363d;background:#161b22;color:#c9d1d9'>"
     "<button style='width:100%;padding:12px;margin-top:8px;border-radius:6px;border:0;background:#3fb950;color:#000;font-weight:600;cursor:pointer'>保存并连接</button>"
-    "</form><button type=button data-language-toggle>English</button>" + String(FPSTR(PORTAL_I18N_SCRIPT)) + "</body></html>";
+    "</form>" + String(FPSTR(PORTAL_I18N_SCRIPT)) + "</body></html>";
   web.send(200, "text/html; charset=utf-8", html);
 }
 static void handleWifiSave() {
@@ -737,7 +737,7 @@ static void handleWifiSave() {
   if (!saved) { web.send(507, "text/plain; charset=utf-8", "配网信息保存失败，请重试。 / Unable to save Wi-Fi settings. Try again."); return; }
   web.send(200, "text/html; charset=utf-8", "<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>配网信息已保存</title><body style='font:16px system-ui;text-align:center;margin-top:60px;padding:0 16px'>"
                              "&#9989; 配网信息已保存，设备正在重启并连接 <b data-i18n-ignore>" + htmlEscape(ss) + "</b>&hellip;<br><br>"
-                             "请将手机切回同一个路由器的 Wi-Fi，然后访问 <b>c3adblock.local</b>。<br>如果无法打开，可在路由器中查看设备 IP，再用 IP 访问。<button type=button data-language-toggle>English</button>" + String(FPSTR(PORTAL_I18N_SCRIPT)) + "</body></html>");
+                             "请将手机切回同一个路由器的 Wi-Fi，然后访问 <b>c3adblock.local</b>。<br>如果无法打开，可在路由器中查看设备 IP，再用 IP 访问。" + String(FPSTR(PORTAL_I18N_SCRIPT)) + "</body></html>");
   delay(900); ESP.restart();
 }
 // Never returns — blocks in the portal loop until creds are saved (then reboots).

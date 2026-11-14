@@ -1,10 +1,10 @@
 {
   "prepared": "2026-11-14",
   "source_only": true,
-  "ui_revision": "2026-11-14-runtime-parity",
+  "ui_revision": "2026-11-14-auto-language",
   "editions": {
-    "local": "2026.11.14-local.2",
-    "local-data": "2026.11.14.2"
+    "local": "2026.11.14-local.3",
+    "local-data": "2026.11.14.3"
   },
   "stability_verified": false,
   "excluded": [

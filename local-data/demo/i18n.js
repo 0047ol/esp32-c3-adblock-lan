@@ -1,11 +1,9 @@
 /* UI-only localization. Never translate user data or persist device settings. */
-'use strict';
-const I18n=(()=>{
+(() => {
+  'use strict';
+  const I18n=(()=>{
   const EN=/* C3_TRANSLATIONS */{};
-  const key='c3-ui-language';
-  let language='en';
-  try{const saved=localStorage.getItem(key);language=saved==='en'||saved==='zh-CN'?saved:(navigator.languages?.[0]||navigator.language||'en').toLowerCase().startsWith('zh')?'zh-CN':'en';}
-  catch(_){language=(navigator.language||'en').toLowerCase().startsWith('zh')?'zh-CN':'en';}
+  const language=(navigator.languages?.[0]||navigator.language||'en').toLowerCase().startsWith('zh')?'zh-CN':'en';
   const records=[],seen=new WeakMap(),ignored='script,style,textarea,input,pre,code,[data-i18n-ignore]';
   const t=text=>language==='en'&&Object.hasOwn(EN,text)?EN[text]:text;
   function remember(node,attribute,original){
@@ -37,16 +35,6 @@ const I18n=(()=>{
       if(attribute)node.setAttribute(attribute,value);else node.textContent=value;
       record.last=value;
     }
-    for(const button of document.querySelectorAll('[data-language-toggle]')){
-      button.textContent=language==='en'?'中文':'English';
-      button.title=language==='en'?'切换到中文':'Switch to English';
-      button.setAttribute('aria-label',language==='en'?'切换到中文':'Switch to English');
-    }
-  }
-  function set(next){
-    if(!['zh-CN','en'].includes(next)||next===language)return;
-    language=next;try{localStorage.setItem(key,next);}catch(_){}
-    apply();window.dispatchEvent(new Event('c3-languagechange'));
   }
   function server(text){
     // Only called for trusted control/status messages, never JSON document bodies.
@@ -55,8 +43,11 @@ const I18n=(()=>{
     return text.replace(/^导入成功：(\d+) 条规则；跳过无效项 (\d+)，合并重复项 (\d+)。$/,
       'Imported $1 rules; skipped $2 invalid entries and $3 duplicates.');
   }
-  document.addEventListener('click',event=>{if(event.target.closest('[data-language-toggle]'))set(language==='en'?'zh-CN':'en');});
   scan();
-  return {t,set,scan,server,locale:()=>language};
+  return {t,scan,server,locale:()=>language};
+  })();
+  // document.write() replaces the login DOM within the same Window. Keep
+  // declarations scoped and replace the page-specific translation dictionary.
+  window.I18n=I18n;
+  window.tr=I18n.t;
 })();
-const tr=I18n.t;

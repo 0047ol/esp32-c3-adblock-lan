@@ -10,7 +10,7 @@
 
 | 项目 | `local` 本地版 | `local-data` 本地＋数据接口版 |
 | --- | --- | --- |
-| 当前源码标识 | `2026.11.14-local.2`，诊断版 | `2026.11.14.2`，诊断版 |
+| 当前源码标识 | `2026.11.14-local.3`，诊断版 | `2026.11.14.3`，诊断版 |
 | DNS 过滤、中英文 Web 管理、统计 | 支持 | 支持 |
 | 自定义域名、`*.example.com` 规则 | 支持 | 支持 |
 | 客户端备注、批量禁用 | 支持 | 支持 |
@@ -37,7 +37,7 @@
 | ![本地版中文桌面](docs/images/local-zh-desktop.png) | ![数据版中文桌面](docs/images/local-data-zh-desktop.png) |
 | [手机](docs/images/local-zh-mobile.png) · [English](docs/images/local-en-desktop.png) | [手机](docs/images/local-data-zh-mobile.png) · [English](docs/images/local-data-en-desktop.png) |
 
-离线交互演示：[本地版](local/demo.html) / [数据接口版](local-data/demo.html)。GitHub 会显示 HTML 源码，需下载后用浏览器打开。语言默认跟随浏览器，可手动切换；不翻译用户备注、域名或 JSON 正文。最新构建与负载实测见 [验证记录](docs/VALIDATION_CN.md)。
+离线交互演示：[本地版](local/demo.html) / [数据接口版](local-data/demo.html)。GitHub 会显示 HTML 源码，需下载后用浏览器打开。语言默认跟随浏览器，自动识别，无手动切换按钮；不翻译用户备注、域名或 JSON 正文。最新构建与负载实测见 [验证记录](docs/VALIDATION_CN.md)。
 
 ## 快速开始
 

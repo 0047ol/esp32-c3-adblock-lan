@@ -59,7 +59,7 @@ LittleFS is initialized automatically only when its partition is entirely erased
 
 When unconfigured, connect to `C3-AdBlock-XXXX` and open `http://192.168.4.1`. Choose your router network and save. Setup supports Chinese and English. After reconnecting, find the device IP in your router's DHCP list or serial output.
 
-Open `http://DEVICE_IP/`. Both editions use password-only login with tab-scoped session storage and logout; scripts can still use Basic authentication. The dashboard follows your browser language; its language button remembers a local preference. Language changes do not rewrite device configuration or JSON documents.
+Open `http://DEVICE_IP/`. Both editions use password-only login with tab-scoped session storage and logout; scripts can still use Basic authentication. Login, dashboard and setup automatically follow the first preferred browser language at page load; Chinese variants use Simplified Chinese and other languages use English. No language preference is stored, and device configuration and JSON documents are not rewritten.
 
 Reserve a DHCP address for the ESP32 and first test DNS on one client:
 
