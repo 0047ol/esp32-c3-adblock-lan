@@ -25,6 +25,7 @@
     ],
   });
   let state=seed();
+  let network={revision:0,available:true,hostname:'c3adblock',mode:'dhcp',ip:'0.0.0.0',mask:'0.0.0.0',gateway:'0.0.0.0',dns1:'0.0.0.0',dns2:'0.0.0.0',currentIp:'192.0.2.20',currentMask:'255.255.255.0',currentGateway:'192.0.2.1',currentDns1:'223.5.5.5',currentDns2:'119.29.29.29',pending:false,confirmSeconds:0};
   document.addEventListener('click',event=>{
     const link=event.target.closest('#dataJsonUrl');if(!link)return;
     event.preventDefault();
@@ -61,7 +62,7 @@
   function updatePublic(domains){updateHashes(hashesFromNames(domains));}
   function stats(){return {
     ...structuredClone(state),datasets:undefined,publicHashes:undefined,
-    ip:'192.0.2.20',mac:'02:00:00:00:00:20',version:'2026.11.14-demo.3',blocked:1750,allowed:7162,domains:state.publicHashes.length,
+    hostname:network.hostname,ip:'192.0.2.20',mac:'02:00:00:00:00:20',version:'2026.11.16-demo.1',blocked:1750,allowed:7162,domains:state.publicHashes.length,
     heap:172160,heapTotal:253636,heapFreePct:67.9,heapMin:160000,heapLargest:147444,
     cpuUsage:12.8,cpuMHz:160,cpuCores:1,fsUsed:126976,fsTotal:1376256,dnsQps:8.2,dnsPending:1,dnsCapacity:8,sampleMs:1000,
     rssi:-62,temp:48.5,uptimeSeconds:7200+Math.floor((Date.now()-start)/1000),defcreds:false,
@@ -156,6 +157,7 @@
     if(options.signal?.aborted)throw new DOMException('请求已取消','AbortError');
     try{
       if(path==='/stats.json'&&method==='GET')return json(stats());
+      if(path==='/api/network'&&method==='GET')return json(network);
       if(path==='/api/data'||path==='/data.json'||path.startsWith('/data/')){
         const item=state.datasets.find(item=>item.path===path);
         const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'If-None-Match','Access-Control-Expose-Headers':'ETag','Cache-Control':'no-cache'};
@@ -169,6 +171,17 @@
       }
       if(path==='/api/blocklist/check'&&method==='GET')return json(check(query.get('d')));
       if(headers.get('X-Requested-With')!=='c3-adblock')return text('演示接口：缺少操作校验。',403);
+      if(path==='/api/network'&&method==='PUT'){
+        const [revision,mode,ip,mask,gateway,dns1,dns2,hostname]=String(options.body).split('\n');
+        if(Number(revision)!==network.revision||network.pending)return text('network_conflict',409);
+        const changed=hostname!==network.hostname||mode!==network.mode||mode==='static'&&[ip,mask,gateway,dns1,dns2].some((v,i)=>v!==[network.ip,network.mask,network.gateway,network.dns1,network.dns2][i]);
+        if(changed)network={...network,revision:network.revision+1,hostname,mode,ip,mask,gateway,dns1,dns2,pending:true,confirmSeconds:120};
+        return json({changed});
+      }
+      if(path==='/api/network/confirm'&&method==='POST'){
+        if(Number(options.body)!==network.revision)return text('network_conflict',409);
+        network.pending=false;network.revision++;return text('ok');
+      }
       if(path==='/api/clients/label'&&method==='POST'){
         const client=state.clients.find(item=>item.ip===(headers.get('X-Client-IP')||query.get('ip'))),payload=JSON.parse(String(options.body||''));
         if(!client)return text('客户端已不存在。',404);

@@ -1,3 +1,17 @@
+## 2026-11-16 · Custom LAN hostname and static IPv4 verification
+
+Versions: `2026.11.16-local.1` / `2026.11.16.1`. Both editions add authenticated DHCP/static IPv4 and configurable `NAME.local`, with revision checks, restart, a two-minute confirmation window and rollback. mDNS requires client/multicast support; input validation cannot guarantee an address is unused. Endpoint paths and data do not change with the hostname.
+
+Both private and independently configured public builds passed. Host tests: 29/34 with no skips; root: 11; Node: 6 per edition; responsive bilingual browser: 16 groups. One Windows temporary executable cleanup lock required a complete successful host rerun; it was not a firmware failure.
+
+COM8 data-edition tests passed after a verified 4 MiB recovery backup and application-only flash: DHCP/static/DHCP transitions, custom hostname resolution and public reads of the existing endpoint, unchanged data hashes/settings, stale confirmation rejection, DNS and real unconfirmed two-minute rollback. Static testing retained the board's leased IP to avoid taking an unknown neighbour's address. DHCP and the original hostname were restored. Other boards were not touched. Real browser login/refresh/logout checks are recorded separately.
+
+Compared with .14.3, static RAM increases 152/160 bytes and application Flash 12,198/12,504 bytes (local/data). The NVS record payload is 124 bytes plus NVS bookkeeping/alignment, written only on configuration transitions. Partitions and data limits are unchanged. Previous high-load/reset/OTA issues were not retested or claimed fixed. See the release commit's CI for public build results.
+
+## 2026-11-16 · Static IPv4 with recovery
+
+Both editions add DHCP/static IP settings and bounded authenticated writes. Save and restart, sign in at the new address, then explicitly confirm within two minutes. Timeout, reconnect failure or reset during the trial restores the previous confirmed network configuration. A 124-byte atomic NVS record preserves Wi-Fi credentials and filesystem data. No background Flash writes or DNS-path allocations are added. Previous sustained-load issues remain unresolved.
+
 # Validation · 2026-11-14 automatic-language repair (.3)
 
 [简体中文](VALIDATION_CN.md)

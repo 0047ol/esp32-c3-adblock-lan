@@ -36,3 +36,19 @@ DNS filtering cannot inspect HTTPS URL paths, terminate an established connectio
 Check the exact hostname with `nslookup HOSTNAME DEVICE_IP`. Then verify the client's actual DNS configuration, browser secure-DNS settings and cached connections. Rule changes apply to subsequent DNS queries through the ESP32; there is no guaranteed fixed delay for cached applications.
 
 These limits apply to both editions. See [known issues](KNOWN_ISSUES.md), [security](../SECURITY.md) and the [data API](API.md).
+
+## Static IP (2026.11.16)
+
+Under **Wi-Fi settings**, select **Static IP**, enter an unused address in the router subnet, subnet mask, gateway and primary DNS (secondary optional), then **Save and restart**. Reserve the address in your router. Device DNS settings are for its own networking; filtering retains the built-in upstreams. Do not use the ESP32 itself as its DNS server.
+
+Sign in at the new IP with the existing password and click **Keep new address** within two minutes from boot (including Wi-Fi connection time). Timeout, connection failure or a reset during the unconfirmed trial restores the previous confirmed configuration. Returning to DHCP also requires confirmation; find the assigned address in your router. The old tab's login is scoped to its original address.
+
+Input validation cannot guarantee the address is free. Wait for rollback if the new address is unreachable. Wi-Fi reprovisioning resets addressing to DHCP while preserving rules and JSON files. Return to confirmed DHCP before downgrading to firmware without this feature. The atomic 124-byte NVS record is written only on configuration transitions; unchanged saves and normal DNS requests do not write it.
+
+On clients/networks supporting mDNS, bookmark `http://c3adblock.local/` or use `http://c3adblock.local/data/{name}`. Resolution depends on client support and multicast connectivity; multiple devices using this name can conflict. DNS server settings still need an IP address.
+
+### Custom LAN hostname
+
+Set the hostname to `mydata` in **Wi-Fi settings**, save and restart, then sign in at `http://mydata.local/` and confirm within two minutes. Existing enabled endpoints are available at `http://mydata.local/data/{name}`; authenticated reports use `/data/{name}/report`. Renaming the device does not create, rename or alter endpoints. Each board should use a different name.
+
+Use 1–31 lowercase letters, digits or hyphens, starting with a letter and not ending in a hyphen; omit `.local` in the field. Login state is separate for each hostname/IP. mDNS requires a supporting client and multicast connectivity on the LAN. Across VLANs, isolated guest networks or unsupported clients, use a static IP or a router-managed DNS record. Cached addresses may take time to refresh after DHCP changes. DNS server settings still require an IP address.

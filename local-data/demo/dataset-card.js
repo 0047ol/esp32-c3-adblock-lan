@@ -3,7 +3,7 @@
   'use strict';
   const byId=id=>document.getElementById(id),editor=byId('editor');
   const saveButton=byId('save'),reloadButton=byId('reload'),formatButton=byId('format'),compressButton=byId('compress');
-  let items=[],selected=null,host='',baseTag='',remoteTag='',dirty=false,saving=false,mutating=false,loaded=false,epoch=0;
+  let items=[],selected=null,host='',lanHostname='',baseTag='',remoteTag='',dirty=false,saving=false,mutating=false,loaded=false,epoch=0;
   let polling=false,pollSerial=0,listSerial=0;
   let renameId=null;
   let endpointLimit=0,maxBytes=0;
@@ -79,6 +79,9 @@
     byId('datasetEditorState').dataset.enabled=String(selected.enabled);
     byId('dataJsonUrl').textContent=address(selected.path);
     byId('dataJsonUrl').href=address(selected.path);
+    const localLink=byId('dataLocalUrl');localLink.hidden=!lanHostname;
+    localLink.href='http://'+lanHostname+'.local'+selected.path;localLink.textContent=localLink.href;
+    localLink.title=tr("主机名生效取决于客户端和局域网是否支持 mDNS。");
     renderSource();
   }
   function renderList(){
@@ -348,7 +351,7 @@
     finally{saving=false;controls();}
     await refreshList();
   });
-  window.DataCard={poll,refreshList,hasDraft:()=>dirty||sourceDirty,setHost(ip){if(host!==ip){host=ip;renderList();}}};
+  window.DataCard={poll,refreshList,hasDraft:()=>dirty||sourceDirty,setHost(ip,hostname){if(host!==ip||lanHostname!==(hostname||'')){host=ip;lanHostname=hostname||'';renderList();}}};
   window.addEventListener('c3-languagechange',()=>{renderList();});
   refreshList();setInterval(()=>{if(!document.hidden)poll();},2000);
   setInterval(()=>{if(!document.hidden&&!saving&&!mutating)refreshList();},10000);

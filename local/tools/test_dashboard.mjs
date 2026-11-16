@@ -14,7 +14,7 @@ test('compiled gzip decompresses to the reviewed production artifact',()=>{
 });
 test('all production scripts parse, including the actual embedded controller',()=>{
   const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  assert.equal(scripts.length,1+(html.includes('const PageDialog=')?7:5));
+  assert.equal(scripts.length,2+(html.includes('const PageDialog=')?7:5));
   for(const [,source]of scripts)new vm.Script(source);
 });
 test('production includes no mock controller, external assets or legacy interface widgets',()=>{

@@ -42,7 +42,7 @@ input[type=checkbox]{width:16px;height:16px;padding:0;margin:0;accent-color:var(
 <div class=dataset-layout><aside class=dataset-sidebar aria-label=数据接口列表><div class=dataset-list-heading><span>接口列表</span><span id=datasetCapacity>每个最大 — KiB</span></div><ul id=datasetList class=dataset-list tabindex=0 aria-label=数据接口列表></ul></aside>
 <div class=dataset-content><div id=datasetEmpty class=dataset-empty hidden>暂无接口，点击“新建接口”开始。</div><div id=datasetDetails>
 <div class=dataset-editor-heading><div><h3 id=datasetEditorName>载入接口…</h3><span id=datasetEditorState class=source-tag>等待读取</span></div><button id=datasetRename type=button class=icon-button title="修改接口名称和地址" aria-label="修改接口名称和地址"><svg width=16 height=16 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7 aria-hidden=true><path d="m16 3 5 5-12 12-6 1 1-6L16 3ZM13 6l5 5"/></svg></button></div>
-<div class=json-endpoints><dl class=api-addresses><div><dt>接口地址 · 公开读取</dt><dd><a id=dataJsonUrl class=mono target=_blank rel=noopener>等待读取设备地址…</a></dd></div></dl></div>
+<div class=json-endpoints><dl class=api-addresses><div><dt>接口地址 · 公开读取</dt><dd><a id=dataJsonUrl class=mono target=_blank rel=noopener>等待读取设备地址…</a><br><a id=dataLocalUrl class=mono target=_blank rel=noopener hidden></a></dd></div></dl></div>
 <div class=dataset-source>
 <fieldset class=source-picker><legend>数据来源</legend><div class=source-options><label><input type=radio name=datasetSource id=datasetManual value=manual checked><span>手动编辑</span></label><label><input type=radio name=datasetSource id=datasetRemote value=remote><span>远程拉取</span></label><label><input type=radio name=datasetSource id=datasetPost value=post><span>POST 上报</span></label></div></fieldset>
 <form id=datasetRemoteForm hidden><div class=dataset-remote-fields><label class="field remote-url">远程 JSON 地址<input id=datasetRemoteUrl type=url maxlength=1024 placeholder="https://example.com/data.json" autocomplete=off></label><fieldset class=interval-field><legend>更新间隔 <span>1 秒至 720 小时</span></legend><div class=interval-inputs><label><input id=datasetRemoteHours type=number min=0 max=720 step=1 value=24 aria-label=数据更新间隔小时><span>时</span></label><label><input id=datasetRemoteMinutes type=number min=0 max=59 step=1 value=0 aria-label=数据更新间隔分钟><span>分</span></label><label><input id=datasetRemoteSeconds type=number min=0 max=59 step=1 value=0 aria-label=数据更新间隔秒><span>秒</span></label></div></fieldset></div></form>
@@ -86,7 +86,24 @@ input[type=checkbox]{width:16px;height:16px;padding:0;margin:0;accent-color:var(
 <form id=fwf><div class=file-row><input type=file id=fwb accept=.bin aria-label="选择固件文件"><button>更新固件</button></div><div id=fwmsg class=message role=status></div></form>
 <p class=hint>上传 <code>firmware.bin</code>，校验成功后自动重启。使用当前网页管理账号认证。</p></section><section class=panel>
 <h2>Wi-Fi 设置</h2>
-<p class=hint>清除已保存的 Wi-Fi 后设备会重启，连接 C3-AdBlock 热点重新设置网络。</p><div class=toolbar><button id=forgetWifiButton class=danger onclick="confirmForgetWifi()">清除 Wi-Fi 并重新配网</button></div><div id=wifiMessage class=message role=status aria-live=polite></div></section></div>
+<p class=hint><span>局域网地址：</span><a id=networkHostLink href="http://c3adblock.local/" target=_blank rel=noopener>http://c3adblock.local/</a></p>
+<form id=networkForm novalidate>
+<label class=field>局域网主机名<div class=network-hostname><input id=networkHostname maxlength=31 placeholder=c3adblock autocomplete=off autocapitalize=none spellcheck=false><span>.local</span></div></label>
+<label class=field>IP 分配方式<select id=networkMode><option value=dhcp>自动获取（DHCP）</option><option value=static>固定 IP</option></select></label>
+<div id=networkFields class=network-fields hidden>
+<label class=field>IP 地址<input id=networkIp inputmode=decimal maxlength=15 placeholder="192.0.2.200"></label>
+<label class=field>子网掩码<input id=networkMask inputmode=decimal maxlength=15 placeholder="255.255.255.0"></label>
+<label class=field>网关<input id=networkGateway inputmode=decimal maxlength=15 placeholder="192.0.2.1"></label>
+<label class=field>首选 DNS<input id=networkDns1 inputmode=decimal maxlength=15 placeholder="223.5.5.5"></label>
+<label class=field>备用 DNS（可选）<input id=networkDns2 inputmode=decimal maxlength=15 placeholder="119.29.29.29"></label>
+</div>
+<p class=hint id=networkCurrent></p>
+<p class=hint>固定 IP 须在当前子网内，且未被其他设备占用；建议在路由器中保留此地址。此处 DNS 仅供设备自身联网，拦截服务仍使用内置上游。</p>
+<div class=toolbar><button id=networkSave class=primary disabled>保存并重启</button><button id=networkReload type=button>重新载入</button></div>
+</form>
+<div id=networkMessage class=message role=status aria-live=polite></div>
+<div id=networkPending hidden><p class=hint id=networkPendingText></p><div class=toolbar><button id=networkConfirm class=primary type=button>确认保留新地址</button></div></div>
+<div class=toolbar><button id=forgetWifiButton class=danger onclick="confirmForgetWifi()">清除 Wi-Fi 并重新配网</button></div><div id=wifiMessage class=message role=status aria-live=polite></div></section></div>
 <footer><span>C3 AdBlock · DNS + HTTP</span><span>当前版本 <span class=mono id=currentVersion>—</span></span></footer>
 </main><script src=i18n.js></script><script src="demo-api.js"></script><script src="icons.js"></script><script src="feedback.js"></script><script src="dialogs.js"></script><script src="session.js"></script><script src="batch-ui.js"></script><script>
 function fmt(n){return n.toLocaleString(I18n.locale())}
@@ -133,7 +150,7 @@ try{await api('/blocking?enabled='+(enabled?'1':'0'),{method:'POST',headers:CSRF
 catch(e){setFeedback('blockMessage',tr("切换失败：")+feedbackError(e),'error');}finally{blockbtn.disabled=false;}}
 async function load(){if(loading)return;loading=true;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);try{let s=await(await api('/stats.json',{signal:controller.signal})).json();
 host.textContent=s.ip;deviceMac.textContent=s.mac||'—';currentVersion.textContent=s.version||tr("未知");
-window.DataCard?.setHost(s.ip);
+window.DataCard?.setHost(s.ip,s.hostname);
 connection.textContent=tr("设备在线");connection.dataset.state='online';if(stale){notice.hidden=true;stale=false;}
 credwarn.style.display=s.defcreds?'block':'none';
 let on=s.blocking!==false;blockstate.dataset.on=on?'1':'0';
@@ -186,7 +203,7 @@ const response=await api('/fetchnow',{headers:CSRF_HDRS,timeoutMs:120000});setFe
 finally{listControls(false);await load();}
 }
 async function confirmClearList(){if(await PageDialog.confirm(tr("清空公共名单？自定义规则将保留。")+(savedUpdate.url?tr("当前自动更新仍会重新下载名单。"):''),{title:tr("清空公共名单"),accept:tr("清空名单"),danger:true}))await clearList();}
-async function confirmForgetWifi(){if(await PageDialog.confirm(tr("确定清除已保存的 Wi-Fi，并重启进入配网页面吗？"),{title:tr("清除 Wi-Fi"),accept:tr("清除并重新配网"),danger:true}))await forgetWifi();}
+async function confirmForgetWifi(){if(await PageDialog.confirm(tr("确定清除已保存的 Wi-Fi 和固定 IP，并重启进入配网页面吗？"),{title:tr("清除 Wi-Fi"),accept:tr("清除并重新配网"),danger:true}))await forgetWifi();}
 async function clearList(){if(listBusy)return;listControls(true);setFeedback('upmsg',tr("正在清空公共名单…"),'pending');try{await api('/blocklist',{method:'DELETE',headers:CSRF_HDRS});setFeedback('upmsg',tr("公共名单已清空，自定义规则保留。")+(savedUpdate.url?tr("自动更新仍会按设置重新下载。"):''),'success');await load();}catch(e){setFeedback('upmsg',tr("清空失败：")+feedbackError(e),'error');}finally{listControls(false);}}
 function listControls(busy){listBusy=busy;for(const control of blocklistCard.querySelectorAll('button,input,select'))control.disabled=busy;}
 async function forgetWifi(){if(forgetWifiButton.disabled)return;forgetWifiButton.disabled=true;setFeedback('wifiMessage',tr("正在清除 Wi-Fi 设置…"),'pending');try{const r=await api('/forgetwifi',{headers:CSRF_HDRS});setFeedback('wifiMessage',await r.text(),'success');}catch(e){setFeedback('wifiMessage',tr("清除失败或结果未确认：")+feedbackError(e),'error');}finally{forgetWifiButton.disabled=false;}}
@@ -211,4 +228,4 @@ finally{listControls(false);await load();}
 };
 
 load();setInterval(tickUptime,1000);setInterval(()=>{if(!document.hidden)load();},3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
-</script><script src=dataset-card.js></script></body></html>
+</script><script src=dataset-card.js></script><script src=network.js></script></body></html>

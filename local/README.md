@@ -2,7 +2,7 @@
 
 [简体中文](README_CN.md) · [Project](../README.md)
 
-Source baseline: **2026.11.14-local.3**, with shared runtime parity and the bilingual UI. A standalone DNS filtering server for an ESP32-C3 with 4 MiB Flash and no PSRAM. Built with Arduino / PlatformIO, not a native ESP-IDF CMake project.
+Source baseline: **2026.11.16-local.1**, with shared runtime parity and the bilingual UI. A standalone DNS filtering server for an ESP32-C3 with 4 MiB Flash and no PSRAM. Built with Arduino / PlatformIO, not a native ESP-IDF CMake project.
 
 Derived from [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock). No JSON data service. The ten regional/international upstreams, retry/cooldown, password-only tab login, logout, per-device allowlist and cooperative HTTP/OTA scheduling match the data edition. Basic authentication remains available to scripts.
 

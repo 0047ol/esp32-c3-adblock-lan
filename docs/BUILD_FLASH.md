@@ -82,3 +82,5 @@ Cross-edition downgrades and configuration migrations require additional review 
 ## Public prebuilt assets
 
 GitHub prerelease `local.bin` / `local-data.bin` are application images built from `secrets.example.h`: blank Wi-Fi, public web password `CHANGE_ME_WEB_PASSWORD` and ArduinoOTA password `CHANGE_ME_OTA_PASSWORD`. These are evaluation defaults for a trusted LAN. Generate unique credentials and compile for normal use. Installing them replaces compiled web/ArduinoOTA credentials, while compatible NVS Wi-Fi and filesystem data remain. Application OTA requires a compatible existing partition table. High-load resets remain unresolved; these are prereleases.
+
+For DHCP/static IP settings and the two-minute confirmation/rollback flow, see [network setup](USAGE.md).

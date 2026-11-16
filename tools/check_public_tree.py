@@ -39,6 +39,13 @@ def content_issues(text, needles=()):
                 address = ipaddress.ip_address(token)
             except ValueError:
                 continue
+            # Dotted subnet masks are network parameters, not deployment IPs.
+            if token.startswith('255.'):
+                try:
+                    ipaddress.IPv4Network('0.0.0.0/'+token)
+                    continue
+                except ValueError:
+                    pass
             if token not in ALLOWED_IPS and not any(address in network for network in DOCUMENTATION):
                 categories.add('non-example-address')
         for token in MAC.findall(line):

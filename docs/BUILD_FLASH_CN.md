@@ -94,7 +94,7 @@ nslookup example.com DEVICE_IP
 
 把 `DEVICE_IP` 换成设备真实地址。添加 `ads.example.com` 规则后用该域名查询，检查管理页计数；示例域名本身不代表真实广告服务。再验证未拦截域名的 A / AAAA 查询和上游可达性。
 
-纯 DNS 版默认上游 `9.9.9.9`；若当地不可达，在 `local/platformio.ini` 的 `[env:c3] build_flags` 追加一行 `-DUPSTREAM_IP=223,5,5,5`，保留原有 USB 宏，然后重新编译。数据接口版内置多个上游；仍需实测 UDP 53 可达性，不承诺全球任意网络可用。
+两版均使用多个公共 DNS 上游自动重试；仍需实测所在网络的 UDP 53 可达性。联网后可在 Wi-Fi 设置配置固定 IP，详情见 [网络设置](USAGE_CN.md)。
 
 ## 6. 后续更新与 OTA
 

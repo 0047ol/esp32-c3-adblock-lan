@@ -302,3 +302,8 @@ html[lang=en] .block-copy b{font-size:20px}
 
 /* English telemetry labels must wrap inside their four-column mobile row. */
 @media(max-width:520px){html[lang=en] .detail:not(:last-child) .l{white-space:normal;overflow-wrap:anywhere;min-height:30px;line-height:15px}}
+
+/* Network settings retain the existing panel and form rhythm. */
+.network-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.network-fields[hidden]{display:none}#networkForm>label select{width:100%;min-height:36px}#networkCurrent{overflow-wrap:anywhere}#networkPending{padding:10px 12px;margin:10px 0;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px}#networkMessage a{overflow-wrap:anywhere}#networkForm .field input{width:100%;min-height:36px}@media(max-width:420px){.network-fields{grid-template-columns:1fr}}
+
+.network-hostname{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:10px}.network-hostname input{width:100%;min-width:0;flex:1}.network-hostname span{flex-shrink:0}#networkHostLink{overflow-wrap:anywhere}

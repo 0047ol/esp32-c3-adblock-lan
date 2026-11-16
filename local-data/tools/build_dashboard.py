@@ -18,7 +18,7 @@ def build():
     html = html.replace('<link rel=stylesheet href=appearance.css>', '<style>'+(demo/'appearance.css').read_text(encoding='utf-8')+'</style>')
     html = html.replace('<link rel=stylesheet href=whitelist.css>', '<style>'+(demo/'whitelist.css').read_text(encoding='utf-8')+'</style>')
     html = html.replace('<link rel=stylesheet href=dialogs.css>', '<style>'+(demo/'dialogs.css').read_text(encoding='utf-8')+'</style>')
-    for name in ['appearance.js','icons.js','feedback.js','dialogs.js','session.js','batch-ui.js','dataset-card.js']:
+    for name in ['appearance.js','icons.js','feedback.js','dialogs.js','session.js','batch-ui.js','network.js','dataset-card.js']:
         html = re.sub(r'<script src=["\']?'+re.escape(name)+r'["\']?>\s*</script>', lambda _: '<script>\n'+(demo/name).read_text(encoding='utf-8')+'\n</script>', html)
     html = html.replace('此 Demo 仅使用模拟数据。', '')
     html = html.replace('演示数据保存成功，仅当前页面生效，刷新即还原。', '数据保存成功。')

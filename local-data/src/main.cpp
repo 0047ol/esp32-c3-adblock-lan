@@ -70,6 +70,8 @@ static const int MAX_RANGE = 256;        // max hashes per index bucket (fine up
 // ---- globals ----
 static int dnsSocket = -1, upstreamSocket = -1;
 static void jsonProgress();
+static bool networkChangePending();
+static const char* networkHostname();
 CooperativeWebServer web(80,jsonProgress);
 File blocklist;
 uint32_t numHashes = 0, totalBlocked = 0, totalAllowed = 0;
@@ -425,9 +427,9 @@ static void handleStats() {
   uint64_t up=uint64_t(esp_timer_get_time())/1000000;
   char ut[64];snprintf(ut,sizeof(ut),"%llu 天 %u 小时 %u 分钟 %u 秒",(unsigned long long)(up/86400),unsigned(up%86400/3600),unsigned(up%3600/60),unsigned(up%60));
   JsonResponse j(web);j.object();
-  j.text("mac",WiFi.macAddress());j.text("version","2026.11.14.3");j.number("uptimeSeconds",up);j.number("publicVersion",publicVersion);
+  j.text("mac",WiFi.macAddress());j.text("version","2026.11.16.1");j.number("uptimeSeconds",up);j.number("publicVersion",publicVersion);
   j.number("resetReason",(int)esp_reset_reason());j.number("cpuResetReason",(int)rtc_get_reset_reason(0));
-  j.text("ip",WiFi.localIP().toString());j.number("blocked",totalBlocked);j.number("allowed",totalAllowed);j.number("domains",numHashes);
+  j.text("hostname",networkHostname());j.text("ip",WiFi.localIP().toString());j.number("blocked",totalBlocked);j.number("allowed",totalAllowed);j.number("domains",numHashes);
   j.number("rssi",WiFi.RSSI());j.decimal("temp",temperature);j.number("heap",heap);j.number("heapTotal",heapTotal);
   j.decimal("heapFreePct",heapTotal?LoadMath::percent(heap,heapTotal):NAN);j.number("heapMin",ESP.getMinFreeHeap());j.number("heapLargest",ESP.getMaxAllocHeap());
   j.decimal("cpuUsage",HardwareLoad::usage);j.number("cpuMHz",ESP.getCpuFreqMHz());j.number("cpuCores",portNUM_PROCESSORS);
@@ -537,7 +539,7 @@ static void handleUpload() {
   if (!contentType.startsWith("multipart/")) return;
   HTTPUpload& u = web.upload();
   if (u.status == UPLOAD_FILE_START) {
-    if (web.header(CSRF_HEADER) != CSRF_VALUE || !hasReadAccess()) return;
+    if (web.header(CSRF_HEADER) != CSRF_VALUE || !hasReadAccess() || networkChangePending()) return;
     if (upStarted) { uploadList.good = false; upComplete = false; uploadList.close(); return; }
     upStarted = true; upComplete = false; uploadList.begin(fileFormat(u.filename));
   } else if (u.status == UPLOAD_FILE_WRITE) {
@@ -675,7 +677,7 @@ static void handleFwUpload() {
   if (!contentType.startsWith("multipart/")) return;
   HTTPUpload& u = web.upload();
   if (u.status == UPLOAD_FILE_START) {
-    if (web.header(CSRF_HEADER) != CSRF_VALUE || !hasReadAccess()) return;
+    if (web.header(CSRF_HEADER) != CSRF_VALUE || !hasReadAccess() || networkChangePending()) return;
     if (fwStarted) { fwGood = fwComplete = false; Update.abort(); return; }
     uint32_t expected=0;
     String declared=web.header("X-C3-Firmware-Size");
@@ -699,6 +701,8 @@ static void handleFwUpload() {
     fwStarted = fwComplete = fwGood = false; fwBytes = fwExpectedBytes = 0;
   }
 }
+
+#include "network_web.h"
 
 // ---------- WiFi provisioning (captive portal) ----------
 // Try provisioned NVS creds first, then the compile-time secrets.h creds as a
@@ -729,10 +733,18 @@ static bool connectWiFi() {
   WiFi.onEvent([](WiFiEvent_t,WiFiEventInfo_t info){
     Serial.printf("[wifi] disconnected reason: %u\n",unsigned(info.wifi_sta_disconnected.reason));
   },ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
-  WiFi.mode(WIFI_STA); WiFi.setSleep(false); WiFi.setAutoReconnect(true); WiFi.begin(ssid, pass);
+  WiFi.mode(WIFI_STA); WiFi.setSleep(false); WiFi.setAutoReconnect(true);
+  bool settingsReady=networkConfig.load()&&networkConfig.start();
+  if(!settingsReady)Serial.println("[network] invalid/unavailable settings; using DHCP");
+  if(settingsReady&&networkConfig.trial())networkTrialStarted=millis();
+  if(settingsReady){if(!applyNetworkSettings()){if(networkConfig.pending()&&networkConfig.rollback())ESP.restart();return false;}}
+  else WiFi.config(IPAddress(uint32_t(0)),IPAddress(uint32_t(0)),IPAddress(uint32_t(0)));
+  WiFi.setHostname(networkConfig.settings().hostname);
+  WiFi.begin(ssid, pass);
   uint32_t t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < 30000) { delay(250); Serial.print("."); }
   Serial.println();
+  if(WiFi.status()!=WL_CONNECTED&&networkConfig.pending()&&networkConfig.rollback())ESP.restart();
   return WiFi.status() == WL_CONNECTED;
 }
 
@@ -758,6 +770,11 @@ static void handleWifiSave() {
     web.send(400, "text/plain; charset=utf-8", "Wi-Fi 名称须为 1–32 字节，密码不能超过 64 字节。 / Wi-Fi name: 1–32 bytes; password: up to 64 bytes."); return;
   }
   if (!prefs.begin("wifi", false)) { web.send(507, "text/plain; charset=utf-8", "无法保存配网信息。 / Unable to save Wi-Fi settings."); return; }
+  // Re-provisioning uses DHCP, including recovery from an invalid static address.
+  NetworkSettings::Record resetNetwork;
+  if(prefs.putBytes("ipcfg",&resetNetwork,sizeof(resetNetwork))!=sizeof(resetNetwork)){
+    prefs.end();web.send(507,"text/plain","network_save_failed");return;
+  }
   String oldSsid = prefs.getString("ssid", ""), oldPass = prefs.getString("pass", "");
   prefs.putString("pass", pw); prefs.putString("ssid", ss);
   bool saved = prefs.getString("ssid", "") == ss && prefs.getString("pass", "") == pw;
@@ -836,7 +853,7 @@ void setup() {
 
   if (!connectWiFi()) startConfigPortal();   // portal blocks + reboots on save; returns only when connected
   Serial.printf("WiFi up: %s\n", WiFi.localIP().toString().c_str());
-  if (MDNS.begin("c3adblock")) { MDNS.addService("http", "tcp", 80); Serial.println("dashboard: http://c3adblock.local"); }
+  if (MDNS.begin(networkHostname())) { MDNS.addService("http", "tcp", 80); Serial.printf("dashboard: http://%s.local\n",networkHostname()); }
 
   if (strcmp(WEB_PASS, "CHANGE_ME_WEB_PASSWORD") == 0 || strcmp(OTA_PASS, "CHANGE_ME_OTA_PASSWORD") == 0)
     Serial.println("[WARN] secrets.h still has placeholder WEB_PASS/OTA_PASS — those are public "
@@ -854,6 +871,8 @@ void setup() {
   web.on("/logout",HTTP_POST,handleLogout);
   web.on("/", HTTP_GET, []() { serveDashboard(); });
   web.on("/stats.json", handleStats);
+  web.on("/api/network",HTTP_GET,handleNetworkRead);
+  web.addHandler(new BoundedHttp(web,"/api/network",192,requireAuth,routeNetworkWrite,jsonProgress));
   web.addHandler(new BoundedHttp(web,"/api/clients",16384,requireAuth,routeClientControls,jsonProgress));
   web.addHandler(new BoundedHttp(web,"/api/rules",16384,requireAuth,routeRuleControls,jsonProgress));
   web.on("/api/blocklist/check",HTTP_GET,handlePublicCheck);
@@ -933,7 +952,7 @@ void setup() {
     updateUrl = url; updateIntervalS = seconds; updateFormat=format; updateField=field; lastCheckMs = millis(); web.send(200, "text/plain", "ok");
   });
   web.begin();
-  ArduinoOTA.setHostname("c3adblock");   // pio run -t upload --upload-port c3adblock.local
+  ArduinoOTA.setHostname(networkHostname());   // pio run -t upload --upload-port c3adblock.local
   ArduinoOTA.setPassword(OTA_PASS);      // network OTA was unauthenticated upstream
   ArduinoOTA.begin();
   if (!HardwareLoad::begin(totalBlocked+totalAllowed)) Serial.println("[metrics] CPU sampling unavailable");
@@ -941,6 +960,7 @@ void setup() {
 }
 
 void loop() {
+  networkTick();
   ArduinoOTA.handle();
   web.handleClient();
   if (!blockingOn && resumeAt && (int32_t)(millis() - resumeAt) >= 0) { blockingOn = true; resumeAt = 0; }
@@ -950,12 +970,12 @@ void loop() {
     lastReconnect = millis(); WiFi.reconnect();
   }
   bool listFetched=false;
-  if (updateUrl.length()) {               // periodic remote blocklist auto-update
+  if (!networkConfig.pending() && updateUrl.length()) {               // periodic remote blocklist auto-update
     uint32_t now = millis();
     if (lastCheckMs == 0) lastCheckMs = now;   // skip an immediate fetch on boot
     else if (now - lastCheckMs >= updateIntervalS * 1000UL) { lastCheckMs = now; fetchBlocklist(updateUrl);listFetched=true; }
   }
-  if(!busy&&!listFetched&&!fwStarted&&WiFi.status()==WL_CONNECTED)LanJson::tick();
+  if(!networkConfig.pending()&&!busy&&!listFetched&&!fwStarted&&WiFi.status()==WL_CONNECTED)LanJson::tick();
   HardwareLoad::update(totalBlocked+totalAllowed);
   // A sustained stream of DNS packets must not suppress IDLE indefinitely.
   yieldIdle();
