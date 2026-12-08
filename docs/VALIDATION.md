@@ -102,3 +102,11 @@ A bounded 512-byte report writer packs record boundaries and separators. For the
 Candidate versions are data-only 2026.12.08-data.6, local-data 2026.12.08.4 and local 2026.12.08-local.1. Corrected host suites pass 30/36 tests for the data editions with no skips; shared root checks pass 12 tests. Hardware acceptance is still pending. Normal predecessor runs completed 47/51 and 31/51 operations, with higher latency than the earlier 41/51 baseline and a brownout in the repeat. A diagnostic timing build completed 14/51 and reset; its logging is removed. Do not cherry-pick the later 6/51 baseline reset to claim superiority. No stable firmware Release is promoted.
 
 Latest hardware follow-up: normal .6 completed 0/51 mixed POST+GET operations and became unreachable until tool recovery. Final firmware publication remains paused. Fewer filesystem-space queries did not establish a whole-device improvement.
+
+## 2026-12-09: public reads remain an unaccepted candidate
+
+The data editions send public response bodies in bounded concurrent streams and preserve ETags and coherent file replacement. Busy reads return HTTP 503 (`read_capacity_busy`, `Retry-After: 1`); this counts as a failed request. Idle catalogs are checked at most four times per second, with an earlier check for known remote deadlines. All editions share the request-header improvement.
+
+On one board and LAN at 40 new connections/s, 16 of 888 attempted requests met the one-second full-body deadline on the old DNS + data edition, versus 17 of 823 on the preceding data-only candidate before stopping. Neither passed. The candidate recorded a new brownout reset. A 60-second host loopback control passed all 2,400 requests; it does not validate the device. A separate SDK HTTP server with memory-only responses and no application services also recorded a brownout under light traffic. No passing ten-minute device run or stable firmware update.
+
+On the latest standalone candidate, five of six low-rate preflight reads finished within one second; one timed out before the response headers. The gate stopped the run before 40 requests/s or the ten-minute test.

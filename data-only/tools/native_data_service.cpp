@@ -161,6 +161,9 @@ int main(){
   restart();assert(ready&&items[0].remote&&items[0].seconds==1);calls=downloads;tick();assert(downloads==calls);HostClock::now+=1000;tick();assert(downloads==calls+1);version=items[0].tag;
   assert(call(sourceRoute.c_str(),HTTP_PUT,"{\"url\":\"\",\"seconds\":1}",version)==200&&!items[0].remote);
   restart();assert(ready&&!items[0].remote&&items[0].seconds==1);
+  // No remote sources: thousands of loop ticks must not walk every item.
+  unsigned scans=0;for(unsigned ms=0;ms<1000;++ms){++HostClock::now;const auto before=lastDispatch;tick();if(before!=lastDispatch)++scans;}
+  assert(scans==4&&downloads==calls+1);
   assert(call((base+"/content").c_str(),HTTP_PUT,"{\"sensor\":1}",version)==200);version=items[0].tag;
   std::cout<<"PASS actual remote service: source validation, save-before-fetch, readonly, raw integers, same-content, failure retention, scheduling, pause/resume, rollover and restart\n";
   saved=LittleFS.files;LittleFS.failRename=true;

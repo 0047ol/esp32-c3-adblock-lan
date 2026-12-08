@@ -8,7 +8,7 @@ class RuntimeParityTests(unittest.TestCase):
     def test_data_only_retains_shared_service_security_and_transport(self):
         data=ROOT/'local-data'
         standalone=ROOT/'data-only'
-        for name in ('src/data_service.cpp','src/data_fields.h','src/doctor_report.h',
+        for name in ('src/data_service.cpp','src/data_fields.h','src/doctor_report.h','src/reply_streams.h',
                      'src/json_file.h','src/json_syntax.h','src/json_response.h',
                      'src/bounded_http.h','src/cooperative_body.h','src/cooperative_file.h',
                      'src/cooperative_header.h','src/pending_clients.h','src/cooperative_web.h','src/cooperative_write.h',

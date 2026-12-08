@@ -427,7 +427,7 @@ static void handleStats() {
   uint64_t up=uint64_t(esp_timer_get_time())/1000000;
   char ut[64];snprintf(ut,sizeof(ut),"%llu 天 %u 小时 %u 分钟 %u 秒",(unsigned long long)(up/86400),unsigned(up%86400/3600),unsigned(up%3600/60),unsigned(up%60));
   JsonResponse j(web);j.object();
-  j.text("mac",WiFi.macAddress());j.text("version","2026.12.08-local.1");j.number("uptimeSeconds",up);j.number("publicVersion",publicVersion);
+  j.text("mac",WiFi.macAddress());j.text("version","2026.12.09-local.1");j.number("uptimeSeconds",up);j.number("publicVersion",publicVersion);
   j.number("resetReason",(int)esp_reset_reason());j.number("cpuResetReason",(int)rtc_get_reset_reason(0));
   j.text("hostname",networkHostname());j.text("ip",WiFi.localIP().toString());j.number("blocked",totalBlocked);j.number("allowed",totalAllowed);j.number("domains",numHashes);
   j.number("rssi",WiFi.RSSI());j.decimal("temp",temperature);j.number("heap",heap);j.number("heapTotal",heapTotal);

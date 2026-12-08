@@ -12,7 +12,7 @@ This development candidate has not passed hardware performance acceptance. Share
 
 | Feature | `local` · Local DNS | `local-data` · DNS + data | `data-only` · LAN data |
 | --- | --- | --- | --- |
-| Candidate source | `2026.12.08-local.1` | `2026.12.08.4` | `2026.12.08-data.6` |
+| Candidate source | `2026.12.09-local.1` | `2026.12.09.3` | `2026.12.09-data.3` |
 | DNS filtering / blocklists / client controls | Yes | Yes | Removed |
 | Chinese / English, automatic theme, hardware status | Yes | Yes | Yes |
 | JSON endpoints | No | 32 × up to 100 KiB, shared storage | 64 × up to 256 KiB, shared storage |

@@ -14,5 +14,6 @@ class JsonStage;
 using Download = bool (*)(const String& url, JsonStage& output, String& error);
 using Progress = void (*)();
 void begin(WebServer& server, bool (*authorizeWrite)(), bool (*authorizeRead)(), Download download=nullptr, Progress progress=nullptr);
+void pollReads();
 void tick(); // At most one due source; caller yields to HTTP and OTA.
 }

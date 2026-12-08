@@ -14,6 +14,7 @@
 #include "cooperative_write.h"
 #ifdef ARDUINO_ARCH_ESP32
 #include "cooperative_web.h"
+#include "reply_streams.h"
 #endif
 
 namespace LanJson {
@@ -24,7 +25,7 @@ struct Item {uint32_t id=0;char name[97]={},slug[33]={},tag[35]={};uint32_t byte
 static Item items[STORED_LIMIT];static unsigned count=0;static bool ready=false;
 static WebServer* http;static bool (*authWrite)();
 static bool (*authRead)();
-static Download downloadJson=nullptr;static unsigned sourceCursor=0;static uint32_t lastDispatch=0;
+static Download downloadJson=nullptr;static unsigned sourceCursor=0;static uint32_t lastDispatch=0;static uint16_t scanAfterMs=250;
 static Progress work=nullptr;
 static const char* INDEX="/datasets.cfg";
 static String path(uint32_t id){char name[24];snprintf(name,sizeof(name),"/ds-%08lx.json",(unsigned long)id);return name;}
@@ -109,11 +110,45 @@ static void cleanOrphans(){
     }f=root.openNextFile();
   }
 }
+#ifdef ARDUINO_ARCH_ESP32
+static ReplyStreams<WiFiClient,File,3,2872> replies;
+void pollReads(){
+  static uint32_t last=0;uint32_t now=millis();if(now==last)return;last=now;
+  replies.step(now,[](WiFiClient& c,const uint8_t* bytes,size_t len)->int{
+    if(c.fd()<0)return -1;
+    int n=::send(c.fd(),bytes,len,MSG_DONTWAIT);
+    return n<0&&(errno==EWOULDBLOCK||errno==EAGAIN||errno==EINTR)?0:n;
+  });
+}
+static void finishReaders(uint32_t id){while(replies.reading(id)){pollReads();if(work)work();delay(1);}}
+#else
+void pollReads(){}
+static void finishReaders(uint32_t){}
+#endif
 static void read(const Item& item,bool publicly){
-  if(publicly)cors();http->sendHeader("Cache-Control","no-cache");http->sendHeader("X-Content-Type-Options","nosniff");
+  http->sendHeader("Cache-Control","no-cache");http->sendHeader("X-Content-Type-Options","nosniff");
   if(publicly&&!item.enabled){error(404,"endpoint_disabled");return;}
+#ifdef ARDUINO_ARCH_ESP32
+  if(publicly){
+    pollReads();
+    // A conditional hit needs no body slot. Otherwise reject a full queue
+    // before opening LittleFS, including when file descriptors are scarce.
+    if(replies.full()&&http->header("If-None-Match")!=item.tag){
+      http->sendHeader("Retry-After","1");error(503,"read_capacity_busy");return;
+    }
+  }
+#endif
   File f=LittleFS.open(path(item.id),"r");if(!f||!item.bytes){error(503,"storage_unavailable");return;}
   http->sendHeader("ETag",item.tag);if(http->header("If-None-Match")==item.tag){http->send(304);return;}
+#ifdef ARDUINO_ARCH_ESP32
+  if(publicly){
+    const size_t bytes=f.size();if(bytes!=item.bytes){error(503,"storage_unavailable");return;}
+    auto client=http->client();client.setNoDelay(true);
+    http->setContentLength(bytes);http->send(200,"application/json; charset=utf-8","");
+    if(replies.add(client,f,bytes,item.id,millis()))pollReads();
+    return;
+  }
+#endif
   // WiFiClient::write(Stream&) advances the file even after a short socket
   // write. Retry the unsent bytes explicitly and service DNS between chunks.
   http->setContentLength(f.size());http->send(200,"application/json; charset=utf-8","");
@@ -197,6 +232,7 @@ class ContentUpload:public RequestHandler {
     if(!authWrite()||!matches(*target)){stage.reset();return true;}
     JsonMeta meta;
     if(!stage->seal(meta)){error(400,"invalid_json");stage.reset();return true;}
+    if(strcmp(meta.tag,target->tag))finishReaders(target->id);
     if(!stage->commit(meta,target->tag)){error(507,"storage_write_failed");stage.reset();return true;}
     strlcpy(target->tag,meta.tag,sizeof(target->tag));target->bytes=meta.bytes;
     http->sendHeader("ETag",target->tag);http->send(200,"application/json","{\"ok\":true}");
@@ -263,6 +299,7 @@ static int mergeReport(Item& item,Input& incoming){
   if(replaced<0){if(!separator()||!merged.copy(incoming,0,incoming.size()))return 507;}
   if(merged.write(&close,1)!=1||!merged.flush())return 507;current.close();JsonMeta meta;
   if(!stage.seal(meta))return 413;char previous[35];strlcpy(previous,item.tag,sizeof(previous));
+  if(strcmp(meta.tag,previous))finishReaders(item.id);
   if(!stage.commit(meta,previous))return 507;strlcpy(item.tag,meta.tag,sizeof(item.tag));item.bytes=meta.bytes;
   // Update offsets only after the atomic replacement succeeds. Failed writes,
   // validation and renames therefore leave both old document and index valid.
@@ -339,10 +376,11 @@ static bool refresh(Item& item){
   else if(!stage.seal(meta))item.sourceStatus=SourceStatus::InvalidJson;
   else {
     bool same=!strcmp(meta.tag,item.tag);
+    if(!same)finishReaders(item.id);
     if(!stage.commit(meta,item.tag))item.sourceStatus=SourceStatus::StorageFailed;
     else{strlcpy(item.tag,meta.tag,sizeof(item.tag));item.bytes=meta.bytes;item.sourceStatus=same?SourceStatus::Unchanged:SourceStatus::Updated;}
   }
-  item.lastAttempt=lastDispatch=millis();
+  item.lastAttempt=lastDispatch=millis();scanAfterMs=250;
   return item.sourceStatus==SourceStatus::Updated||item.sourceStatus==SourceStatus::Unchanged;
 }
 static void manage(const String& body){
@@ -405,6 +443,7 @@ static void manage(const String& body){
   }
   if(sourceRoute||refreshRoute){error(405,"method_not_allowed");return;}
   if(!content&&method==HTTP_DELETE){
+    finishReaders(item.id);
     if(!saveIndex(found)){error(507,"catalog_write_failed");return;}
     String filename=path(item.id);LittleFS.remove(sourcePath(item.id));for(unsigned i=found;i+1<count;++i)items[i]=items[i+1];items[--count]=Item{};
     LittleFS.remove(filename);http->send(200,"application/json","{\"ok\":true}");return;
@@ -433,16 +472,23 @@ class PublicHandler:public RequestHandler {
 };
 void begin(WebServer& server,bool (*authorizeWrite)(),bool (*authorizeRead)(),Download download,Progress progress){
   reportIndex.id=0;
-  http=&server;authWrite=authorizeWrite;authRead=authorizeRead;downloadJson=download;work=progress;sourceCursor=0;lastDispatch=millis();ready=load();if(ready)cleanOrphans();
+  http=&server;authWrite=authorizeWrite;authRead=authorizeRead;downloadJson=download;work=progress;sourceCursor=0;lastDispatch=millis();scanAfterMs=250;ready=load();if(ready)cleanOrphans();
   server.addHandler(new ContentUpload());server.addHandler(new ReportUpload());server.addHandler(new BoundedHttp(server,"/api/datasets",2304,authWrite,manage,work));server.addHandler(new PublicHandler());
   for(const char* route:{"/editor","/viewer"})server.on(route,HTTP_GET,[]{if(!readAuth())return;http->sendHeader("Location","/#dataService");http->send(303);});
   Serial.printf("[data] %u endpoints; catalog %s; legacy file preserved\n",count,ready?"ready":"unavailable");
 }
 void tick(){
-  if(!ready||!downloadJson||!count||(uint32_t)(millis()-lastDispatch)<250)return;
+  const uint32_t now=millis();
+  if(!ready||!downloadJson||!count||uint32_t(now-lastDispatch)<scanAfterMs)return;
+  // Walk an idle catalog at most four times per second. Wake sooner for a
+  // known deadline, so the scan interval does not round up remote refreshes.
+  lastDispatch=now;scanAfterMs=250;
   for(unsigned n=0;n<count;++n){
-    unsigned i=sourceCursor++%count;Item& item=items[i];
-    if(item.enabled&&item.remote&&(uint32_t)(millis()-item.lastAttempt)>=item.seconds*1000UL){refresh(item);return;}
+    if(sourceCursor>=count)sourceCursor=0;
+    Item& item=items[sourceCursor++];if(!item.enabled||!item.remote)continue;
+    const uint32_t period=item.seconds*1000UL,age=now-item.lastAttempt;
+    if(age>=period){refresh(item);return;}
+    if(period-age<scanAfterMs)scanAfterMs=uint16_t(period-age);
   }
 }
 }

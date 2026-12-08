@@ -6,13 +6,18 @@ namespace CooperativeHeader {
 // The deadline and byte budget span the request line and ALL header lines.
 template<class Client>
 class Reader {
-  Client& client;void (*progress)();uint32_t started;size_t count=0;
+  Client& client;void (*progress)();uint32_t started;size_t count=0;int readable=0;
+  // This parser is the sole consumer. available() enters lwIP even when
+  // WiFiClient already buffered the bytes; reuse its advertised lower bound.
+  // Do not read ahead into a POST body that belongs to the framework.
   int next(){
     while(uint32_t(millis()-started)<5000){
-      if(client.available()){
+      if(readable<=0)readable=client.available();
+      if(readable>0){
+        --readable;
         int value=client.read();
         if(value<0||++count>4096)break;
-        if(progress)progress();
+        if(progress&&(count&63u)==0)progress();
         return value;
       }
       if(!client.connected())break;
