@@ -299,14 +299,14 @@ footer>span:last-child{margin-left:auto;text-align:right}
     window.open(url,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(url),30000);
   });
   let datasetSequence=0;
-  const endpointLimit=32,maxBytes=100*1024;
+  const endpointLimit=64,maxBytes=256*1024;
   const start=Date.now();
   const text=(body,status=200,headers={})=>new Response(body,{status,headers:{'Content-Type':'text/plain; charset=utf-8',...headers}});
   const json=(body,status=200)=>text(JSON.stringify(body),status,{'Content-Type':'application/json; charset=utf-8'});
   const failure=message=>text(message,400);
   function stats(){return {
-    
-    hostname:network.hostname,ip:'192.0.2.20',mac:'02:00:00:00:00:20',version:'2026.12.08-data-demo.1',
+
+    hostname:network.hostname,ip:'192.0.2.20',mac:'02:00:00:00:00:20',version:'2026.12.08-data-demo.2',
     heap:172160,heapTotal:253636,heapFreePct:67.9,heapMin:160000,heapLargest:147444,
     cpuUsage:12.8,cpuMHz:160,cpuCores:1,fsUsed:126976,fsTotal:1376256,sampleMs:1000,
     rssi:-62,temp:48.5,uptimeSeconds:7200+Math.floor((Date.now()-start)/1000),defcreds:false,
@@ -324,11 +324,11 @@ footer>span:last-child{margin-left:auto;text-align:right}
       // Preview fixtures only: never fetch the entered URL, even on a timer.
       const fixture=remoteFixtures.get(source.url)||{status:200,body:'{"example":"remote JSON","values":[1,2,3]}'};
       if(fixture.status!==200)throw Error('远程 HTTP '+fixture.status);
-      if(new TextEncoder().encode(fixture.body).length>maxBytes)throw Error('远程 JSON 超过 100 KiB');
+      if(new TextEncoder().encode(fixture.body).length>maxBytes)throw Error('远程 JSON 超过 256 KiB');
       const value=JSON.parse(fixture.body);
       if(value===null||typeof value!=='object')throw Error('JSON 顶层须为对象或数组');
       const raw=fixture.body.trim()+'\n';
-      if(new TextEncoder().encode(raw).length>maxBytes)throw Error('保存后的 JSON 超过 100 KiB');
+      if(new TextEncoder().encode(raw).length>maxBytes)throw Error('保存后的 JSON 超过 256 KiB');
       if(item.raw!==raw){item.raw=raw;++item.version;}
       source.lastSuccess=now;source.error=false;source.status='最近成功：'+new Date(now).toLocaleTimeString('zh-CN',{hour12:false})+' · Demo 模拟，未访问远程地址';
       return json(datasetMeta(item));
@@ -341,7 +341,7 @@ footer>span:last-child{margin-left:auto;text-align:right}
     if(headers.get('If-Match')!==datasetTag(item))return text('版本已变化，请重新载入。',412);
     const value=JSON.parse(raw);
     if(value===null||typeof value!=='object')return failure('JSON 顶层须为对象或数组。');
-    if(new TextEncoder().encode(raw).length>maxBytes)return text('JSON 最多 100 KiB。',413);
+    if(new TextEncoder().encode(raw).length>maxBytes)return text('JSON 最多 256 KiB。',413);
     if(item.source?.mode&&item.source.mode!=='manual')return text('接口处于自动数据来源，请先改为手动编辑。',409);
     if(item.raw!==raw){item.raw=raw;++item.version;}
     return text(JSON.stringify({ok:true,etag:datasetTag(item)}),200,{'Content-Type':'application/json; charset=utf-8',ETag:datasetTag(item)});

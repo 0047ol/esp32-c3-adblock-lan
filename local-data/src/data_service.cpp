@@ -207,29 +207,86 @@ static bool apiKeyMatches(const char* expected,const String& supplied){
   size_t a=strlen(expected),b=supplied.length();uint16_t diff=(uint16_t)(a^b);size_t n=a>b?a:b;
   for(size_t i=0;i<n;++i){uint8_t x=i<a?(uint8_t)expected[i]:0,y=i<b?(uint8_t)supplied[i]:0;diff|=x^y;}return diff==0&&a>0;
 }
-static bool writeRange(JsonStage& out,File& in,size_t start,size_t length){
-  if(!in.seek(start))return false;uint8_t buffer[512];
-  while(length){size_t n=length<sizeof(buffer)?length:sizeof(buffer);if(in.read(buffer,n)!=n||out.write(buffer,n)!=n)return false;length-=n;if(work)work();}return true;
-}
-static int mergeReport(Item& item,const String& reportFile){
-  File incoming=LittleFS.open(reportFile,"r");if(!incoming)return 400;DoctorReport update;
+// Pack separators and adjacent records into the same bounded Flash write.
+// Every flush still uses JsonStage's live space check and short-write guard.
+class ReportStage {
+  JsonStage& stage;uint8_t buffer[512];size_t used=0;
+ public:
+  explicit ReportStage(JsonStage& output):stage(output){}
+  bool flush(){if(!used)return true;if(stage.write(buffer,used)!=used)return false;used=0;return true;}
+  size_t write(const uint8_t* data,size_t length){
+    size_t copied=0;
+    while(copied<length){size_t n=length-copied;if(n>sizeof(buffer)-used)n=sizeof(buffer)-used;
+      memcpy(buffer+used,data+copied,n);used+=n;copied+=n;
+      if(used==sizeof(buffer)&&!flush())return 0;
+    }return copied;
+  }
+  template<class Input> bool copy(Input& in,size_t start,size_t length){
+    if(!in.seek(start))return false;
+    while(length){size_t n=length;if(n>sizeof(buffer)-used)n=sizeof(buffer)-used;
+      if(in.read(buffer+used,n)!=n)return false;used+=n;length-=n;
+      if(used==sizeof(buffer)&&!flush())return false;if(work)work();
+    }return true;
+  }
+};
+// Reuse the existing 256-entry span workspace for the last validated document.
+// Any manual/remote replacement changes its ETag and forces a complete rescan.
+// No document bodies, decoded names or API keys are retained in this cache.
+struct ReportIndex {
+  DoctorSpan spans[256];size_t entries=0;uint32_t id=0,bytes=0;char tag[35]={};
+  bool matches(const Item& item)const{return id==item.id&&!strcmp(tag,item.tag);}
+  void remember(const Item& item,size_t size){id=item.id;bytes=size;strlcpy(tag,item.tag,sizeof(tag));}
+};
+static ReportIndex reportIndex;
+template<class Input>
+static int mergeReport(Item& item,Input& incoming){
+  if(!incoming)return 400;DoctorReport update;
   if(!parseDoctorReport(incoming,0,incoming.size(),update,work))return 400;
-  static DoctorSpan spans[256];size_t entries=0;File current=LittleFS.open(path(item.id),"r");
-  if(!current||!scanDoctorCatalog(current,spans,256,entries,work))return 409;
+  File current=LittleFS.open(path(item.id),"r");
+  if(!current)return 409;
+  if(!reportIndex.matches(item)||reportIndex.bytes!=current.size()){
+    reportIndex.id=0;
+    if(!scanDoctorCatalog(current,reportIndex.spans,256,reportIndex.entries,work))return 409;
+    reportIndex.remember(item,current.size());
+  }
+  auto& spans=reportIndex.spans;size_t entries=reportIndex.entries;
   int replaced=-1;for(size_t i=0;i<entries;++i)if(spans[i].id==update.id){replaced=(int)i;break;}
   if(replaced<0&&entries>=256)return 409;
   if(replaced>=0){DoctorReport existing;if(!parseDoctorReport(current,spans[replaced].start,spans[replaced].end-spans[replaced].start,existing,work))return 409;if(!strcmp(existing.pathTag,update.pathTag)&&!strcmp(existing.doctorsTag,update.doctorsTag))return 204;}
   size_t mergedBytes=2;for(size_t i=0;i<entries;++i)mergedBytes+=spans[i].end-spans[i].start;if(entries)mergedBytes+=entries-1;if(replaced<0){mergedBytes+=incoming.size();if(entries)++mergedBytes;}else mergedBytes+=incoming.size()-(spans[replaced].end-spans[replaced].start);
   if(mergedBytes>MAX_BYTES)return 413;
-  JsonStage merged(path(item.id),work);if(!merged.open(mergedBytes))return 507;
+  JsonStage stage(path(item.id),work);if(!stage.open(mergedBytes))return 507;
+  ReportStage merged(stage);
   const uint8_t open='[',close=']';if(merged.write(&open,1)!=1)return 507;bool comma=false;
   auto separator=[&]()->bool{if(!comma){comma=true;return true;}const uint8_t c=',';return merged.write(&c,1)==1;};
-  for(size_t i=0;i<entries;++i){if(!separator())return 507;if((int)i==replaced){if(!writeRange(merged,incoming,0,incoming.size()))return 507;}else if(!writeRange(merged,current,spans[i].start,spans[i].end-spans[i].start))return 507;}
-  if(replaced<0){if(!separator()||!writeRange(merged,incoming,0,incoming.size()))return 507;}
-  if(merged.write(&close,1)!=1)return 507;current.close();JsonMeta meta;
-  if(!merged.seal(meta))return 413;char previous[35];strlcpy(previous,item.tag,sizeof(previous));
-  if(!merged.commit(meta,previous))return 507;strlcpy(item.tag,meta.tag,sizeof(item.tag));item.bytes=meta.bytes;return 204;
+  for(size_t i=0;i<entries;++i){if(!separator())return 507;if((int)i==replaced){if(!merged.copy(incoming,0,incoming.size()))return 507;}else if(!merged.copy(current,spans[i].start,spans[i].end-spans[i].start))return 507;}
+  if(replaced<0){if(!separator()||!merged.copy(incoming,0,incoming.size()))return 507;}
+  if(merged.write(&close,1)!=1||!merged.flush())return 507;current.close();JsonMeta meta;
+  if(!stage.seal(meta))return 413;char previous[35];strlcpy(previous,item.tag,sizeof(previous));
+  if(!stage.commit(meta,previous))return 507;strlcpy(item.tag,meta.tag,sizeof(item.tag));item.bytes=meta.bytes;
+  // Update offsets only after the atomic replacement succeeds. Failed writes,
+  // validation and renames therefore leave both old document and index valid.
+  size_t offset=1;
+  for(size_t i=0;i<entries;++i){
+    size_t length=(int)i==replaced?incoming.size():spans[i].end-spans[i].start;
+    spans[i].start=offset;spans[i].end=offset+length;offset+=length+1;
+  }
+  if(replaced<0){spans[entries]={update.id,uint32_t(offset),uint32_t(offset+incoming.size())};++entries;}
+  reportIndex.entries=entries;reportIndex.remember(item,item.bytes);return 204;
 }
+// The common small report uses a single bounded workspace. It is never a
+// whole-document cache: larger reports keep the original streaming Flash path.
+// In particular, unchanged small reports need no temporary Flash writes.
+static uint8_t smallReport[2048];
+class MemoryReport {
+  const uint8_t* data;size_t length,offset=0;
+ public:
+  MemoryReport(const uint8_t* bytes,size_t count):data(bytes),length(count){}
+  explicit operator bool()const{return data!=nullptr;}
+  size_t size()const{return length;}
+  bool seek(size_t position){if(position>length)return false;offset=position;return true;}
+  size_t read(uint8_t* out,size_t count){if(count>length-offset)count=length-offset;memcpy(out,data+offset,count);offset+=count;return count;}
+};
 class ReportUpload:public RequestHandler {
   Item* target=nullptr;String temp;size_t expected=0;File file;bool accepted=false,replied=false;
   // Stop WebServer's outer raw loop too: otherwise rejected POSTs wait for
@@ -251,19 +308,25 @@ class ReportUpload:public RequestHandler {
     if(!valid||!expected){fail(raw,413,"max_102400_bytes_or_invalid_length");return;}
     String type=http->header("Content-Type");int parameter=type.indexOf(';');if(parameter>=0)type=type.substring(0,parameter);type.trim();type.toLowerCase();
     if(type!="application/json"){fail(raw,415,"application_json_required");return;}
-    if(!FilesystemSpace::available(expected)){fail(raw,507,"storage_write_failed");return;}
-    temp=String("/ds-")+idText(target->id)+".report.tmp";file=LittleFS.open(temp,"w");if(!file){fail(raw,507,"storage_write_failed");return;}
+    const bool small=expected<=sizeof(smallReport);
+    if(!small){
+      if(!FilesystemSpace::available(expected)){fail(raw,507,"storage_write_failed");return;}
+      temp=String("/ds-")+idText(target->id)+".report.tmp";file=LittleFS.open(temp,"w");if(!file){fail(raw,507,"storage_write_failed");return;}
+    }
     auto client=http->client();uint32_t started=millis();size_t received=0;
     // File.size() can lag buffered writes; count accepted bytes independently.
-    while(received<expected){size_t want=expected-received;if(want>sizeof(raw.buf))want=sizeof(raw.buf);size_t n=CooperativeBody::read(client,raw.buf,want,started,work);raw.totalSize+=n;
+    while(received<expected){size_t want=expected-received;if(want>sizeof(raw.buf))want=sizeof(raw.buf);uint8_t* destination=small?smallReport+received:raw.buf;size_t n=CooperativeBody::read(client,destination,want,started,work);raw.totalSize+=n;
       if(n!=want){raw.totalSize=expected;fail(raw,400,"incomplete_body");return;}if((uint32_t)(millis()-started)>30000){raw.totalSize=expected;fail(raw,408,"upload_timeout");return;}
-      if(file.write(raw.buf,n)!=n){raw.totalSize=expected;fail(raw,507,"storage_write_failed");return;}received+=n;if(work)work();}
+      if(!small&&file.write(raw.buf,n)!=n){raw.totalSize=expected;fail(raw,507,"storage_write_failed");return;}received+=n;if(work)work();}
     file.flush();file.close();accepted=true;
   }
   bool handle(WebServer&,HTTPMethod,String)override{
     if(replied)return true;if(!accepted||!target){error(400,"incomplete_body");if(temp.length())LittleFS.remove(temp);return true;}
     DataFields::Source source;if(!readSource(*target,source)||source.mode!=2||!apiKeyMatches(source.key,http->header("X-API-Key"))){LittleFS.remove(temp);error(401,"invalid_api_key");return true;}
-    int result=mergeReport(*target,temp);LittleFS.remove(temp);accepted=false;temp="";
+    int result;
+    if(expected<=sizeof(smallReport)){MemoryReport incoming(smallReport,expected);result=mergeReport(*target,incoming);}
+    else{File incoming=LittleFS.open(temp,"r");result=mergeReport(*target,incoming);}
+    if(temp.length())LittleFS.remove(temp);accepted=false;temp="";
     if(result==204){http->sendHeader("ETag",target->tag);http->send(204);return true;}
     if(result==400){error(400,"invalid_report_json_or_fields");return true;}if(result==409){error(409,"current_data_invalid_duplicate_id_or_256_computer_limit");return true;}
     if(result==413){error(413,"merged_data_exceeds_102400_bytes");return true;}error(507,"storage_write_failed_original_preserved");return true;
@@ -369,6 +432,7 @@ class PublicHandler:public RequestHandler {
   }
 };
 void begin(WebServer& server,bool (*authorizeWrite)(),bool (*authorizeRead)(),Download download,Progress progress){
+  reportIndex.id=0;
   http=&server;authWrite=authorizeWrite;authRead=authorizeRead;downloadJson=download;work=progress;sourceCursor=0;lastDispatch=millis();ready=load();if(ready)cleanOrphans();
   server.addHandler(new ContentUpload());server.addHandler(new ReportUpload());server.addHandler(new BoundedHttp(server,"/api/datasets",2304,authWrite,manage,work));server.addHandler(new PublicHandler());
   for(const char* route:{"/editor","/viewer"})server.on(route,HTTP_GET,[]{if(!readAuth())return;http->sendHeader("Location","/#dataService");http->send(303);});

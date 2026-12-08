@@ -40,12 +40,12 @@ int main(){
   {
     const size_t before=LittleFS.infoCalls;
     JsonStage stage("/ds-12345678.json");
-    const size_t size=100*1024;assert(stage.open(size));
+    const size_t size=256*1024;assert(stage.open(size));
     uint8_t chunk[512];memset(chunk,' ',sizeof(chunk));
     for(size_t i=0;i<size/sizeof(chunk);++i)assert(stage.write(chunk,sizeof(chunk))==sizeof(chunk));
     // One info traversal per safety check, rather than the old two.
     assert(LittleFS.infoCalls-before==1+size/sizeof(chunk));
   }
   assert(LittleFS.files==original);
-  std::cout<<"PASS info failures, overflow, exact reserve, mid-write space loss, 100 KiB query count, old document preserved\n";
+  std::cout<<"PASS info failures, overflow, exact reserve, mid-write space loss, 256 KiB query count, old document preserved\n";
 }

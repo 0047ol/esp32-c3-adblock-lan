@@ -3,6 +3,7 @@
 #include <lwip/sockets.h>
 #include <errno.h>
 #include "cooperative_write.h"
+#include "pending_clients.h"
 
 namespace CooperativeWrite {
 template<class Client>
@@ -23,6 +24,8 @@ size_t socketWrite(Client& client,const uint8_t* data,size_t size,void (*progres
 // One bounded implementation also protects statistics and the management page.
 class CooperativeWebServer:public WebServer {
   void (*progress)();
+  PendingClients<WiFiClient,8> pending;
+  uint32_t lastPoll=0;bool polled=false;
  protected:
   size_t _currentClientWrite(const char* data,size_t size)override{
     return CooperativeWrite::socketWrite(_currentClient,(const uint8_t*)data,size,progress);
@@ -33,4 +36,20 @@ class CooperativeWebServer:public WebServer {
   }
  public:
   CooperativeWebServer(uint16_t port,void (*work)()):WebServer(port),progress(work){}
+  void pollPending(){
+    uint32_t now=millis();if(polled&&uint32_t(now-lastPoll)<4)return;
+    lastPoll=now;polled=true;pending.poll([&](){return _server.available();},now);
+  }
+  void handleClient()override{
+    pollPending();
+    if(_currentStatus==HC_NONE){
+      WiFiClient ready;
+      if(!pending.takeReady(ready))return;
+      _currentClient=ready;_currentStatus=HC_WAIT_READ;_statusChange=millis();
+    }
+    // Dispatch remains serial: existing authentication, raw streaming,
+    // atomic file replacement and ETag guards keep their original ownership.
+    WebServer::handleClient();
+  }
+  void close()override{pending.stop();polled=false;_currentClient=WiFiClient();WebServer::close();}
 };

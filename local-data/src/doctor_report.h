@@ -5,10 +5,11 @@
 
 namespace LanJson {
 struct DoctorReport { uint32_t id=0;char pathTag[35]={},doctorsTag[35]={}; };
+template<class Input>
 class ReportReader {
-  File& file;size_t left,total,used=0,pos=0,base,consumed=0;uint8_t buffer[256];bool good=true;void(*progress)()=nullptr;
+  Input& file;size_t left,total,used=0,pos=0,base,consumed=0;uint8_t buffer[256];bool good=true;void(*progress)()=nullptr;
  public:
-  ReportReader(File& input,size_t length,size_t offset=0,void(*idle)()=nullptr):file(input),left(length),total(length),base(offset),progress(idle){}
+  ReportReader(Input& input,size_t length,size_t offset=0,void(*idle)()=nullptr):file(input),left(length),total(length),base(offset),progress(idle){}
   bool available(){if(pos<used)return true;if(!good||!left)return false;size_t n=left<sizeof(buffer)?left:sizeof(buffer);used=file.read(buffer,n);pos=0;if(!used||used>n){good=false;return false;}left-=used;if(progress)progress();return true;}
   char peek(){return available()?(char)buffer[pos]:0;}
   char take(){if(!available())return 0;++consumed;return (char)buffer[pos++];}
@@ -35,12 +36,13 @@ class ReportReader {
     }
   }
 };
-inline bool parseDoctorReport(File& file,size_t start,size_t length,DoctorReport& out,void(*progress)()=nullptr){
-  if(!file||start+length>file.size()||!file.seek(start))return false;ReportReader reader(file,length,start,progress);if(!reader.parseObject(out))return false;reader.space();return reader.ended();
+template<class Input>
+inline bool parseDoctorReport(Input& file,size_t start,size_t length,DoctorReport& out,void(*progress)()=nullptr){
+  if(!file||start>file.size()||length>file.size()-start||!file.seek(start))return false;ReportReader<Input> reader(file,length,start,progress);if(!reader.parseObject(out))return false;reader.space();return reader.ended();
 }
 struct DoctorSpan { uint32_t id;uint32_t start,end; };
 inline bool scanDoctorCatalog(File& file,DoctorSpan* spans,size_t capacity,size_t& count,void(*progress)()=nullptr){
-  count=0;if(!file||!file.size()||!file.seek(0))return false;ReportReader reader(file,file.size(),0,progress);if(!reader.eat('['))return false;reader.space();if(reader.peek()==']'){reader.take();reader.space();return reader.ended();}
+  count=0;if(!file||!file.size()||!file.seek(0))return false;ReportReader<File> reader(file,file.size(),0,progress);if(!reader.eat('['))return false;reader.space();if(reader.peek()==']'){reader.take();reader.space();return reader.ended();}
   while(true){if(count>=capacity)return false;reader.space();size_t start=reader.position();DoctorReport value;if(!reader.parseObject(value))return false;size_t end=reader.position();for(size_t i=0;i<count;++i)if(spans[i].id==value.id)return false;spans[count].id=value.id;spans[count].start=start;spans[count].end=end;++count;reader.space();if(reader.peek()==']'){reader.take();reader.space();return reader.ended();}if(!reader.eat(','))return false;}
 }
 }

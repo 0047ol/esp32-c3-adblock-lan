@@ -11,11 +11,17 @@ class RuntimeParityTests(unittest.TestCase):
         for name in ('src/data_service.cpp','src/data_fields.h','src/doctor_report.h',
                      'src/json_file.h','src/json_syntax.h','src/json_response.h',
                      'src/bounded_http.h','src/cooperative_body.h','src/cooperative_file.h',
-                     'src/cooperative_header.h','src/cooperative_web.h','src/cooperative_write.h',
+                     'src/cooperative_header.h','src/pending_clients.h','src/cooperative_web.h','src/cooperative_write.h',
                      'src/filesystem_space.h','src/text_storage.h','src/firmware_image.h','src/network_web.h',
                      'demo/dataset-card.js','demo/session.js','demo/network.js','demo/dialogs.js'):
             with self.subTest(file=name):
-                self.assertEqual((data/name).read_bytes(),(standalone/name).read_bytes())
+                expected=(data/name).read_text(encoding='utf8')
+                actual=(standalone/name).read_text(encoding='utf8')
+                # Only the standalone edition has the larger per-file limit.
+                # Error messages must report its actual capacity as well.
+                if name=='src/data_service.cpp':
+                    actual=actual.replace('256 KiB','100 KiB').replace('262144','102400')
+                self.assertEqual(expected,actual)
         baseline=(data/'src/main.cpp').read_text(encoding='utf8')
         main=(standalone/'src/main.cpp').read_text(encoding='utf8')
         for start,end in [('static constexpr unsigned WEB_SESSION_COUNT=','static void handleStats()'),
@@ -34,7 +40,7 @@ class RuntimeParityTests(unittest.TestCase):
 
     def test_shared_transport_and_storage_headers(self):
         for name in ('dns_forwarder.h','cooperative_body.h','cooperative_header.h',
-                     'cooperative_web.h','cooperative_write.h','bounded_http.h',
+                     'cooperative_web.h','pending_clients.h','cooperative_write.h','bounded_http.h',
                      'network_settings.h','network_web.h','filesystem_space.h','text_storage.h','firmware_image.h','cooperative_file.h'):
             with self.subTest(file=name):
                 self.assertEqual((ROOT/'local/src'/name).read_bytes(),(ROOT/'local-data/src'/name).read_bytes())

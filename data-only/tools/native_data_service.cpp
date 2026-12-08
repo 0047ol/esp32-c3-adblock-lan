@@ -40,7 +40,7 @@ int main(){
   LittleFS.files["/blocklist.bin"]="UNCHANGED HASHES";LittleFS.files["/data.json"]="{\"legacy\":1}";
   restart();assert(ready&&count==0);assert(call("/data.json")==404&&call("/api/data")==404);
   assert(call("/api/datasets")==200&&web.response.indexOf("\"items\":[]")>=0);
-  assert(web.response.indexOf(String("\"limit\":")+String(LIMIT))>=0&&web.response.indexOf("\"maxBytes\":102400")>=0);
+  assert(web.response.indexOf(String("\"limit\":")+String(LIMIT))>=0&&web.response.indexOf(String("\"maxBytes\":")+String(MAX_BYTES))>=0);
   web.authenticated=false;assert(call("/api/datasets")==401);assert(call("/api/datasets",HTTP_POST,"{}")==401);web.authenticated=true;
   web.csrf=false;assert(call("/api/datasets",HTTP_POST,"{}")==403);web.csrf=true;
   assert(call("/api/datasets",HTTP_POST,"{\"name\":\"config\",\"slug\":\"config\"}")==201);
@@ -80,6 +80,17 @@ int main(){
   assert(call(reportBase.c_str(),HTTP_POST,R"({"id":256,"path":"H:/","doctors":["changed"]})","",true,reportKey)==204);
   auto fullCatalogFiles=LittleFS.files;
   assert(call(reportBase.c_str(),HTTP_POST,R"({"id":257,"path":"H:/","doctors":[]})","",true,reportKey)==409&&LittleFS.files==fullCatalogFiles);
+  LittleFS.files=beforeLimitFiles;items[0]=beforeLimitItem;
+  // Expanded body size also applies to streamed reports and their merged output.
+  String bigReport=R"({"id":1,"path":"C:/","doctors":[)";
+  for(unsigned n=0;n<250;++n){if(n)bigReport+=",";bigReport+=String("\"")+std::string(1000,'r')+"\"";}
+  bigReport+="]}";
+  assert(bigReport.length()>100*1024&&bigReport.length()<MAX_BYTES);
+  assert(call(reportBase.c_str(),HTTP_POST,bigReport,"",true,reportKey)==204);
+  auto bigReportFiles=LittleFS.files;String bigReportTag=items[0].tag;
+  bigReport.value.replace(bigReport.value.find("\"id\":1,"),7,"\"id\":6,");
+  assert(call(reportBase.c_str(),HTTP_POST,bigReport,"",true,reportKey)==413);
+  assert(LittleFS.files==bigReportFiles&&String(items[0].tag)==bigReportTag);
   LittleFS.files=beforeLimitFiles;items[0]=beforeLimitItem;
   const String failingReport=R"({"id":4,"path":"C:\\","doctors":["医生"]})";auto beforeFailedReport=LittleFS.files;LittleFS.failRename=true;
   assert(call(reportBase.c_str(),HTTP_POST,failingReport,"",true,reportKey)==507&&LittleFS.files==beforeFailedReport);LittleFS.failRename=false;
@@ -222,7 +233,7 @@ int main(){
   assert(call(legacyBase.c_str(),HTTP_DELETE,"",items[15].tag)==200&&count==LIMIT-1);
   restart();assert(ready&&count==LIMIT-1);
   assert(call("/api/datasets",HTTP_POST,"{\"name\":\"replacement\",\"slug\":\"replacement\"}")==201);
-  std::cout<<"PASS expanded capacity: 100 KiB local/remote documents, "<<LIMIT<<" x 4 KiB documents, streamed long-URL catalog, limit rejection and 16-slot upgrade\n";
+  std::cout<<"PASS expanded capacity: "<<MAX_BYTES<<" byte local/remote documents, "<<LIMIT<<" x 4 KiB documents, streamed long-URL catalog, limit rejection and 16-slot upgrade\n";
   LittleFS.files=validFiles;restart();
   BoundedHttp bounded(web,"/bounded",8,auth,[](const String&) {web.send(200);});
   HTTPRaw raw;web.verb=HTTP_POST;web.headers["Content-Length"]="999999";web.status=0;raw.status=RAW_START;bounded.raw(web,"/bounded",raw);assert(web.status==413);

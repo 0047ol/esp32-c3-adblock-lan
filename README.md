@@ -6,20 +6,22 @@ An ESP32-C3 LAN DNS filtering project derived from [M-Abozaid/esp32-c3-adblock](
 
 Three independently buildable Arduino / PlatformIO projects target a 4 MiB ESP32-C3 without PSRAM. This is not a native ESP-IDF CMake project.
 
+This development candidate has not passed hardware performance acceptance. Shared HTTP fixes apply to all three editions; JSON optimizations apply to both data editions. It is not a stable firmware release.
+
 ## Choose an edition
 
 | Feature | `local` · Local DNS | `local-data` · DNS + data | `data-only` · LAN data |
 | --- | --- | --- | --- |
-| Source baseline | `2026.11.16-local.1` | `2026.11.16.1` | `2026.12.08-data.1` |
+| Candidate source | `2026.12.08-local.1` | `2026.12.08.4` | `2026.12.08-data.6` |
 | DNS filtering / blocklists / client controls | Yes | Yes | Removed |
 | Chinese / English, automatic theme, hardware status | Yes | Yes | Yes |
-| JSON endpoints | No | 32 × up to 100 KiB, shared storage | Same |
+| JSON endpoints | No | 32 × up to 100 KiB, shared storage | 64 × up to 256 KiB, shared storage |
 | Data sources | — | Manual / remote fetch / authenticated POST | Same |
 | Password login / tab session / logout | Yes | Yes | Yes |
 | Wi-Fi, static IP with rollback, custom mDNS, OTA | Yes | Yes | Yes |
 | Default hostname | `c3adblock.local` | `c3adblock.local` | `c3data.local` |
 
-The new [data-only edition](data-only/README.md) removes the DNS server, filtering state, blocklist storage/indexes and client management. Its provisioning hotspot is `C3-Data-XXXX`; manually open `http://192.168.4.1/`. The original two editions remain unchanged. Use `python tools/setup_secrets.py data-only` and `pio run -d data-only -e c3`; data-only clients need no DNS configuration changes. [Offline preview](data-only/demo.html).
+The new [data-only edition](data-only/README.md) removes the DNS server, filtering state, blocklist storage/indexes and client management. Its provisioning hotspot is `C3-Data-XXXX`; manually open `http://192.168.4.1/`. The original two editions remain available. Use `python tools/setup_secrets.py data-only` and `pio run -d data-only -e c3`; data-only clients need no DNS configuration changes. [Offline preview](data-only/demo.html).
 
 The DNS/client/authentication/HTTP code is now aligned. The DNS-only edition does not compile the JSON service. Export user data and back up before changing editions or partitions. Builds and short load trials do not establish long-term stability.
 
@@ -56,9 +58,9 @@ The public blocklist is sorted, deduplicated 5-byte little-endian FNV40 hashes, 
 
 DNS filtering cannot inspect HTTPS paths or immediately terminate established connections. Client/browser caching, DoH/private DNS, IPv6 DNS and direct-IP access may bypass filtering. An unfiltered secondary DNS can also bypass it.
 
-The data edition streams JSON to LittleFS. All 32 slots share **1,376,256 bytes** with blocklists/configuration and update temporary files; 32 × 100 KiB is not guaranteed. Even unchanged POST reports write a temporary file. Cache reads, reduce write frequency and back off on errors.
+Both data editions stream JSON to LittleFS. The 32 DNS + data slots or 64 data-only slots share **1,376,256 bytes** with configuration, staging files and any retained blocklist. Slot count times the per-document maximum is not guaranteed total capacity. In this unreleased candidate, unchanged reports up to 2 KiB avoid Flash writes; larger reports still stage a temporary file. Cache reads, reduce write frequency and back off on errors.
 
-**Stability:** mixed DNS/read/POST load has produced brownout/power-on resets; the underlying cause remains unresolved, including anomalies with minimal network firmware. Neither edition is certified for continuous or critical workloads. See [known issues](docs/KNOWN_ISSUES.md).
+**Stability:** mixed traffic has produced brownout/power-on resets, including a brownout in the data-only trial; the underlying cause remains unresolved, with anomalies also observed in minimal network firmware. None of the three editions is certified for continuous or critical workloads. See [known issues](docs/KNOWN_ISSUES.md).
 
 ## License and publication
 

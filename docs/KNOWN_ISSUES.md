@@ -14,3 +14,5 @@
 The language update is verified with local browser previews, host tests and ESP32-C3 compilation. It does not itself verify hardware OTA, power-loss recovery, provisioning on a physical board, or days of sustained traffic. Detailed published validation is in [VALIDATION_CN.md](VALIDATION_CN.md).
 
 The 2026-11-14 rerun still fails sustained-load acceptance: both editions had timeouts; mixed traffic on the data edition reproduced power-on/brownout resets, and this trial's web OTA connection was interrupted. Public binaries are diagnostic prereleases. See [validation](VALIDATION.md).
+
+2026-12-08: data-only adds 64 / 256 KiB capacity, constrained by shared Flash and staging space. Device capacity checks passed, but brownout (9/15), large-report disconnects and concurrent failures remain. Removing DNS does not establish a stability fix. See the latest validation record.

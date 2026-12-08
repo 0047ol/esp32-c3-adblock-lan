@@ -1,4 +1,4 @@
-# JSON data endpoints (`local-data` only)
+# JSON data endpoints (`local-data` / `data-only`)
 
 [简体中文](API_CN.md) · [Project](../README.md)
 
@@ -62,18 +62,21 @@ The top-level object contains exactly these three fields. Arrays of reports, dup
 | 401 | Wrong endpoint API key |
 | 404 | Missing/disabled endpoint or not in POST mode |
 | 409 | Existing report array invalid, duplicate IDs or 256-record limit; export and repair |
-| 413 | Request/merged document exceeds 102,400 bytes, or invalid length |
+| 413 | Request/merged document exceeds the endpoint `maxBytes`, or invalid length |
 | 415 | Use `application/json` |
 | 507 | Insufficient storage or write failure; previous document retained |
 
 ## Capacity and write cost
 
-32 endpoints, each at most 102,400 bytes (100 KiB), including merged reports. All documents share 1,376,256 bytes of LittleFS with the blocklist, configuration and staging files. Updates need room for the complete new body plus reserve space. This is **not 32 × 100 KiB guaranteed capacity**.
+`local-data`: 32 endpoints, 102,400 bytes (100 KiB) each. `data-only`: 64 endpoints, 262,144 bytes (256 KiB) each. The limit includes merged reports. All documents share 1,376,256 bytes of LittleFS with configuration, staging files and any retained blocklist. Updates need room for the complete new body plus reserve space. The slot count times the per-document limit is **not guaranteed total capacity**.
 
-Parsing and merging use bounded buffers; complete documents are not retained in RAM. A shared 256-record offset index occupies 3,072 bytes. Every report writes a temporary incoming file, even when content is unchanged. Changed content also needs a merged temporary file. Treat this as a small embedded service, not a high-frequency database or queue.
+Parsing and merging use bounded buffers; the complete catalog is not retained in RAM. Released older builds stage every report in Flash, even when unchanged.
+
+**Unreleased optimization candidate, 2026-12-08:** reports up to 2,048 bytes use one fixed 2 KiB workspace. Semantically unchanged small reports write no Flash bytes; changed reports still atomically save the merged document. Larger reports retain the streaming incoming-file path. The existing 3,072-byte span workspace remembers only the most recently validated catalog, plus small ID/ETag/length metadata; restart, another endpoint or changed content forces a rescan. No complete catalog or API key cache is added. Authentication, HTTP 204 semantics, field and capacity limits remain unchanged. This source candidate is not a delivered stable firmware. Treat the device as a small embedded service, not a high-frequency database or queue.
 
 Report changes rather than repeatedly writing identical data. Stagger clients, use retry backoff with jitter, and avoid immediate multithreaded retries after timeouts. Fixed throughput or long-term stability under 17-client mixed DNS/read/POST load is not guaranteed; see [known issues](KNOWN_ISSUES.md).
 # Standalone data edition
 
-The API below is also available in `data-only`, with the same authentication, ETag, report merge, size and storage limits. Default access is `http://c3data.local/data/{name}`; a saved hostname/IP takes precedence. This edition has no DNS filtering or client-management API. See [data-only setup](../data-only/README.md).
+The same protocol is available in `data-only`, with 64 endpoints and a maximum request/stored/merged document of 262,144 bytes (256 KiB). The DNS + data edition retains 32 / 102,400 bytes. Both share a 1,376,256-byte filesystem per device; replacement space and an 8 KiB reserve are required. Released older POST handlers, and candidate reports over 2 KiB, also need an incoming temporary file. Per-report field and 256-computer limits do not change. Query `/api/datasets` with management authentication for the actual `limit` and `maxBytes`. Default access is `http://c3data.local/data/{name}`; saved hostnames take precedence. See [setup and downgrade limits](../data-only/README.md).
 
+The unreleased candidate packs merged POST output into bounded 512-byte writes, retaining live space checks, stored-file validation and atomic commits. Capacity and durable-204 semantics are unchanged; hardware stability acceptance has not passed.

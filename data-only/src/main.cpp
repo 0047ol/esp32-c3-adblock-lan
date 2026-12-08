@@ -120,7 +120,7 @@ static void handleStats() {
   uint32_t heap=ESP.getFreeHeap(),total=ESP.getHeapSize();
   size_t fsTotal,fsUsed;FilesystemSpace::info(fsTotal,fsUsed);
   JsonResponse j(web);j.object();
-  j.text("version","2026.12.08-data.1");j.text("edition","data-only");
+  j.text("version","2026.12.08-data.6");j.text("edition","data-only");
   j.text("hostname",networkHostname());j.text("ip",WiFi.localIP().toString());j.text("mac",WiFi.macAddress());
   j.number("uptimeSeconds",uint64_t(esp_timer_get_time())/1000000);
   j.number("resetReason",(int)esp_reset_reason());j.number("cpuResetReason",(int)rtc_get_reset_reason(0));
@@ -147,7 +147,7 @@ static void yieldIdle(){
   static uint32_t lastIdle=0;
   if((uint32_t)(millis()-lastIdle)>=8){delay(1);lastIdle=millis();}
 }
-static void jsonProgress(){yieldIdle();}
+static void jsonProgress(){web.pollPending();yieldIdle();}
 // Called by the project-local adaptation of the SDK request-header parser.
 void cooperativeHeaderProgress(){jsonProgress();}
 class JsonDownloadSink:public Stream {

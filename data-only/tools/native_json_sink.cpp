@@ -29,5 +29,5 @@ int main(){
   HostClock::now=0xfffffff0;JsonDownloadSink rolled(rollover);HostClock::now=16;
   assert(rolled.write('x')==1&&rolled.good&&rollover.size()==1);}
   assert(LittleFS.files.empty());
-  std::cout<<"PASS actual JSON download sink: 100 KiB Flash staging, overflow latch, timeout, clock rollover and temporary file cleanup\n";
+  std::cout<<"PASS actual JSON download sink: 256 KiB Flash staging, overflow latch, timeout, clock rollover and temporary file cleanup\n";
 }

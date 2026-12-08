@@ -69,3 +69,34 @@ Public release binaries are built separately from `secrets.example.h`, with blan
 Added `data-only` (2026.12.08-data.1), removing DNS listeners/forwarding, filtering state, blocklists and client controls. JSON modes/protocol, bounded storage, authentication, Wi-Fi/static IP/mDNS, OTA and automatic language/theme remain. Limits remain 32 endpoints / 100 KiB each and 1,376,256-byte shared LittleFS. New defaults: c3data.local, C3-Data-XXXX; manually open 192.168.4.1 for provisioning. Original two editions remain unchanged. CI now builds three projects.
 
 Private/public ESP32-C3 builds, 28 host, 12 root, 6 Node tests and 16 browser groups passed. Static RAM: 54,396 B, 35,816 B (39.7%) less than local-data; application Flash: 1,131,170 B, 62,210 B less. No board was flashed/tested in this task. Previous load/reset/OTA limitations remain; build/host/browser checks do not certify long-term stability. Screenshots contain synthetic data only.
+
+
+## 2026-12-08 Final standalone data revision .2
+
+This supersedes the same-day .1 capacity/resource measurements. `2026.12.08-data.2` supports 64 endpoints and 262,144-byte (256 KiB) request/stored/merged documents. The original two editions and their binaries remain unchanged; DNS + data retains 32 / 100 KiB. All documents and staging files share 1,376,256 bytes, with an 8 KiB reserve. POST also needs incoming-report staging space. This is not 64 × 256 KiB guaranteed storage.
+
+Static RAM is 60,540 B, down 29,672 B (32.89%) from DNS + data. Private application Flash is 1,137,336 B (56,044 B less); private/public BIN sizes are 1,181,680 / 1,181,888 B. Private/public C3 builds, 28 host tests including a separately rerun SDK parser check, 12 root checks, 6 Node tests and 16 browser groups pass. Host cases include 32/64 slots, 256 KiB documents, a legal >100 KiB report and merged overflow retaining prior data.
+
+The authorized ESP32-C3 was fully backed up. Application-only programming/readback preserved all bytes outside the application. On-device exact 4/100/256 KiB write/read, invalid/over-limit/stale-ETag retention, 64 × 4 KiB endpoints and slot-65 rejection passed. Sequential 17-ID merge/replacement passed earlier; one 17-way POST+GET trial succeeded only 26/51 times. Brownout reset evidence (9/15) and large-report disconnects also occurred after repositioning the device. DNS removal does not establish a stability fix. This remains a diagnostic prerelease; long-term load, OTA and power-loss acceptance have not passed. Updated comparison outcomes belong to the final device report.
+
+Before downgrading to DNS + data, export and reduce to ≤32 endpoints and ≤100 KiB each. Saved hostnames take precedence over c3data.local. The C3-Data-XXXX provisioning AP requires manually opening 192.168.4.1. Public GET and authenticated management/report boundaries remain unchanged.
+
+
+## 2026-12-08 Stability regression: final publication paused
+
+Controlled same-board 17-way POST+GET trials succeeded 41/51 on the old DNS+data image and 5/51 on standalone data .2. A one-tick receive handoff scored 43/51 and 41/51; another four-worker trial scored 35/51. Sequential requests also failed. None establishes a stability fix. One TCP metadata trace shows the handshake completing but request data remaining unacknowledged before the server closes after about five seconds; its root cause remains unresolved. Standalone .3 and DNS+data 2026.12.08.1 source changes are unreleased candidates; release binaries have not been replaced with them. Final publication is paused. Earlier same-day "final .2" headings describe a superseded stage, not acceptance.
+
+
+## 2026-12-08 Performance candidate, not acceptance
+
+Ready-first bounded connection dispatch is shared by all three editions. Both data editions reuse the existing span workspace and receive reports up to 2 KiB in one fixed buffer; unchanged small reports write zero Flash bytes. Larger reports retain streaming staging. A host 17-record update reads 52,236 B cold versus 34,530 B warm, with identical output and failure retention. All three C3 builds and host suites (30 / 36 / 30), plus 12 root tests, pass.
+
+Same-board normal candidate trials completed 47/51 and 31/51 operations; the repeat recorded brownout 9/15. Successful-operation median latency in the 47/51 trial was 14.047 s versus the earlier old baseline's 4.813 s. A new old-baseline repeat completed 6/51 and reset with 1/1; unstable conditions prevent a superiority claim. Three silent sockets caused 1/5 ready reads to pass on the old baseline versus 5/5 (0.063?0.203 s) with the candidate. This validates one scheduling case, not overall capacity. Radio/MTU/power experiments were not adopted. Final binary publication remains paused; source candidates are unreleased and high-load acceptance has not passed.
+
+## 2026-12-08 packed report writes: unaccepted candidate
+
+The standalone edition must exceed the old edition under equal workloads; capacity and lower static RAM alone do not pass performance acceptance. The POST+GET comparisons did not inject DNS traffic into the older edition.
+
+A bounded 512-byte report writer packs record boundaries and separators. For the same 16,714-byte output, host measurements reduced live filesystem-space queries from 68 to 34. Each flush retains the current-space and short-write guards; full stored-file validation, ETags and atomic replacement remain. Output bytes are unchanged. This is not evidence of doubled throughput.
+
+Candidate versions are data-only 2026.12.08-data.6, local-data 2026.12.08.4 and local 2026.12.08-local.1. Corrected host suites pass 30/36 tests for the data editions with no skips; shared root checks pass 12 tests. Hardware acceptance is still pending. Normal predecessor runs completed 47/51 and 31/51 operations, with higher latency than the earlier 41/51 baseline and a brownout in the repeat. A diagnostic timing build completed 14/51 and reset; its logging is removed. Do not cherry-pick the later 6/51 baseline reset to claim superiority. No stable firmware Release is promoted.

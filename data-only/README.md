@@ -2,7 +2,7 @@
 
 Standalone ESP32-C3 data service extracted from `local-data`. No LAN DNS listener, DNS proxy, domain filtering, blocklists, client bans or allowlists. The original `local` and `local-data` projects remain available.
 
-- Up to 32 independently named, enabled or disabled JSON endpoints, 100 KiB per document.
+- Up to 64 independently named, enabled or disabled JSON endpoints, 256 KiB per document.
 - Per-endpoint manual editing, remote HTTP/HTTPS downloads or API-key authenticated POST reports. Switching modes requires confirmation and preserves the current document.
 - Public `GET /data/{name}`, conditional reads with ETag, and read-only CORS/OPTIONS. Management and writes require authentication; reports use their endpoint's API key.
 - Password-only login, per-tab sessionStorage, logout, ETag conflict protection, draft protection, JSON format/minify without rewriting numbers, and failure recovery.
@@ -45,8 +45,12 @@ curl -X POST http://c3data.local/data/doctors/report \
 
 ## Storage and operational limits
 
-All documents/settings share **1,376,256 bytes of LittleFS**. Updates need temporary space for a complete replacement plus reserve; 32 × 100 KiB is not guaranteed. Documents stream through bounded buffers, rather than residing entirely in RAM. Identical POSTs still write a temporary report file. Cache reads, use `If-None-Match`, reduce write frequency and retry errors with backoff. HTTP work is cooperative but served by one MCU, not 32 parallel workers. The existing HTTPS downloader does not verify certificates; use a trusted network/source. HTTP management, public JSON and API keys are not encrypted in transit; do not expose the board directly to the Internet.
+All documents/settings share **1,376,256 bytes of LittleFS**. Updates need temporary space for a complete replacement plus reserve; 64 × 256 KiB is not guaranteed. Documents stream through bounded buffers, rather than residing entirely in RAM. Identical POSTs still write a temporary report file. Cache reads, use `If-None-Match`, reduce write frequency and retry errors with backoff. HTTP work is cooperative but served by one MCU, not 64 parallel workers. The existing HTTPS downloader does not verify certificates; use a trusted network/source. HTTP management, public JSON and API keys are not encrypted in transit; do not expose the board directly to the Internet.
 
 Switching from `local-data` with matching partitions preserves existing JSON/source/NVS files. Old DNS configuration files remain untouched on Flash for a possible return to the previous edition; this firmware neither loads nor updates them. It does not automatically migrate or clear data. Changing edition does **not** establish that historical board resets or long-term load issues are fixed. This release has host/browser/build validation only unless a separate device report says otherwise.
 
 Open [demo.html](demo.html) locally for an offline preview. All demo data is synthetic; the preview never contacts the board or remote URL. MIT; existing upstream copyright and dependency licenses remain in force.
+
+Capacity is an upper bound, not guaranteed throughput. Application partitions and LittleFS remain unchanged. Keep room for the complete new body plus at least 8 KiB; POST also temporarily holds the incoming report and merged document. A 256 KiB single-document update can require roughly 512 KiB plus reserve alongside the old data. Avoid filling Flash; small 3–4 KiB documents remain preferable.
+
+**Returning to DNS + data:** first export data, reduce the catalog to at most 32 endpoints and every document to at most 100 KiB. Otherwise the older firmware may reject the catalog or disable oversized documents. A full backup is required before migration; switching firmware does not automatically resize or delete user data.

@@ -3,10 +3,11 @@
   "source_only": true,
   "ui_revision": "2026-12-08-data-only",
   "editions": {
-    "local": "2026.11.16-local.1",
-    "local-data": "2026.11.16.1",
-    "data-only": "2026.12.08-data.1"
+    "local": "2026.12.08-local.1",
+    "local-data": "2026.12.08.4",
+    "data-only": "2026.12.08-data.6"
   },
+  "delivery_status": "unreleased_performance_candidate_not_accepted",
   "stability_verified": false,
   "excluded": [
     "credentials",
