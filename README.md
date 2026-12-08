@@ -4,24 +4,22 @@
 
 An ESP32-C3 LAN DNS filtering project derived from [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock). It retains compact hashed blocklists, Flash lookup and bounded caches, and adds a responsive bilingual dashboard, custom rules, client management and an optional JSON data service.
 
-Two independently buildable Arduino / PlatformIO projects target a 4 MiB ESP32-C3 without PSRAM. This is not a native ESP-IDF CMake project.
+Three independently buildable Arduino / PlatformIO projects target a 4 MiB ESP32-C3 without PSRAM. This is not a native ESP-IDF CMake project.
 
 ## Choose an edition
 
-| Feature | `local` · Local DNS | `local-data` · DNS + data |
-| --- | --- | --- |
-| Source baseline | `2026.11.14-local.3` (diagnostic) | `2026.11.14.3`, diagnostic |
-| Chinese / English dashboard, automatic theme | Yes | Yes |
-| Hardware status, responsive layout | Yes | Yes |
-| Custom / wildcard rules, search and bulk actions | Yes | Yes |
-| Client notes, search and bulk disable | Yes | Yes |
-| Per-device filtering allowlist | Yes | Yes |
-| Public BIN, TXT/hosts/JSON import, scheduled update | Yes | Yes |
-| JSON endpoints | No | Up to 32, up to 100 KiB each; shared storage |
-| Data sources | — | Manual / remote fetch / authenticated POST |
-| Login | Password, per-tab sessionStorage, logout | Same |
-| Default upstream DNS | 10 addresses: AliDNS, DNSPod, 114, Cloudflare, Google, Quad9; retry/fallback | Same |
-| Cooperative HTTP / OTA scheduling | Included | Included |
+| Feature | `local` · Local DNS | `local-data` · DNS + data | `data-only` · LAN data |
+| --- | --- | --- | --- |
+| Source baseline | `2026.11.16-local.1` | `2026.11.16.1` | `2026.12.08-data.1` |
+| DNS filtering / blocklists / client controls | Yes | Yes | Removed |
+| Chinese / English, automatic theme, hardware status | Yes | Yes | Yes |
+| JSON endpoints | No | 32 × up to 100 KiB, shared storage | Same |
+| Data sources | — | Manual / remote fetch / authenticated POST | Same |
+| Password login / tab session / logout | Yes | Yes | Yes |
+| Wi-Fi, static IP with rollback, custom mDNS, OTA | Yes | Yes | Yes |
+| Default hostname | `c3adblock.local` | `c3adblock.local` | `c3data.local` |
+
+The new [data-only edition](data-only/README.md) removes the DNS server, filtering state, blocklist storage/indexes and client management. Its provisioning hotspot is `C3-Data-XXXX`; manually open `http://192.168.4.1/`. The original two editions remain unchanged. Use `python tools/setup_secrets.py data-only` and `pio run -d data-only -e c3`; data-only clients need no DNS configuration changes. [Offline preview](data-only/demo.html).
 
 The DNS/client/authentication/HTTP code is now aligned. The DNS-only edition does not compile the JSON service. Export user data and back up before changing editions or partitions. Builds and short load trials do not establish long-term stability.
 
@@ -39,6 +37,8 @@ Synthetic demo data only. Chinese and English, desktop and phone views are inclu
 | [Phone](docs/images/local-en-mobile.png) · [Chinese](docs/images/local-zh-desktop.png) | [Phone](docs/images/local-data-en-mobile.png) · [Chinese](docs/images/local-data-zh-desktop.png) |
 
 Download and open [local/demo.html](local/demo.html) or [local-data/demo.html](local-data/demo.html) in a browser for the offline simulation. GitHub displays HTML source; download the file to interact. Language is detected from the browser at page load; user documents and configuration inputs are not translated.
+
+Standalone data: [desktop screenshot](docs/images/data-only-en-desktop.png) · [phone screenshot](docs/images/data-only-en-mobile.png) · [interactive preview](data-only/demo.html).
 
 ## Quick start
 

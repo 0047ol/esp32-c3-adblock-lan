@@ -5,6 +5,28 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 
 class RuntimeParityTests(unittest.TestCase):
+    def test_data_only_retains_shared_service_security_and_transport(self):
+        data=ROOT/'local-data'
+        standalone=ROOT/'data-only'
+        for name in ('src/data_service.cpp','src/data_fields.h','src/doctor_report.h',
+                     'src/json_file.h','src/json_syntax.h','src/json_response.h',
+                     'src/bounded_http.h','src/cooperative_body.h','src/cooperative_file.h',
+                     'src/cooperative_header.h','src/cooperative_web.h','src/cooperative_write.h',
+                     'src/filesystem_space.h','src/text_storage.h','src/firmware_image.h','src/network_web.h',
+                     'demo/dataset-card.js','demo/session.js','demo/network.js','demo/dialogs.js'):
+            with self.subTest(file=name):
+                self.assertEqual((data/name).read_bytes(),(standalone/name).read_bytes())
+        baseline=(data/'src/main.cpp').read_text(encoding='utf8')
+        main=(standalone/'src/main.cpp').read_text(encoding='utf8')
+        for start,end in [('static constexpr unsigned WEB_SESSION_COUNT=','static void handleStats()'),
+                          ('// Management writes require','// ---------- validated')]:
+            expected=baseline[baseline.index(start):baseline.index(end)]
+            if start.startswith('// Management'):
+                actual=main[main.index(start):main.index('static void yieldIdle()')]
+                self.assertEqual(expected.strip(),actual.strip())
+            else:
+                self.assertEqual(expected,main[main.index(start):main.index(end)])
+
     def test_shared_login_and_localization(self):
         for name in ('demo/i18n.js','demo/network.js','demo/login.html','demo/dialogs.css','tools/build_i18n.py'):
             with self.subTest(file=name):

@@ -4,23 +4,22 @@
 
 基于 [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock) 的 ESP32-C3 局域网服务项目。保留紧凑的域名哈希名单、Flash 查询和有界缓存，增加中英文管理界面、自定义域名规则、客户端管理及可选的 JSON 数据接口。
 
-本仓库包含两个可独立构建的 Arduino / PlatformIO 工程。主要面向 4 MiB Flash、无 PSRAM 的 ESP32-C3，不是原生 ESP-IDF CMake 工程。
+本仓库包含三个可独立构建的 Arduino / PlatformIO 工程。主要面向 4 MiB Flash、无 PSRAM 的 ESP32-C3，不是原生 ESP-IDF CMake 工程。
 
 ## 选择版本
 
-| 项目 | `local` 本地版 | `local-data` 本地＋数据接口版 |
-| --- | --- | --- |
-| 当前源码标识 | `2026.11.14-local.3`，诊断版 | `2026.11.14.3`，诊断版 |
-| DNS 过滤、中英文 Web 管理、统计 | 支持 | 支持 |
-| 自定义域名、`*.example.com` 规则 | 支持 | 支持 |
-| 客户端备注、批量禁用 | 支持 | 支持 |
-| 逐设备过滤白名单 | 支持 | 支持 |
-| 公共 BIN 名单、本地 TXT/JSON 导入、定时更新 | 支持 | 支持 |
-| JSON 数据服务 | 无 | 32 个接口，每份最多 100 KiB |
-| 数据来源 | — | 手动编辑 / 远程拉取 / 密钥鉴权 POST 上报 |
-| 网页认证 | 密码登录，标签页 sessionStorage，支持退出 | 相同 |
-| 默认 DNS 上游 | 阿里、腾讯、114、Cloudflare、Google、Quad9 共 10 个地址，递进重试 | 相同 |
-| HTTP 与 OTA 协作调度 | 已合入 | 已合入 |
+| 项目 | `local` 本地版 | `local-data` 本地＋数据接口版 | `data-only` 纯数据接口版 |
+| --- | --- | --- | --- |
+| 当前源码标识 | `2026.11.16-local.1` | `2026.11.16.1` | `2026.12.08-data.1` |
+| DNS 过滤、名单、客户端控制 | 支持 | 支持 | 已移除 |
+| 中英文、自动主题、运行状态 | 支持 | 支持 | 支持 |
+| JSON 数据服务 | 无 | 32 个接口，每份最多 100 KiB，共用存储 | 相同 |
+| 数据来源 | — | 手动编辑 / 远程拉取 / 鉴权 POST | 相同 |
+| 密码登录、标签页会话、退出 | 支持 | 支持 | 支持 |
+| 配网、固定 IP 回退、自定义 mDNS、OTA | 支持 | 支持 | 支持 |
+| 默认主机名 | `c3adblock.local` | `c3adblock.local` | `c3data.local` |
+
+新增[纯数据接口版说明](data-only/README_CN.md)及[离线预览](data-only/demo.html)。没有 DNS 服务、过滤状态、名单索引和客户端管理；配网热点 `C3-Data-XXXX`，手动打开 `http://192.168.4.1/`。编译用 `python tools/setup_secrets.py data-only`、`pio run -d data-only -e c3`；使用数据接口无需更改电脑的 DNS。原两个工程保持可用。
 
 本次已对齐两版 DNS、客户端、认证和 HTTP 公共逻辑；纯 DNS 版不编译 JSON 服务。跨版刷写或改变分区前先导出数据并完整备份。短时回归不能替代长期稳定性验证。
 
@@ -38,6 +37,8 @@
 | [手机](docs/images/local-zh-mobile.png) · [English](docs/images/local-en-desktop.png) | [手机](docs/images/local-data-zh-mobile.png) · [English](docs/images/local-data-en-desktop.png) |
 
 离线交互演示：[本地版](local/demo.html) / [数据接口版](local-data/demo.html)。GitHub 会显示 HTML 源码，需下载后用浏览器打开。语言默认跟随浏览器，自动识别，无手动切换按钮；不翻译用户备注、域名或 JSON 正文。最新构建与负载实测见 [验证记录](docs/VALIDATION_CN.md)。
+
+纯数据接口版：[桌面截图](docs/images/data-only-zh-desktop.png) / [手机截图](docs/images/data-only-zh-mobile.png) / [交互预览](data-only/demo.html)。
 
 ## 快速开始
 
@@ -72,6 +73,7 @@
 ```text
 local/           纯 DNS 工程
 local-data/      DNS＋JSON 数据接口工程
+data-only/       纯局域网 JSON 数据接口工程，无 DNS 过滤
 docs/           构建、使用、接口和限制说明
 tools/          本机配置及公开源码安全检查工具
 ```

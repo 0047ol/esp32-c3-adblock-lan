@@ -73,3 +73,7 @@ The top-level object contains exactly these three fields. Arrays of reports, dup
 Parsing and merging use bounded buffers; complete documents are not retained in RAM. A shared 256-record offset index occupies 3,072 bytes. Every report writes a temporary incoming file, even when content is unchanged. Changed content also needs a merged temporary file. Treat this as a small embedded service, not a high-frequency database or queue.
 
 Report changes rather than repeatedly writing identical data. Stagger clients, use retry backoff with jitter, and avoid immediate multithreaded retries after timeouts. Fixed throughput or long-term stability under 17-client mixed DNS/read/POST load is not guaranteed; see [known issues](KNOWN_ISSUES.md).
+# Standalone data edition
+
+The API below is also available in `data-only`, with the same authentication, ETag, report merge, size and storage limits. Default access is `http://c3data.local/data/{name}`; a saved hostname/IP takes precedence. This edition has no DNS filtering or client-management API. See [data-only setup](../data-only/README.md).
+

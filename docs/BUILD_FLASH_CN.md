@@ -120,3 +120,7 @@ upload_flags =
 ## 公开预编译附件
 
 GitHub 预发布附件的 `local.bin` / `local-data.bin` 是应用镜像，使用 `secrets.example.h`，Wi-Fi 留空，网页密码为 `CHANGE_ME_WEB_PASSWORD`，ArduinoOTA 密码为 `CHANGE_ME_OTA_PASSWORD`。密码是公开示例，仅供可信局域网试用；正式使用请自行生成独立密码并编译。刷入该公共包会替换编译期网页/ArduinoOTA 密码，NVS Wi-Fi 与兼容文件系统数据不随应用包清除。应用 OTA 要求现有分区兼容。高负载复位问题未通过验收，附件标记为预发布。
+# 第三个工程：纯数据接口版
+
+`data-only/` 沿用本教程的 Arduino/PlatformIO、应用 OTA 与分区保护流程；命令中的 `local-data` 改为 `data-only`，固件为 `data-only.bin`。首次配网热点为 `C3-Data-XXXX`，手动访问 `http://192.168.4.1/`，新设备默认 `http://c3data.local/`。无需将电脑或路由器 DNS 指向它。完整参数及跨版数据兼容说明见 [data-only/README_CN.md](../data-only/README_CN.md)。公开预编译附件仍使用公开示例密码，与本机私密固件不同。
+

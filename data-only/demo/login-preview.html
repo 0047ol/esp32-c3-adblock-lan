@@ -1,0 +1,53 @@
+<!-- Standalone Demo only; credentials are never stored. -->
+<style>
+html[data-login-preview=locked] body>header,html[data-login-preview=locked] body>main{display:none}
+.login-preview{min-height:calc(100dvh - 76px);display:grid;place-items:center;padding:32px 16px}
+.login-card{width:100%;max-width:360px;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.login-card .brand-icon{margin-bottom:18px}.login-card h1{font-size:20px}.login-intro{color:var(--muted);margin:5px 0 22px;font-size:13px}
+.login-card input{width:100%;height:42px;margin:7px 0 16px;font-size:16px}.login-card button{width:100%;height:40px;font-size:13px}
+.login-demo-note{font-size:11px;color:var(--muted);margin:16px 0 0}.login-preview-link{font-size:12px;white-space:nowrap}
+@media(max-width:520px){.login-card{padding:24px}}
+</style>
+<section id=loginPreview class=login-preview aria-labelledby=loginTitle hidden>
+  <form id=loginForm class=login-card novalidate>
+    <div class=brand-icon aria-hidden=true><svg width=24 height=24 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.7><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg></div>
+    <h1 id=loginTitle>C3 Data</h1>
+    <p class=login-intro>输入管理密码</p>
+    <label class=field for=loginPassword>密码</label>
+    <input id=loginPassword type=password autocomplete=current-password required aria-describedby=loginDemoNote>
+    <button class=primary type=submit>登录</button>
+    <p id=loginError class=message role=status aria-live=polite hidden></p>
+    <p id=loginDemoNote class=login-demo-note>界面演示，输入任意非空密码即可；不会连接设备。</p>
+  </form>
+</section>
+<script>
+/* A harmless tab marker simulates login; no password or real token is stored. */
+(() => {
+  'use strict';
+  I18n.scan(document.getElementById('loginPreview'));
+  const key='c3-demo-tab-session';
+  function stored(){try{return sessionStorage.getItem(key)==='1';}catch(_){return false;}}
+  function setStored(value){try{if(value)sessionStorage.setItem(key,'1');else sessionStorage.removeItem(key);}catch(_){}}
+  const mode=new URLSearchParams(location.search).get('login')==='1'||document.documentElement.dataset.loginPreview==='locked';
+  const view=document.getElementById('loginPreview'),password=document.getElementById('loginPassword');
+  function lock(){
+    setStored(false);PageDialog.cancel();view.hidden=false;document.documentElement.dataset.loginPreview='locked';
+    document.getElementById('loginError').hidden=true;
+    password.value='';password.focus();
+  }
+  window.previewLogout=()=>{history.replaceState(null,'','?login=1');lock();};
+  if(!mode){
+    const link=document.createElement('a');link.href='?login=1';link.className='login-preview-link';link.textContent='登录预览';
+    document.querySelector('.demo-inner').append(link);I18n.scan(document.querySelector('.demo-inner'));
+  }else if(stored()){
+    delete document.documentElement.dataset.loginPreview;
+  }else{
+    lock();
+  }
+  document.getElementById('loginForm').addEventListener('submit',event=>{
+    event.preventDefault();if(!password.value)return;
+    setStored(true);password.value='';view.hidden=true;delete document.documentElement.dataset.loginPreview;
+    document.querySelector('header h1').setAttribute('tabindex','-1');document.querySelector('header h1').focus();
+  });
+})();
+</script>

@@ -1,10 +1,11 @@
 {
-  "prepared": "2026-11-16",
+  "prepared": "2026-12-08",
   "source_only": true,
-  "ui_revision": "2026-11-16-static-ip",
+  "ui_revision": "2026-12-08-data-only",
   "editions": {
     "local": "2026.11.16-local.1",
-    "local-data": "2026.11.16.1"
+    "local-data": "2026.11.16.1",
+    "data-only": "2026.12.08-data.1"
   },
   "stability_verified": false,
   "excluded": [

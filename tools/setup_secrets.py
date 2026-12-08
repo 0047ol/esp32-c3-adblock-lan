@@ -30,7 +30,7 @@ static const char* OTA_PASS = "%s";
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('project', choices=['local', 'local-data'])
+    parser.add_argument('project', choices=['local', 'local-data', 'data-only'])
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     try:

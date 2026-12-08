@@ -62,3 +62,10 @@ Authorized-board local login/logout, real DNS blocking/allowlist/ban transitions
 **Both releases are diagnostic/prerelease, not a sustained-load certification.** Some slow-header and larger-body cases failed due to timeouts. Hardware OTA/final cleanup outcomes must be taken from the final device record; historical passes do not establish this trial passed. Watchdogs and brownout detection remain enabled.
 
 Public release binaries are built separately from `secrets.example.h`, with blank Wi-Fi and public sample passwords `CHANGE_ME_WEB_PASSWORD` / `CHANGE_ME_OTA_PASSWORD`. Use only for trusted-LAN evaluation; configure unique credentials and build for regular use. Installing a public application image changes the compiled management/ArduinoOTA credentials. Private configuration, full Flash backups and raw field logs are excluded. Linux results are supplied by GitHub Actions for the actual published commit.
+
+
+## 2026-12-08 Standalone LAN data edition
+
+Added `data-only` (2026.12.08-data.1), removing DNS listeners/forwarding, filtering state, blocklists and client controls. JSON modes/protocol, bounded storage, authentication, Wi-Fi/static IP/mDNS, OTA and automatic language/theme remain. Limits remain 32 endpoints / 100 KiB each and 1,376,256-byte shared LittleFS. New defaults: c3data.local, C3-Data-XXXX; manually open 192.168.4.1 for provisioning. Original two editions remain unchanged. CI now builds three projects.
+
+Private/public ESP32-C3 builds, 28 host, 12 root, 6 Node tests and 16 browser groups passed. Static RAM: 54,396 B, 35,816 B (39.7%) less than local-data; application Flash: 1,131,170 B, 62,210 B less. No board was flashed/tested in this task. Previous load/reset/OTA limitations remain; build/host/browser checks do not certify long-term stability. Screenshots contain synthetic data only.
