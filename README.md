@@ -1,5 +1,7 @@
 # ESP32-C3 AdBlock · LAN DNS and JSON endpoints
 
+**Data-only 2026.12.09-data.5** reserves 544 KiB for atomic updates. The 40 GET/s load target remains unverified.
+
 [简体中文](README.zh-CN.md) · English
 
 An ESP32-C3 LAN DNS filtering project derived from [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock). It retains compact hashed blocklists, Flash lookup and bounded caches, and adds a responsive bilingual dashboard, custom rules, client management and an optional JSON data service.

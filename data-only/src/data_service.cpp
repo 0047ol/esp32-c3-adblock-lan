@@ -274,10 +274,10 @@ struct ReportIndex {
   void remember(const Item& item,size_t size){id=item.id;bytes=size;strlcpy(tag,item.tag,sizeof(tag));}
 };
 static ReportIndex reportIndex;
-template<class Input>
-static int mergeReport(Item& item,Input& incoming){
-  if(!incoming)return 400;DoctorReport update;
-  if(!parseDoctorReport(incoming,0,incoming.size(),update,work))return 400;
+template<class Input, class Release>
+static int mergeReport(Item& item,Input& incoming, Release release){
+  if(!incoming)return 400;const size_t reportBytes=incoming.size();DoctorReport update;
+  if(!parseDoctorReport(incoming,0,reportBytes,update,work))return 400;
   File current=LittleFS.open(path(item.id),"r");
   if(!current)return 409;
   if(!reportIndex.matches(item)||reportIndex.bytes!=current.size()){
@@ -289,26 +289,27 @@ static int mergeReport(Item& item,Input& incoming){
   int replaced=-1;for(size_t i=0;i<entries;++i)if(spans[i].id==update.id){replaced=(int)i;break;}
   if(replaced<0&&entries>=256)return 409;
   if(replaced>=0){DoctorReport existing;if(!parseDoctorReport(current,spans[replaced].start,spans[replaced].end-spans[replaced].start,existing,work))return 409;if(!strcmp(existing.pathTag,update.pathTag)&&!strcmp(existing.doctorsTag,update.doctorsTag))return 204;}
-  size_t mergedBytes=2;for(size_t i=0;i<entries;++i)mergedBytes+=spans[i].end-spans[i].start;if(entries)mergedBytes+=entries-1;if(replaced<0){mergedBytes+=incoming.size();if(entries)++mergedBytes;}else mergedBytes+=incoming.size()-(spans[replaced].end-spans[replaced].start);
+  size_t mergedBytes=2;for(size_t i=0;i<entries;++i)mergedBytes+=spans[i].end-spans[i].start;if(entries)mergedBytes+=entries-1;if(replaced<0){mergedBytes+=reportBytes;if(entries)++mergedBytes;}else mergedBytes+=reportBytes-(spans[replaced].end-spans[replaced].start);
   if(mergedBytes>MAX_BYTES)return 413;
   JsonStage stage(path(item.id),work);if(!stage.open(mergedBytes))return 507;
   ReportStage merged(stage);
   const uint8_t open='[',close=']';if(merged.write(&open,1)!=1)return 507;bool comma=false;
   auto separator=[&]()->bool{if(!comma){comma=true;return true;}const uint8_t c=',';return merged.write(&c,1)==1;};
-  for(size_t i=0;i<entries;++i){if(!separator())return 507;if((int)i==replaced){if(!merged.copy(incoming,0,incoming.size()))return 507;}else if(!merged.copy(current,spans[i].start,spans[i].end-spans[i].start))return 507;}
-  if(replaced<0){if(!separator()||!merged.copy(incoming,0,incoming.size()))return 507;}
+  for(size_t i=0;i<entries;++i){if(!separator())return 507;if((int)i==replaced){if(!merged.copy(incoming,0,reportBytes))return 507;}else if(!merged.copy(current,spans[i].start,spans[i].end-spans[i].start))return 507;}
+  if(replaced<0){if(!separator()||!merged.copy(incoming,0,reportBytes))return 507;}
   if(merged.write(&close,1)!=1||!merged.flush())return 507;current.close();JsonMeta meta;
   if(!stage.seal(meta))return 413;char previous[35];strlcpy(previous,item.tag,sizeof(previous));
+  if(!release())return 507;
   if(strcmp(meta.tag,previous))finishReaders(item.id);
   if(!stage.commit(meta,previous))return 507;strlcpy(item.tag,meta.tag,sizeof(item.tag));item.bytes=meta.bytes;
   // Update offsets only after the atomic replacement succeeds. Failed writes,
   // validation and renames therefore leave both old document and index valid.
   size_t offset=1;
   for(size_t i=0;i<entries;++i){
-    size_t length=(int)i==replaced?incoming.size():spans[i].end-spans[i].start;
+    size_t length=(int)i==replaced?reportBytes:spans[i].end-spans[i].start;
     spans[i].start=offset;spans[i].end=offset+length;offset+=length+1;
   }
-  if(replaced<0){spans[entries]={update.id,uint32_t(offset),uint32_t(offset+incoming.size())};++entries;}
+  if(replaced<0){spans[entries]={update.id,uint32_t(offset),uint32_t(offset+reportBytes)};++entries;}
   reportIndex.entries=entries;reportIndex.remember(item,item.bytes);return 204;
 }
 // The common small report uses a single bounded workspace. It is never a
@@ -361,8 +362,10 @@ class ReportUpload:public RequestHandler {
     if(replied)return true;if(!accepted||!target){error(400,"incomplete_body");if(temp.length())LittleFS.remove(temp);return true;}
     DataFields::Source source;if(!readSource(*target,source)||source.mode!=2||!apiKeyMatches(source.key,http->header("X-API-Key"))){LittleFS.remove(temp);error(401,"invalid_api_key");return true;}
     int result;
-    if(expected<=sizeof(smallReport)){MemoryReport incoming(smallReport,expected);result=mergeReport(*target,incoming);}
-    else{File incoming=LittleFS.open(temp,"r");result=mergeReport(*target,incoming);}
+    if(expected<=sizeof(smallReport)){MemoryReport incoming(smallReport,expected);result=mergeReport(*target,incoming,[](){return true;});}
+    else{File incoming=LittleFS.open(temp,"r");result=mergeReport(*target,incoming,[&](){
+      incoming.close();if(!LittleFS.remove(temp))return false;temp="";return true;
+    });}
     if(temp.length())LittleFS.remove(temp);accepted=false;temp="";
     if(result==204){http->sendHeader("ETag",target->tag);http->send(204);return true;}
     if(result==400){error(400,"invalid_report_json_or_fields");return true;}if(result==409){error(409,"current_data_invalid_duplicate_id_or_256_computer_limit");return true;}

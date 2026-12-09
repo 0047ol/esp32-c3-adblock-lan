@@ -51,6 +51,6 @@ Switching from `local-data` with matching partitions preserves existing JSON/sou
 
 Open [demo.html](demo.html) locally for an offline preview. All demo data is synthetic; the preview never contacts the board or remote URL. MIT; existing upstream copyright and dependency licenses remain in force.
 
-Capacity is an upper bound, not guaranteed throughput. Application partitions and LittleFS remain unchanged. Keep room for the complete new body plus at least 8 KiB; POST also temporarily holds the incoming report and merged document. A 256 KiB single-document update can require roughly 512 KiB plus reserve alongside the old data. Avoid filling Flash; small 3–4 KiB documents remain preferable.
+The 1,344 KiB filesystem reserves 544 KiB for updates (two maximum-size documents and 32 KiB of slack). All stored endpoints, directories and configuration share the remaining 800 KiB. Growth is rejected if it would consume the reserve. Existing data can be reduced or deleted.
 
 **Returning to DNS + data:** first export data, reduce the catalog to at most 32 endpoints and every document to at most 100 KiB. Otherwise the older firmware may reject the catalog or disable oversized documents. A full backup is required before migration; switching firmware does not automatically resize or delete user data.

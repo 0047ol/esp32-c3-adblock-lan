@@ -47,5 +47,17 @@ int main(){
     assert(LittleFS.infoCalls-before==1+size/sizeof(chunk));
   }
   assert(LittleFS.files==original);
+  using FilesystemSpace::UPDATE_RESERVE;
+  // A full new 256 KiB file and existing body may be replaced only if the
+  // resulting allocation leaves room for two max-size documents plus slack.
+  LittleFS.files["/ds-12345678.json"]=std::string(256*1024,'x');
+  const size_t oldUsed=LittleFS.usedBytes();
+  LittleFS.capacity=oldUsed+UPDATE_RESERVE-256*1024;
+  assert(FilesystemSpace::canReplace("/ds-12345678.json",256*1024));
+  LittleFS.capacity--;
+  assert(!FilesystemSpace::canReplace("/ds-12345678.json",256*1024));
+  assert(FilesystemSpace::canReplace("/ds-12345678.json",128*1024));
+  LittleFS.capacity=oldUsed+UPDATE_RESERVE-256*1024-1;
+  assert(!FilesystemSpace::canReplace("/ds-12345678.json",256*1024));
   std::cout<<"PASS info failures, overflow, exact reserve, mid-write space loss, 256 KiB query count, old document preserved\n";
 }

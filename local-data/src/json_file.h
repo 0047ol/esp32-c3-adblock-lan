@@ -47,7 +47,7 @@ class JsonStage {
   bool commit(const JsonMeta& meta,const char* oldTag){
     if(!good()||meta.bytes!=count)return false;
     if(oldTag&&!strcmp(meta.tag,oldTag)){abort();return true;}
-    if(!LittleFS.rename(temp,target))return false;
+    if(!FilesystemSpace::canReplace(target,count)||!LittleFS.rename(temp,target))return false;
     opened=false;return true;
   }
   void abort(){file.close();if(opened)LittleFS.remove(temp);opened=false;}

@@ -120,7 +120,7 @@ static void handleStats() {
   uint32_t heap=ESP.getFreeHeap(),total=ESP.getHeapSize();
   size_t fsTotal,fsUsed;FilesystemSpace::info(fsTotal,fsUsed);
   JsonResponse j(web);j.object();
-  j.text("version","2026.12.09-data.3");j.text("edition","data-only");
+  j.text("version","2026.12.09-data.5");j.text("edition","data-only");
   j.text("hostname",networkHostname());j.text("ip",WiFi.localIP().toString());j.text("mac",WiFi.macAddress());
   j.number("uptimeSeconds",uint64_t(esp_timer_get_time())/1000000);
   j.number("resetReason",(int)esp_reset_reason());j.number("cpuResetReason",(int)rtc_get_reset_reason(0));

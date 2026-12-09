@@ -5,9 +5,9 @@
   "editions": {
     "local": "2026.12.09-local.1",
     "local-data": "2026.12.09.3",
-    "data-only": "2026.12.09-data.3"
+    "data-only": "2026.12.09-data.5"
   },
-  "delivery_status": "unreleased_performance_candidate_not_accepted",
+  "delivery_status": "data-only storage release; local and local-data source are performance candidates",
   "stability_verified": false,
   "excluded": [
     "credentials",

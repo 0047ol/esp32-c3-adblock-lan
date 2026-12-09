@@ -21,6 +21,15 @@ class RuntimeParityTests(unittest.TestCase):
                 # Error messages must report its actual capacity as well.
                 if name=='src/data_service.cpp':
                     actual=actual.replace('256 KiB','100 KiB').replace('262144','102400')
+                if name=='src/filesystem_space.h':
+                    # Both editions use the same live allocation query and staging floor.
+                    # The standalone edition reserves additional blocks at commit.
+                    self.assertEqual(expected[expected.index('inline bool info'):expected.index('// These editions')],
+                                     actual[actual.index('inline bool info'):actual.index('// One incoming POST')])
+                    self.assertIn('2 * LanJson::MAX_BYTES + 32 * 1024',actual)
+                    self.assertIn('inline bool canReplace(const String&,size_t){return true;}',expected)
+                    expected=expected[expected.index('inline bool available'):]
+                    actual=actual[actual.index('inline bool available'):]
                 self.assertEqual(expected,actual)
         baseline=(data/'src/main.cpp').read_text(encoding='utf8')
         main=(standalone/'src/main.cpp').read_text(encoding='utf8')

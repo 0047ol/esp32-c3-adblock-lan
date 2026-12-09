@@ -13,6 +13,8 @@ inline bool info(size_t& total,size_t& used){
   if(esp_littlefs_info("spiffs",&total,&used)!=ESP_OK||used>total){total=used=0;return false;}
   return true;
 }
+// These editions share storage with DNS lists and retain their original budget.
+inline bool canReplace(const String&,size_t){return true;}
 inline bool available(size_t bytes){
   size_t total,used;
   return info(total,used)&&total-used>=8192&&bytes<=total-used-8192;

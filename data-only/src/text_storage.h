@@ -24,7 +24,7 @@ inline bool replace(const String& filename,const String& text){
   if(temp.length()!=filename.length()+4||!temp.endsWith(".tmp"))return false;
   File file=LittleFS.open(temp,"w");if(!file)return false;
   size_t n=file.write((const uint8_t*)text.c_str(),text.length());file.flush();file.close();
-  if(n!=text.length()||!same(temp,text)||!LittleFS.rename(temp,filename)){
+  if(n!=text.length()||!same(temp,text)||!FilesystemSpace::canReplace(filename,n)||!LittleFS.rename(temp,filename)){
     LittleFS.remove(temp);return false;
   }
   return true;

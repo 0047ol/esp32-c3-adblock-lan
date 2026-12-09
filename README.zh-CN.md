@@ -1,5 +1,7 @@
 # ESP32-C3 AdBlock · 局域网 DNS 与数据接口
 
+**纯数据版 2026.12.09-data.5** 为更新预留 544 KiB。40 GET/s 高负载尚未通过验收。
+
 [English](README.md) · 简体中文
 
 基于 [M-Abozaid/esp32-c3-adblock](https://github.com/M-Abozaid/esp32-c3-adblock) 的 ESP32-C3 局域网服务项目。保留紧凑的域名哈希名单、Flash 查询和有界缓存，增加中英文管理界面、自定义域名规则、客户端管理及可选的 JSON 数据接口。
