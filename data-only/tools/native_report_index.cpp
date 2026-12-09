@@ -25,7 +25,8 @@ int main(){
   size_t before=LittleFS.readBytes,checks=LittleFS.infoCalls;
   assert(call(report.c_str(),HTTP_POST,update,"",true,"fixture-report-key")==204);
   size_t cold=LittleFS.readBytes-before,spaceChecks=LittleFS.infoCalls-checks;auto expected=LittleFS.files;exactIndex();
-  assert(spaceChecks==1+(items[0].bytes+511)/512);
+  // Opening the stage and validating the post-commit reserve each query space once.
+  assert(spaceChecks==2+(items[0].bytes+511)/512);
   LittleFS.files=saved;restart();assert(reportIndex.id==0);
   String unchanged="{\"id\":1,\"path\":\"C:/data\",\"doctors\":[\""+String(std::string(1000,'x'))+"\"]}";
   assert(call(report.c_str(),HTTP_POST,unchanged,"",true,"fixture-report-key")==204);exactIndex();
